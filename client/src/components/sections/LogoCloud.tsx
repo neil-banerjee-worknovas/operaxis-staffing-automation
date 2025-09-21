@@ -24,7 +24,7 @@ export default function LogoCloud() {
   const displayLogos = logos.length > 0 ? logos : fallbackLogos;
 
   return (
-    <section className="bg-white py-20">
+    <section className="bg-white py-20 overflow-hidden">
       <div className="container mx-auto px-4 lg:px-8">
         <motion.h2 
           className="text-center text-2xl font-bold text-ink mb-16"
@@ -36,31 +36,64 @@ export default function LogoCloud() {
         >
           Trusted by leading employers in Austin, California, and all across USA.
         </motion.h2>
-        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-12 items-center justify-items-center">
-          {displayLogos.map((logo, index) => (
-            <motion.div 
-              key={logo.id}
-              className="h-20 w-36 flex items-center justify-center bg-white border border-line rounded-lg p-4 hover:border-brand-600 hover:shadow-md transition-all duration-300"
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              data-testid={`client-logo-${logo.id}`}
-            >
-              {logo.logo ? (
-                <img 
-                  src={logo.logo} 
-                  alt={`${logo.name} logo`}
-                  className="max-h-14 max-w-full object-contain filter brightness-0 contrast-100"
-                  style={{ filter: 'brightness(0.2) contrast(1)' }}
-                />
-              ) : (
-                <span className="text-sm font-semibold text-ink">
-                  {logo.name}
-                </span>
-              )}
-            </motion.div>
-          ))}
+        
+        {/* Sliding Logo Container */}
+        <div className="relative">
+          <motion.div 
+            className="flex items-center gap-12"
+            animate={{
+              x: [0, -100 * displayLogos.length]
+            }}
+            transition={{
+              x: {
+                repeat: Infinity,
+                repeatType: "loop",
+                duration: 20,
+                ease: "linear",
+              },
+            }}
+          >
+            {/* First set of logos */}
+            {displayLogos.map((logo) => (
+              <div 
+                key={`first-${logo.id}`}
+                className="h-16 w-32 flex items-center justify-center flex-shrink-0"
+                data-testid={`client-logo-${logo.id}`}
+              >
+                {logo.logo ? (
+                  <img 
+                    src={logo.logo} 
+                    alt={`${logo.name} logo`}
+                    className="max-h-12 max-w-full object-contain"
+                  />
+                ) : (
+                  <span className="text-sm font-semibold text-ink whitespace-nowrap">
+                    {logo.name}
+                  </span>
+                )}
+              </div>
+            ))}
+            
+            {/* Duplicate set for seamless loop */}
+            {displayLogos.map((logo) => (
+              <div 
+                key={`second-${logo.id}`}
+                className="h-16 w-32 flex items-center justify-center flex-shrink-0"
+              >
+                {logo.logo ? (
+                  <img 
+                    src={logo.logo} 
+                    alt={`${logo.name} logo`}
+                    className="max-h-12 max-w-full object-contain"
+                  />
+                ) : (
+                  <span className="text-sm font-semibold text-ink whitespace-nowrap">
+                    {logo.name}
+                  </span>
+                )}
+              </div>
+            ))}
+          </motion.div>
         </div>
       </div>
     </section>
