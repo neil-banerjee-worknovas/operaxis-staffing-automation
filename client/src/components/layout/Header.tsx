@@ -18,7 +18,7 @@ export default function Header(){
     <header className="sticky top-0 z-50 border-b border-line bg-white/80 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 py-3 flex items-center gap-6">
         <Link href="/" className="flex items-center">
-          <img src="/worknovas-logo-full.png" alt="WorkNovas Technologies" className="h-10 w-auto"/>
+          <img src="/worknovas-logo-full.png" alt="WorkNovas Technologies" className="h-10 w-auto" onError={(e) => {e.currentTarget.style.display = 'none'; console.error('Logo failed to load')}} />
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
