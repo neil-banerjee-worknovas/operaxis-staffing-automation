@@ -310,7 +310,7 @@ export default function Jobs() {
                 </Select>
 
                 <Button 
-                  variant="outline" 
+                  variant="secondary" 
                   onClick={() => {
                     setSelectedLocation("");
                     setSelectedType("");
@@ -436,7 +436,7 @@ export default function Jobs() {
                                     Apply Now
                                     <ArrowRight className="w-4 h-4 ml-2" />
                                   </Button>
-                                  <Button variant="outline" className="w-full" data-testid={`button-save-job-${job.id}`}>
+                                  <Button variant="secondary" className="w-full" data-testid={`button-save-job-${job.id}`}>
                                     Save Job
                                   </Button>
                                 </div>
@@ -471,7 +471,7 @@ export default function Jobs() {
                   </Button>
                 </Link>
                 <Link href="/contact">
-                  <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10" data-testid="button-contact-recruiters">
+                  <Button variant="secondary" size="lg" className="border-white text-white hover:bg-white/10" data-testid="button-contact-recruiters">
                     Contact Our Recruiters
                   </Button>
                 </Link>

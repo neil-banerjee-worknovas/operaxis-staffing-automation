@@ -78,7 +78,7 @@ export default function Candidates() {
       
       <main>
         {/* Hero Section */}
-        <section className="bg-gradient-to-br from-navy to-teal py-20">
+        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white py-20">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="max-w-4xl">
               <motion.div
@@ -87,10 +87,10 @@ export default function Candidates() {
                 transition={{ duration: 0.8 }}
               >
                 <Badge className="bg-white/20 text-white mb-6">For Candidates</Badge>
-                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6">
+                <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
                   Accelerate your tech career with expert guidance
                 </h1>
-                <p className="text-xl text-white/90 mb-8 max-w-3xl">
+                <p className="mt-4 max-w-2xl text-white mb-8">
                   Join thousands of professionals who've advanced their careers through WorkNovas. From resume optimization to placement support, we're your partner in success.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
@@ -100,7 +100,7 @@ export default function Candidates() {
                     </Button>
                   </Link>
                   <Link href="/jobs">
-                    <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10">
+                    <Button variant="secondary" size="lg" className="border-white text-white hover:bg-white/10">
                       Browse Jobs
                     </Button>
                   </Link>
@@ -271,13 +271,13 @@ export default function Candidates() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-gradient-to-br from-navy to-teal">
+        <section className="py-20 bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="max-w-4xl mx-auto text-center">
-              <h2 className="font-sora font-bold text-4xl text-white mb-6">
+              <h2 className="text-4xl md:text-6xl font-bold text-white mb-6">
                 Ready to Transform Your Career?
               </h2>
-              <p className="text-xl text-white/90 mb-8">
+              <p className="mt-4 max-w-2xl text-white mb-8 mx-auto">
                 Join the WorkNovas community and take the next step in your professional journey.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -288,7 +288,7 @@ export default function Candidates() {
                   </Button>
                 </Link>
                 <Link href="/contact">
-                  <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10">
+                  <Button variant="secondary" size="lg" className="border-white text-white hover:bg-white/10">
                     Schedule Consultation
                   </Button>
                 </Link>

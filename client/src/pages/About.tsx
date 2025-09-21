@@ -148,7 +148,7 @@ export default function About() {
       
       <main>
         {/* Hero Section */}
-        <section className="bg-gradient-to-br from-navy to-teal py-20">
+        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white py-20">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="max-w-4xl">
               <motion.div
@@ -157,10 +157,10 @@ export default function About() {
                 transition={{ duration: 0.8 }}
               >
                 <Badge className="bg-white/20 text-white mb-6" data-testid="about-badge">About WorkNovas</Badge>
-                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6" data-testid="about-title">
+                <h1 className="text-4xl md:text-6xl font-bold text-white mb-6" data-testid="about-title">
                   Transforming careers, building futures
                 </h1>
-                <p className="text-xl text-white/90 mb-8 max-w-3xl" data-testid="about-description">
+                <p className="mt-4 max-w-2xl text-white mb-8" data-testid="about-description">
                   Born in Austin, thriving globally. We bridge the gap between exceptional talent and leading technology companies through innovation, dedication, and human-centered approach.
                 </p>
               </motion.div>
@@ -461,11 +461,11 @@ export default function About() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-gradient-to-br from-navy to-teal">
+        <section className="py-20 bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="max-w-4xl mx-auto text-center">
               <motion.h2 
-                className="font-sora font-bold text-4xl text-white mb-6"
+                className="text-4xl md:text-6xl font-bold text-white mb-6"
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8 }}
@@ -475,7 +475,7 @@ export default function About() {
                 Ready to Join Our Story?
               </motion.h2>
               <motion.p 
-                className="text-xl text-white/90 mb-8"
+                className="mt-4 max-w-2xl text-white mb-8 mx-auto"
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2 }}
@@ -497,7 +497,7 @@ export default function About() {
                   </Button>
                 </Link>
                 <Link href="/career-advisory">
-                  <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10" data-testid="button-explore-careers">
+                  <Button variant="secondary" size="lg" className="border-white text-white hover:bg-white/10" data-testid="button-explore-careers">
                     Explore Careers
                   </Button>
                 </Link>

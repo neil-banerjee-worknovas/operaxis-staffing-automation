@@ -126,7 +126,7 @@ export default function Services() {
       
       <main>
         {/* Hero Section */}
-        <section className="bg-gradient-to-br from-navy to-teal py-20">
+        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white py-20">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="max-w-4xl">
               <motion.div
@@ -135,10 +135,10 @@ export default function Services() {
                 transition={{ duration: 0.8 }}
               >
                 <Badge className="bg-white/20 text-white mb-6">Our Services</Badge>
-                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6">
+                <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
                   Comprehensive staffing solutions for every need
                 </h1>
-                <p className="text-xl text-white/90 mb-8 max-w-3xl">
+                <p className="mt-4 max-w-2xl text-white mb-8">
                   From short-term projects to permanent placements, we provide flexible staffing solutions tailored to your business requirements and growth objectives.
                 </p>
                 <Link href="/contact">
@@ -273,7 +273,7 @@ export default function Services() {
                   </Button>
                 </Link>
                 <Link href="/case-studies">
-                  <Button variant="outline" size="lg">
+                  <Button variant="secondary" size="lg">
                     View Success Stories
                   </Button>
                 </Link>
