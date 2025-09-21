@@ -134,39 +134,43 @@ export default function Jobs() {
       
       <main>
         {/* Hero Section */}
-        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white py-20">
+        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white">
+          <div className="mx-auto max-w-7xl px-4 py-24">
+            <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs">Job Board</p>
+            <h1 className="mt-4 text-4xl md:text-6xl font-bold text-white" data-testid="jobs-title">
+              Find your next breakthrough role
+            </h1>
+            <p className="mt-4 max-w-2xl text-white" data-testid="jobs-description">
+              Discover opportunities with leading technology companies across the United States.
+            </p>
+            <div className="mt-8 flex gap-3">
+              <Button variant="secondary">Browse All Jobs</Button>
+              <Button>Submit Resume</Button>
+            </div>
+          </div>
+        </section>
+
+        {/* Search Section */}
+        <section className="py-16 bg-background border-b">
           <div className="container mx-auto px-4 lg:px-8">
-            <div className="max-w-4xl">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
-              >
-                <Badge className="bg-white/20 text-white mb-6" data-testid="jobs-badge">Job Board</Badge>
-                <h1 className="text-4xl md:text-6xl font-bold text-white mb-6" data-testid="jobs-title">
-                  Find your next breakthrough role
-                </h1>
-                <p className="mt-4 max-w-2xl text-white mb-8" data-testid="jobs-description">
-                  Discover opportunities with leading technology companies across the United States.
-                </p>
-                <div className="bg-white/10 backdrop-blur-sm p-6 rounded-lg">
-                  <div className="flex flex-col md:flex-row gap-4">
-                    <div className="relative flex-1">
-                      <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input
-                        placeholder="Search jobs, companies, or technologies..."
-                        className="pl-10 bg-white/20 border-white/30 text-white placeholder:text-white/70"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        data-testid="hero-search-input"
-                      />
-                    </div>
-                    <Button className="bg-white text-navy hover:bg-white/90" data-testid="hero-search-button">
-                      Search Jobs
-                    </Button>
+            <div className="max-w-4xl mx-auto">
+              <div className="bg-white border rounded-lg p-6 shadow-sm">
+                <div className="flex flex-col md:flex-row gap-4">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Input
+                      placeholder="Search jobs, companies, or technologies..."
+                      className="pl-10"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      data-testid="hero-search-input"
+                    />
                   </div>
+                  <Button data-testid="hero-search-button">
+                    Search Jobs
+                  </Button>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>

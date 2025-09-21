@@ -164,22 +164,18 @@ export default function Contact() {
       
       <main>
         {/* Hero Section */}
-        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white py-20">
-          <div className="container mx-auto px-4 lg:px-8">
-            <div className="max-w-4xl">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
-              >
-                <Badge className="bg-white/20 text-white mb-6" data-testid="contact-badge">Contact Us</Badge>
-                <h1 className="text-4xl md:text-6xl font-bold text-white mb-6" data-testid="contact-title">
-                  Let's start the conversation
-                </h1>
-                <p className="mt-4 max-w-2xl text-white mb-8" data-testid="contact-description">
-                  Ready to transform your team or accelerate your career? We're here to help.
-                </p>
-              </motion.div>
+        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white">
+          <div className="mx-auto max-w-7xl px-4 py-24">
+            <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs">Contact Us</p>
+            <h1 className="mt-4 text-4xl md:text-6xl font-bold text-white" data-testid="contact-title">
+              Let's start the conversation
+            </h1>
+            <p className="mt-4 max-w-2xl text-white" data-testid="contact-description">
+              Ready to transform your team or accelerate your career? We're here to help.
+            </p>
+            <div className="mt-8 flex gap-3">
+              <Button variant="secondary">Schedule Call</Button>
+              <Button>Send Message</Button>
             </div>
           </div>
         </section>
