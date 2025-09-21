@@ -16,21 +16,21 @@
   {
     "id": "3",
     "name": "AT&T",
-    "logo": "/logos/att.svg", 
+    "logo": "/logos/att.png", 
     "website": "https://www.att.com",
     "category": "telecommunications"
   },
   {
     "id": "4",
     "name": "United Airlines",
-    "logo": "/logos/united.svg",
+    "logo": "/logos/united.png",
     "website": "https://www.united.com",
     "category": "transportation"
   },
   {
     "id": "5",
     "name": "JB Hunt",
-    "logo": "/logos/jbhunt.svg",
+    "logo": "/logos/jbhunt.png",
     "website": "https://www.jbhunt.com", 
     "category": "logistics"
   },
@@ -44,7 +44,7 @@
   {
     "id": "7",
     "name": "NTT Data",
-    "logo": "/logos/nttdata.svg",
+    "logo": "/logos/nttdata.png",
     "website": "https://www.nttdata.com",
     "category": "technology"
   },
@@ -82,5 +82,26 @@
     "logo": "/logos/oracle.svg",
     "website": "https://www.oracle.com",
     "category": "technology"
+  },
+  {
+    "id": "13",
+    "name": "Alignment Healthcare",
+    "logo": "/logos/alignment-healthcare.png",
+    "website": "https://www.alignmenthealthcare.com",
+    "category": "healthcare"
+  },
+  {
+    "id": "14",
+    "name": "ESP IT",
+    "logo": "/logos/esp-it.png",
+    "website": "https://www.esp-it.com",
+    "category": "technology"
+  },
+  {
+    "id": "15",
+    "name": "GDH",
+    "logo": "/logos/gdh.png",
+    "website": "https://www.gdh.com",
+    "category": "consulting"
   }
 ]

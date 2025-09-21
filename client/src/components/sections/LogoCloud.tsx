@@ -36,20 +36,28 @@ export default function LogoCloud() {
         >
           Trusted by leading employers in Austin, California, and all across USA.
         </motion.h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 items-center justify-items-center opacity-70">
+        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8 items-center justify-items-center">
           {displayLogos.map((logo, index) => (
             <motion.div 
               key={logo.id}
-              className="h-12 w-24 bg-foreground/10 rounded flex items-center justify-center"
+              className="h-16 w-32 flex items-center justify-center grayscale hover:grayscale-0 transition-all duration-300"
               initial={{ opacity: 0, scale: 0.8 }}
               whileInView={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               viewport={{ once: true }}
               data-testid={`client-logo-${logo.id}`}
             >
-              <span className="text-sm font-semibold text-foreground/60">
-                {logo.name}
-              </span>
+              {logo.logo ? (
+                <img 
+                  src={logo.logo} 
+                  alt={`${logo.name} logo`}
+                  className="max-h-12 max-w-full object-contain"
+                />
+              ) : (
+                <span className="text-sm font-semibold text-foreground/60">
+                  {logo.name}
+                </span>
+              )}
             </motion.div>
           ))}
         </div>
