@@ -17,8 +17,16 @@ export default function Header(){
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/80 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 py-3 flex items-center gap-6">
-        <Link href="/" className="flex items-center">
-          <img src="/worknovas-header-logo.png" alt="WorkNovas Technologies" className="h-10 w-auto"/>
+        <Link href="/" className="flex items-center gap-2">
+          <svg width="40" height="40" viewBox="0 0 400 400" className="h-10 w-auto">
+            <path d="M100 300 L150 150 L200 300 L250 100 L300 300 L350 150" 
+                  stroke="#2563eb" 
+                  strokeWidth="30" 
+                  fill="none" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round"/>
+          </svg>
+          <span className="font-sora font-bold text-xl text-brand-700">WorkNovas</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
