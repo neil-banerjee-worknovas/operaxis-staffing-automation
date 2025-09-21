@@ -2,14 +2,14 @@
   {
     "id": "1",
     "name": "FDA",
-    "logo": "/logos/fda.svg",
+    "logo": "/logos/fda.png",
     "website": "https://www.fda.gov",
     "category": "government"
   },
   {
     "id": "2", 
     "name": "Centene Corporation",
-    "logo": "/logos/centene.svg",
+    "logo": "/logos/centene.jpg",
     "website": "https://www.centene.com",
     "category": "healthcare"
   },
@@ -37,7 +37,7 @@
   {
     "id": "6",
     "name": "Mizuho",
-    "logo": "/logos/mizuho.svg",
+    "logo": "/logos/mizuho.png",
     "website": "https://www.mizuho-fg.com",
     "category": "financial"
   },
@@ -51,35 +51,35 @@
   {
     "id": "8",
     "name": "Be The Match",
-    "logo": "/logos/bethematch.svg",
+    "logo": "/logos/bethematch.png",
     "website": "https://bethematch.org",
     "category": "healthcare"
   },
   {
     "id": "9",
     "name": "Dell Technologies",
-    "logo": "/logos/dell.svg",
+    "logo": "/logos/dell.png",
     "website": "https://www.dell.com",
     "category": "technology"
   },
   {
     "id": "10",
     "name": "IBM",
-    "logo": "/logos/ibm.svg", 
+    "logo": "/logos/ibm.png", 
     "website": "https://www.ibm.com",
     "category": "technology"
   },
   {
     "id": "11",
     "name": "Microsoft",
-    "logo": "/logos/microsoft.svg",
+    "logo": "/logos/microsoft.png",
     "website": "https://www.microsoft.com",
     "category": "technology"
   },
   {
     "id": "12",
     "name": "Oracle",
-    "logo": "/logos/oracle.svg",
+    "logo": "/logos/oracle.png",
     "website": "https://www.oracle.com",
     "category": "technology"
   },
@@ -103,5 +103,26 @@
     "logo": "/logos/gdh.png",
     "website": "https://www.gdh.com",
     "category": "consulting"
+  },
+  {
+    "id": "16",
+    "name": "Infovision",
+    "logo": "/logos/infovision.png",
+    "website": "https://www.infovision.com",
+    "category": "technology"
+  },
+  {
+    "id": "17",
+    "name": "Infogain",
+    "logo": "/logos/infogain.png",
+    "website": "https://www.infogain.com",
+    "category": "technology"
+  },
+  {
+    "id": "18",
+    "name": "Henkel",
+    "logo": "/logos/henkel.png",
+    "website": "https://www.henkel.com",
+    "category": "manufacturing"
   }
 ]
