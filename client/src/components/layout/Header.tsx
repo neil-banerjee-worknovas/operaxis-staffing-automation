@@ -21,7 +21,7 @@ export default function Header() {
         {/* Logo + Brand Name */}
         <Link href="/" className="flex items-center gap-3">
           <img 
-            src="/logo.svg" 
+            src="/worknovas-header-logo.png" 
             alt="WorkNovas Logo" 
             className="h-8 w-auto"
           />
