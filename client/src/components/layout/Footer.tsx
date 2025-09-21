@@ -66,10 +66,8 @@ export default function Footer() {
             <ul className="space-y-2">
               {services.map((item) => (
                 <li key={item.name}>
-                  <Link href={item.href}>
-                    <a className="text-white hover:text-brand-600 transition-colors" data-testid={`footer-service-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
-                      {item.name}
-                    </a>
+                  <Link href={item.href} className="text-white hover:text-brand-600 transition-colors" data-testid={`footer-service-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
+                    {item.name}
                   </Link>
                 </li>
               ))}
@@ -82,10 +80,8 @@ export default function Footer() {
             <ul className="space-y-2">
               {company.map((item) => (
                 <li key={item.name}>
-                  <Link href={item.href}>
-                    <a className="text-white hover:text-brand-600 transition-colors" data-testid={`footer-company-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
-                      {item.name}
-                    </a>
+                  <Link href={item.href} className="text-white hover:text-brand-600 transition-colors" data-testid={`footer-company-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
+                    {item.name}
                   </Link>
                 </li>
               ))}
@@ -98,10 +94,8 @@ export default function Footer() {
             <ul className="space-y-2">
               {legal.map((item) => (
                 <li key={item.name}>
-                  <Link href={item.href}>
-                    <a className="text-white hover:text-brand-600 transition-colors" data-testid={`footer-legal-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
-                      {item.name}
-                    </a>
+                  <Link href={item.href} className="text-white hover:text-brand-600 transition-colors" data-testid={`footer-legal-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
+                    {item.name}
                   </Link>
                 </li>
               ))}
