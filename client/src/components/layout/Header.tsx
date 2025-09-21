@@ -18,17 +18,11 @@ export default function Header(){
     <header className="sticky top-0 z-50 border-b border-line bg-white/80 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 py-3 flex items-center gap-6">
         <Link href="/" className="flex items-center gap-3">
-          <svg width="32" height="32" viewBox="0 0 400 400" className="h-8 w-auto">
-            <defs>
-              <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#3b82f6"/>
-                <stop offset="100%" stopColor="#1d4ed8"/>
-              </linearGradient>
-            </defs>
-            {/* W shape based on your logo design */}
-            <path d="M80 120 L120 280 L160 160 L200 280 L240 120 L280 200 L320 120 L360 280" 
-                  stroke="url(#blueGradient)" 
-                  strokeWidth="24" 
+          <svg width="32" height="32" viewBox="0 0 100 100" className="h-8 w-auto">
+            {/* WorkNovas W logo - three triangular peaks */}
+            <path d="M15 75 L25 25 L35 55 L45 25 L55 75 L65 45 L75 25 L85 75" 
+                  stroke="#2563eb" 
+                  strokeWidth="4" 
                   fill="none" 
                   strokeLinecap="round" 
                   strokeLinejoin="round"/>
