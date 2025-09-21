@@ -458,24 +458,24 @@ export default function Jobs() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-gradient-to-br from-navy to-teal">
+        <section className="py-20 bg-background">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="max-w-4xl mx-auto text-center">
-              <h2 className="font-sora font-bold text-4xl text-white mb-6" data-testid="cta-heading">
+              <h2 className="font-sora font-bold text-4xl text-brand-700 mb-6" data-testid="cta-heading">
                 Don't See Your Dream Role?
               </h2>
-              <p className="text-xl text-white/90 mb-8">
+              <p className="text-xl text-brand-600 mb-8">
                 Join our Career Advisory Program and get personalized support to land your ideal position.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/career-advisory">
-                  <Button size="lg" className="bg-white text-navy hover:bg-white/90" data-testid="button-career-advisory-cta">
+                  <Button size="lg" className="bg-brand-700 text-white hover:bg-brand-800" data-testid="button-career-advisory-cta">
                     Explore Career Advisory
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>
                 <Link href="/contact">
-                  <Button variant="secondary" size="lg" className="border-white text-white hover:bg-white/10" data-testid="button-contact-recruiters">
+                  <Button variant="secondary" size="lg" className="border-brand-700 text-brand-700 hover:bg-brand-50" data-testid="button-contact-recruiters">
                     Contact Our Recruiters
                   </Button>
                 </Link>
