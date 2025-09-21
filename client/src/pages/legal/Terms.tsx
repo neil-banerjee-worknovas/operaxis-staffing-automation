@@ -16,23 +16,15 @@ export default function Terms(){
       
       <main>
         {/* Hero Section */}
-        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white py-20">
-          <div className="container mx-auto px-4 lg:px-8">
-            <div className="max-w-4xl">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
-              >
-                <Badge className="bg-white/20 text-white mb-6">Legal</Badge>
-                <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
-                  Terms of Service
-                </h1>
-                <p className="mt-4 max-w-2xl text-white mb-8">
-                  Last updated: {new Date().toLocaleDateString()}
-                </p>
-              </motion.div>
-            </div>
+        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white">
+          <div className="mx-auto max-w-7xl px-4 py-24">
+            <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs">Legal</p>
+            <h1 className="mt-4 text-4xl md:text-6xl font-bold text-white">
+              Terms of Service
+            </h1>
+            <p className="mt-4 max-w-2xl text-white">
+              Last updated: {new Date().toLocaleDateString()}
+            </p>
           </div>
         </section>
 
