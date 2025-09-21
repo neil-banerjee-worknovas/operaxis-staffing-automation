@@ -62,37 +62,24 @@ export default {
           ring: "var(--sidebar-ring)",
         },
         brand: {
-          50: "#e7edf6",
-          100: "#d3deee",
-          200: "#a8bddc",
-          300: "#7e9cc9",
-          400: "#557cb7",
-          500: "#2b5ba4",
-          600: "#0B1F3A",
-          700: "#091a31",
-          800: "#071427",
-          900: "#050f1e"
+          50: "#EAF2FE",
+          100: "#D6E4FD",
+          200: "#AFC8FB",
+          300: "#89ACF8",
+          400: "#5D8AF2",
+          500: "#2F6AEC",
+          600: "#0A5CD7",  // Primary Blue
+          700: "#0747AF",  // Deep Blue
+          800: "#053680",
+          900: "#032657"
         },
-        accent: {
-          50: "#e7fbf8",
-          100: "#c9f5ee",
-          200: "#95ebde",
-          300: "#62e1cf",
-          400: "#35d6c0",
-          500: "#1AC6B2",
-          600: "#16a595",
-          700: "#108073",
-          800: "#0b5c53",
-          900: "#083f39"
-        },
-        ink: "#101318",
-        surface: "#F5F7F9",
-        highlight: "#F59E0B",
-        navy: "var(--navy)",
-        teal: "var(--teal)",
-        charcoal: "var(--charcoal)",
-        porcelain: "var(--porcelain)",
-        amber: "var(--amber)",
+        ink: "#101318",        // Black / body text
+        white: "#FFFFFF",
+        surface: "#F5F7F9",    // section/card bg
+        line: "#E6EAF0",       // borders
+        success: "#1BAA5A",
+        warning: "#F59E0B",
+        danger: "#E11D48",
       },
       fontFamily: {
         sans: ["var(--font-sans)"],

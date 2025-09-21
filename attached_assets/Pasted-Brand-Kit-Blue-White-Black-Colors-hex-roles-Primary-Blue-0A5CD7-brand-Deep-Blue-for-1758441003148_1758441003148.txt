@@ -1,0 +1,232 @@
+Brand Kit — Blue · White · Black
+Colors (hex + roles)
+
+Primary Blue: #0A5CD7 (brand)
+
+Deep Blue (for gradients/hover): #0747AF
+
+Ink / Black: #101318
+
+Pure White: #FFFFFF
+
+Surface (light gray for sections/cards): #F5F7F9
+
+Border / Divider: #E6EAF0
+
+Success: #1BAA5A
+
+Warning (sparingly): #F59E0B
+
+Danger: #E11D48
+
+This replaces teal everywhere. If you still want a secondary pop later, we can add it—right now we’ll go clean, monochrome + blue.
+
+Typography
+
+Headings: Sora
+
+Body/UI: Inter
+
+Tone
+
+Enterprise, minimal, confident. Big type + whitespace, no gradients except the hero (Blue 700 → 500).
+
+Tailwind tokens (drop-in)
+1) tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ["./index.html","./src/**/*.{ts,tsx,js,jsx}"],
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          50:"#EAF2FE",
+          100:"#D6E4FD",
+          200:"#AFC8FB",
+          300:"#89ACF8",
+          400:"#5D8AF2",
+          500:"#2F6AEC",
+          600:"#0A5CD7",  // Primary Blue
+          700:"#0747AF",  // Deep Blue
+          800:"#053680",
+          900:"#032657"
+        },
+        ink: "#101318",        // Black / body text
+        white: "#FFFFFF",
+        surface: "#F5F7F9",    // section/card bg
+        line: "#E6EAF0",       // borders
+        success: "#1BAA5A",
+        warning: "#F59E0B",
+        danger: "#E11D48"
+      }
+    }
+  },
+  plugins: []
+}
+
+2) src/styles/globals.css
+@import "@fontsource/sora/700.css";
+@import "@fontsource/sora/600.css";
+@import "@fontsource/sora/500.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+
+:root{
+  --brand-600:#0A5CD7;
+  --brand-700:#0747AF;
+  --ink:#101318;
+  --white:#FFFFFF;
+  --surface:#F5F7F9;
+  --line:#E6EAF0;
+  --success:#1BAA5A;
+  --warning:#F59E0B;
+  --danger:#E11D48;
+
+  --font-heading:"Sora",system-ui,-apple-system,Segoe UI,Inter,Roboto,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body); color:var(--ink); background:var(--surface)}
+h1,h2,h3,.heading{font-family:var(--font-heading); letter-spacing:-0.01em}
+a{ text-underline-offset:3px }
+
+Components that use the new kit
+Button (no more “faded until hover”)
+
+src/components/ui/Button.tsx
+
+type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary"|"secondary"|"ghost"|"danger";
+  size?: "sm"|"md"|"lg";
+};
+
+export default function Button({variant="primary", size="md", className="", ...props}: Props){
+  const base = "inline-flex items-center justify-center rounded-full font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-600";
+  const sizes = {
+    sm:"px-3 py-2 text-sm",
+    md:"px-5 py-3 text-sm",
+    lg:"px-6 py-3.5 text-base"
+  };
+  const variants = {
+    primary:   "bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50",
+    secondary: "bg-white text-ink border border-line hover:bg-surface disabled:opacity-50",
+    ghost:     "bg-transparent text-ink hover:bg-black/5",
+    danger:    "bg-danger text-white hover:bg-rose-700"
+  } as const;
+
+  return <button className={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...props} />;
+}
+
+Header (clean nav + blue CTAs)
+
+src/components/Header.tsx
+
+import { Link, NavLink } from "react-router-dom";
+import Button from "./ui/Button";
+
+const nav = [
+  {to:"/employers", label:"For Employers"},
+  {to:"/candidates", label:"For Candidates"},
+  {to:"/services", label:"Services"},
+  {to:"/case-studies", label:"Case Studies"},
+  {to:"/jobs", label:"Jobs"},
+  {to:"/about", label:"About"},
+  {to:"/contact", label:"Contact"}
+];
+
+export default function Header(){
+  return (
+    <header className="sticky top-0 z-50 border-b border-line bg-white/80 backdrop-blur">
+      <div className="mx-auto max-w-7xl px-4 py-3 flex items-center gap-6">
+        <Link to="/" className="flex items-center gap-2">
+          <img src="/logo.svg" alt="WorkNovas" className="h-8 w-8"/>
+          <span className="font-semibold text-ink">WorkNovas</span>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-6">
+          {nav.map(i=>(
+            <NavLink key={i.to} to={i.to}
+              className={({isActive})=>`text-sm ${isActive ? "text-ink font-semibold" : "text-ink/70 hover:text-ink"}`}>
+              {i.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="ml-auto flex items-center">
+          <Link to="/contact"><Button variant="secondary">Book Strategy Call</Button></Link>
+          <Link to="/career-advisory"><Button className="ml-2">Career Advisory</Button></Link>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+Hero (Blue gradient)
+
+Use this pattern on Home/Employers:
+
+<section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white">
+  <div className="mx-auto max-w-7xl px-4 py-24">
+    <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs">For Employers</p>
+    <h1 className="mt-4 text-4xl md:text-6xl font-bold heading">Build exceptional teams with elite tech talent</h1>
+    <p className="mt-4 max-w-2xl text-white/90">Partner with WorkNovas to access pre-vetted professionals across cloud, data, AI and more.</p>
+    <div className="mt-8 flex gap-3">
+      <Button variant="secondary">Schedule Consultation</Button>
+      <Button>Submit Job Requirement</Button>
+    </div>
+  </div>
+</section>
+
+Logo & background rules
+
+On Blue backgrounds: use white logo.
+
+On White/Surface: use Blue or Black logo.
+
+Min padding around logo: 8px on small, 16px on desktop.
+
+Never place logo on photo without a solid/blurred chip.
+
+Usage guide (quick)
+
+Primary actions: Blue (brand-600) buttons.
+
+Secondary actions: White buttons with black text & light border.
+
+Links: default ink with underline on hover; for Blue backgrounds use text-white underline-offset-4.
+
+Sections: alternate white and surface backgrounds for rhythm.
+
+Cards: white bg, border-line, soft shadow shadow-sm.
+
+Dividers: border-line.
+
+Headings: big, bold Sora; body is Inter at 16–18px.
+
+Icons: outline in black/blue; avoid multi-color.
+
+What to remove (to fully switch to Blue/White/Black)
+
+Delete any teal color tokens/usages (accent-500, old palette).
+
+Remove gradient using teal; only use brand blues.
+
+Replace any text-ink/50 on buttons/links; use full-contrast text.
+
+Quick QA checklist
+
+ Headings render Sora; body Inter.
+
+ All CTAs are strong Blue (or White secondary) — not faded.
+
+ Backgrounds alternate White / Surface; no random grays.
+
+ Hero gradients use brand blue only.
+
+ Legal routes load (no 404).
+
+ Contrast passes AA (white on blue, ink on white).
+
+ Nav is just the 7 items + 2 CTAs; legal only in footer.

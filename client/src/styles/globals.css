@@ -6,12 +6,21 @@
 @import "@fontsource/inter/600.css";
 
 :root{
-  --font-heading: "Sora", system-ui, -apple-system, Segoe UI, Inter, Roboto, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  --color-brand:#0B1F3A; --color-accent:#1AC6B2; --color-ink:#101318;
-  --color-surface:#F5F7F9; --color-highlight:#F59E0B;
+  --brand-600:#0A5CD7;
+  --brand-700:#0747AF;
+  --ink:#101318;
+  --white:#FFFFFF;
+  --surface:#F5F7F9;
+  --line:#E6EAF0;
+  --success:#1BAA5A;
+  --warning:#F59E0B;
+  --danger:#E11D48;
+
+  --font-heading:"Sora",system-ui,-apple-system,Segoe UI,Inter,Roboto,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
 }
+
 html{scroll-behavior:smooth}
-body{font-family:var(--font-body); color:var(--color-ink); background:var(--color-surface)}
+body{font-family:var(--font-body); color:var(--ink); background:var(--surface)}
 h1,h2,h3,.heading{font-family:var(--font-heading); letter-spacing:-0.01em}
 a{ text-underline-offset:3px }

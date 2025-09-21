@@ -14,9 +14,9 @@ export default function SuccessFee(){
           value={amount} 
           onChange={(e) => setAmount(e.target.value)}
           placeholder="Enter amount"
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-600"
+          className="w-full px-3 py-2 border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-brand-600"
         />
-        <Button variant="primary" disabled={!amount}>
+        <Button disabled={!amount}>
           Process Payment
         </Button>
         <p className="text-xs text-ink/60">

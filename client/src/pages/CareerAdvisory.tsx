@@ -10,7 +10,7 @@ export default function CareerAdvisory(){
       </header>
 
       <section className="grid md:grid-cols-2 gap-8">
-        <div className="rounded-xl bg-white p-6 shadow-sm border">
+        <div className="rounded-xl bg-white p-6 shadow-sm border border-line">
           <h2 className="text-xl font-semibold heading mb-2">Pre-Placement</h2>
           <ul className="list-disc pl-5 space-y-1 text-ink/80">
             <li>Intake form & resume upload</li>
@@ -20,7 +20,7 @@ export default function CareerAdvisory(){
             <li>Added to live bench; recruiters pitch; interview coordination</li>
           </ul>
         </div>
-        <div className="rounded-xl bg-white p-6 shadow-sm border">
+        <div className="rounded-xl bg-white p-6 shadow-sm border border-line">
           <h2 className="text-xl font-semibold heading mb-2">Post-Placement</h2>
           <ul className="list-disc pl-5 space-y-1 text-ink/80">
             <li>Placement confirmed</li>
@@ -32,7 +32,7 @@ export default function CareerAdvisory(){
       </section>
 
       <div className="mt-8 flex gap-3">
-        <Link href="/career-advisory/checkout"><Button variant="primary">Start Enrollment</Button></Link>
+        <Link href="/career-advisory/checkout"><Button>Start Enrollment</Button></Link>
         <Link href="/contact"><Button variant="ghost">Questions? Contact us</Button></Link>
       </div>
     </main>
