@@ -1,0 +1,68 @@
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Suspense, lazy } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import NotFound from "@/pages/not-found";
+
+// Lazy load pages for better performance
+const Home = lazy(() => import("@/pages/Home"));
+const Employers = lazy(() => import("@/pages/Employers"));
+const Candidates = lazy(() => import("@/pages/Candidates"));
+const Services = lazy(() => import("@/pages/Services"));
+const CareerAdvisory = lazy(() => import("@/pages/CareerAdvisory"));
+const CareerAdvisoryCheckout = lazy(() => import("@/pages/CareerAdvisoryCheckout"));
+const CareerAdvisorySuccessFee = lazy(() => import("@/pages/CareerAdvisorySuccessFee"));
+const CaseStudies = lazy(() => import("@/pages/CaseStudies"));
+const Jobs = lazy(() => import("@/pages/Jobs"));
+const About = lazy(() => import("@/pages/About"));
+const Contact = lazy(() => import("@/pages/Contact"));
+
+// Loading component
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-background">
+    <motion.div
+      className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full"
+      animate={{ rotate: 360 }}
+      transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+    />
+  </div>
+);
+
+function Router() {
+  return (
+    <AnimatePresence mode="wait">
+      <Suspense fallback={<PageLoader />}>
+        <Switch>
+          <Route path="/" component={Home} />
+          <Route path="/employers" component={Employers} />
+          <Route path="/candidates" component={Candidates} />
+          <Route path="/services" component={Services} />
+          <Route path="/career-advisory" component={CareerAdvisory} />
+          <Route path="/career-advisory/checkout" component={CareerAdvisoryCheckout} />
+          <Route path="/career-advisory/success-fee" component={CareerAdvisorySuccessFee} />
+          <Route path="/case-studies" component={CaseStudies} />
+          <Route path="/jobs" component={Jobs} />
+          <Route path="/about" component={About} />
+          <Route path="/contact" component={Contact} />
+          <Route component={NotFound} />
+        </Switch>
+      </Suspense>
+    </AnimatePresence>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Router />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

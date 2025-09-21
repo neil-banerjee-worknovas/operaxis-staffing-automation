@@ -1,0 +1,98 @@
+[
+  {
+    "id": "1",
+    "name": "Cloud Engineering",
+    "description": "AWS, Azure, GCP specialists and cloud architecture experts",
+    "icon": "cloud",
+    "color": "primary",
+    "technologies": ["AWS", "Azure", "GCP", "Terraform", "Kubernetes", "Docker"],
+    "roles": ["Cloud Architect", "DevOps Engineer", "Infrastructure Engineer", "Site Reliability Engineer"],
+    "avgSalary": "$130,000 - $200,000",
+    "demand": "Very High",
+    "growthRate": "25%"
+  },
+  {
+    "id": "2",
+    "name": "Data Engineering", 
+    "description": "Big data, analytics, ML pipeline, and data platform specialists",
+    "icon": "database",
+    "color": "secondary",
+    "technologies": ["Spark", "Kafka", "Snowflake", "Python", "SQL", "Airflow"],
+    "roles": ["Data Engineer", "Analytics Engineer", "Data Platform Engineer", "ETL Developer"],
+    "avgSalary": "$120,000 - $180,000",
+    "demand": "Very High",
+    "growthRate": "30%"
+  },
+  {
+    "id": "3",
+    "name": "Cybersecurity",
+    "description": "Security, compliance, risk management, and threat analysis experts",
+    "icon": "shield", 
+    "color": "amber",
+    "technologies": ["Splunk", "Wireshark", "Metasploit", "Python", "Linux", "SIEM"],
+    "roles": ["Security Analyst", "CISO", "Penetration Tester", "Security Architect"],
+    "avgSalary": "$110,000 - $170,000", 
+    "demand": "High",
+    "growthRate": "20%"
+  },
+  {
+    "id": "4",
+    "name": "DevOps",
+    "description": "CI/CD, automation, infrastructure, and deployment specialists",
+    "icon": "gitBranch",
+    "color": "purple", 
+    "technologies": ["Jenkins", "Docker", "Kubernetes", "Terraform", "Ansible", "Git"],
+    "roles": ["DevOps Engineer", "Platform Engineer", "Release Engineer", "Infrastructure Engineer"],
+    "avgSalary": "$115,000 - $175,000",
+    "demand": "Very High",
+    "growthRate": "22%"
+  },
+  {
+    "id": "5",
+    "name": "Quality Assurance",
+    "description": "Testing, automation, QA processes, and quality engineering",
+    "icon": "bug",
+    "color": "green",
+    "technologies": ["Selenium", "TestNG", "Postman", "JMeter", "Cypress", "Jest"],
+    "roles": ["QA Engineer", "Test Automation Engineer", "QA Manager", "Performance Tester"],
+    "avgSalary": "$85,000 - $140,000",
+    "demand": "High", 
+    "growthRate": "15%"
+  },
+  {
+    "id": "6",
+    "name": "AI/GenAI",
+    "description": "Machine learning, AI models, generative AI, and research specialists",
+    "icon": "brain",
+    "color": "pink",
+    "technologies": ["TensorFlow", "PyTorch", "Python", "Hugging Face", "OpenAI", "LangChain"],
+    "roles": ["ML Engineer", "Data Scientist", "AI Researcher", "ML Ops Engineer"],
+    "avgSalary": "$150,000 - $250,000",
+    "demand": "Extremely High",
+    "growthRate": "40%"
+  },
+  {
+    "id": "7",
+    "name": "Project Management",
+    "description": "Agile, scrum, delivery management, and technical leadership",
+    "icon": "checkCircle",
+    "color": "blue",
+    "technologies": ["Jira", "Confluence", "Agile", "Scrum", "Kanban", "Azure DevOps"],
+    "roles": ["Technical Project Manager", "Scrum Master", "Product Owner", "Program Manager"],
+    "avgSalary": "$100,000 - $160,000",
+    "demand": "High",
+    "growthRate": "18%"
+  },
+  {
+    "id": "8",
+    "name": "Mobile/Web",
+    "description": "Full-stack development, mobile apps, and frontend/backend engineering",
+    "icon": "smartphone", 
+    "color": "orange",
+    "technologies": ["React", "React Native", "Node.js", "TypeScript", "Swift", "Kotlin"],
+    "roles": ["Full Stack Developer", "Mobile Developer", "Frontend Engineer", "Backend Engineer"],
+    "avgSalary": "$95,000 - $155,000",
+    "demand": "High",
+    "growthRate": "16%"
+  }
+]

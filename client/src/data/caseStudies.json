@@ -1,0 +1,236 @@
+[
+  {
+    "id": "1",
+    "title": "Fortune 500 Financial Services Cloud Migration",
+    "description": "Led a comprehensive cloud migration initiative for a major financial institution, migrating their entire infrastructure to AWS while maintaining 100% compliance and achieving zero downtime during the transition.",
+    "category": "Cloud Migration",
+    "client": "Fortune 500 Financial Services",
+    "duration": "6 months",
+    "teamSize": 52,
+    "savings": "$2.1M",
+    "technologies": ["AWS", "Kubernetes", "Terraform", "Docker", "Jenkins", "Python", "Java", "PostgreSQL"],
+    "metrics": {
+      "metric1": "50+",
+      "metric1Label": "Engineers Deployed",
+      "metric2": "6 Months",
+      "metric2Label": "Project Timeline", 
+      "metric3": "$2.1M",
+      "metric3Label": "Cost Savings"
+    },
+    "image": "/case-studies/financial-cloud-migration.jpg",
+    "slug": "fortune-500-financial-cloud-migration",
+    "challenges": [
+      "Legacy system integration with modern cloud infrastructure",
+      "Regulatory compliance requirements (SOX, PCI-DSS)",
+      "Zero-downtime migration requirement",
+      "Team scaling in tight timeline"
+    ],
+    "solutions": [
+      "Implemented phased migration approach with parallel systems",
+      "Established dedicated compliance and security review processes", 
+      "Created automated rollback procedures and blue-green deployments",
+      "Deployed pre-vetted engineering teams within 2 weeks"
+    ],
+    "results": [
+      "100% successful migration with zero production incidents",
+      "40% reduction in infrastructure costs",
+      "50% improvement in system performance and reliability",
+      "Enhanced security posture with automated compliance monitoring"
+    ]
+  },
+  {
+    "id": "2",
+    "title": "Healthcare AI Platform Development",
+    "description": "Built a comprehensive AI-powered healthcare analytics platform for a leading medical technology company, enabling real-time patient data analysis and predictive modeling capabilities.",
+    "category": "AI/ML Implementation",
+    "client": "Medical Technology Company",
+    "duration": "8 months",
+    "teamSize": 28,
+    "savings": "$1.8M",
+    "technologies": ["Python", "TensorFlow", "Apache Kafka", "React", "Node.js", "MongoDB", "Docker", "Kubernetes"],
+    "metrics": {
+      "metric1": "28",
+      "metric1Label": "AI/ML Engineers",
+      "metric2": "8 Months",
+      "metric2Label": "Development Time",
+      "metric3": "$1.8M",
+      "metric3Label": "ROI Achieved"
+    },
+    "image": "/case-studies/healthcare-ai-platform.jpg",
+    "slug": "healthcare-ai-platform-development",
+    "challenges": [
+      "HIPAA compliance for sensitive medical data",
+      "Real-time processing of large healthcare datasets",
+      "Integration with existing hospital management systems",
+      "Finding specialized AI/ML talent in healthcare domain"
+    ],
+    "solutions": [
+      "Implemented end-to-end encryption and audit trails",
+      "Designed scalable microservices architecture with Apache Kafka",
+      "Created standardized APIs for seamless EHR integration",
+      "Assembled specialized team with healthcare AI experience"
+    ],
+    "results": [
+      "95% accuracy in predictive models for patient outcomes",
+      "60% reduction in diagnostic processing time",
+      "Successful HIPAA audit with zero violations",
+      "Platform now used across 15+ hospital networks"
+    ]
+  },
+  {
+    "id": "3",
+    "title": "E-commerce Platform Modernization",
+    "description": "Transformed legacy e-commerce infrastructure for a retail giant, implementing microservices architecture and real-time analytics to handle Black Friday traffic surges.",
+    "category": "Digital Transformation",
+    "client": "Major Retail Corporation",
+    "duration": "10 months",
+    "teamSize": 45,
+    "savings": "$3.2M",
+    "technologies": ["Java", "Spring Boot", "React", "Redis", "Elasticsearch", "Apache Spark", "AWS", "Terraform"],
+    "metrics": {
+      "metric1": "45",
+      "metric1Label": "Full-Stack Engineers", 
+      "metric2": "10x",
+      "metric2Label": "Performance Boost",
+      "metric3": "$3.2M",
+      "metric3Label": "Revenue Impact"
+    },
+    "image": "/case-studies/ecommerce-modernization.jpg",
+    "slug": "ecommerce-platform-modernization",
+    "challenges": [
+      "Monolithic architecture causing performance bottlenecks",
+      "Inability to handle peak traffic during sales events",
+      "Outdated technology stack affecting development velocity",
+      "Need for real-time inventory and analytics capabilities"
+    ],
+    "solutions": [
+      "Implemented microservices architecture with API gateway",
+      "Deployed auto-scaling infrastructure on AWS",
+      "Modernized frontend with React and implemented PWA features",
+      "Built real-time analytics pipeline with Apache Spark"
+    ],
+    "results": [
+      "10x improvement in page load times and user experience",
+      "Successfully handled 500% traffic spike during Black Friday",
+      "50% reduction in development cycle time",
+      "Real-time inventory management across 1000+ stores"
+    ]
+  },
+  {
+    "id": "4",
+    "title": "Cybersecurity Infrastructure Overhaul",
+    "description": "Implemented comprehensive cybersecurity transformation for a government contractor, establishing zero-trust architecture and advanced threat detection capabilities.",
+    "category": "Cybersecurity",
+    "client": "Government Contractor",
+    "duration": "12 months",
+    "teamSize": 35,
+    "savings": "$2.5M",
+    "technologies": ["Splunk", "Okta", "CrowdStrike", "Python", "PowerShell", "Terraform", "Ansible", "Linux"],
+    "metrics": {
+      "metric1": "35",
+      "metric1Label": "Security Engineers",
+      "metric2": "Zero",
+      "metric2Label": "Security Incidents", 
+      "metric3": "100%",
+      "metric3Label": "Compliance Rate"
+    },
+    "image": "/case-studies/cybersecurity-overhaul.jpg",
+    "slug": "cybersecurity-infrastructure-overhaul",
+    "challenges": [
+      "Legacy security systems with multiple vulnerabilities",
+      "Need for FedRAMP and NIST compliance",
+      "Integration of security tools across hybrid infrastructure",
+      "24/7 security operations center requirements"
+    ],
+    "solutions": [
+      "Implemented zero-trust security model with identity-based access",
+      "Deployed SIEM solution with custom threat detection rules",
+      "Established automated incident response and remediation",
+      "Created 24/7 SOC with expert security analysts"
+    ],
+    "results": [
+      "Zero security incidents in 18 months post-implementation",
+      "100% compliance with FedRAMP and NIST standards",
+      "75% reduction in security alert false positives",
+      "Mean time to threat detection reduced from hours to minutes"
+    ]
+  },
+  {
+    "id": "5",
+    "title": "Data Engineering Pipeline Transformation",
+    "description": "Built enterprise-scale data engineering platform for telecommunications company, processing 10TB+ daily data with real-time analytics and machine learning capabilities.",
+    "category": "Data Engineering",
+    "client": "Telecommunications Leader",
+    "duration": "9 months",
+    "teamSize": 32,
+    "savings": "$1.9M",
+    "technologies": ["Apache Spark", "Kafka", "Snowflake", "Python", "Scala", "Airflow", "Kubernetes", "Grafana"],
+    "metrics": {
+      "metric1": "10TB+",
+      "metric1Label": "Daily Data Processed",
+      "metric2": "90%",
+      "metric2Label": "Performance Gain",
+      "metric3": "$1.9M",
+      "metric3Label": "Operational Savings"
+    },
+    "image": "/case-studies/data-engineering-transformation.jpg", 
+    "slug": "data-engineering-pipeline-transformation",
+    "challenges": [
+      "Legacy ETL processes causing 12+ hour delays",
+      "Inconsistent data quality across multiple sources",
+      "Need for real-time customer analytics and reporting",
+      "Scaling data processing for 50M+ customers"
+    ],
+    "solutions": [
+      "Implemented streaming data pipeline with Apache Kafka",
+      "Built data quality framework with automated validation",
+      "Created real-time dashboard with sub-second response times",
+      "Designed auto-scaling data processing on Kubernetes"
+    ],
+    "results": [
+      "Real-time data processing with <1 minute latency",
+      "90% improvement in data processing performance",
+      "99.9% data quality accuracy across all pipelines",
+      "Enabled real-time customer insights and personalization"
+    ]
+  },
+  {
+    "id": "6",
+    "title": "DevOps Automation Implementation",
+    "description": "Established comprehensive DevOps practices for a software company, implementing CI/CD pipelines and infrastructure as code to accelerate development velocity.",
+    "category": "DevOps Automation",
+    "client": "Software Development Company",
+    "duration": "7 months",
+    "teamSize": 25,
+    "savings": "$1.4M",
+    "technologies": ["Jenkins", "GitLab", "Docker", "Kubernetes", "Terraform", "Ansible", "AWS", "Prometheus"],
+    "metrics": {
+      "metric1": "80%",
+      "metric1Label": "Deployment Speed",
+      "metric2": "25",
+      "metric2Label": "DevOps Engineers",
+      "metric3": "99.9%",
+      "metric3Label": "System Uptime"
+    },
+    "image": "/case-studies/devops-automation.jpg",
+    "slug": "devops-automation-implementation", 
+    "challenges": [
+      "Manual deployment processes taking days",
+      "Inconsistent environments causing production issues",
+      "Limited visibility into system performance and health",
+      "Development team productivity bottlenecks"
+    ],
+    "solutions": [
+      "Implemented fully automated CI/CD pipelines",
+      "Standardized environments using Infrastructure as Code",
+      "Deployed comprehensive monitoring and alerting system",
+      "Established self-service development tools and dashboards"
+    ],
+    "results": [
+      "80% reduction in deployment time (days to minutes)",
+      "95% decrease in environment-related production issues",
+      "Complete visibility into system health and performance",
+      "Development velocity increased by 300%"
+    ]
+  }
+]

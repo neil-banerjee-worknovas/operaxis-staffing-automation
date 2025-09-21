@@ -1,0 +1,138 @@
+[
+  {
+    "id": "1",
+    "name": "Contract Staffing",
+    "description": "Flexible workforce solutions for project-based needs and temporary assignments",
+    "icon": "handshake",
+    "features": [
+      "Immediate talent availability",
+      "Flexible engagement terms",
+      "Scalable team size",
+      "Specialized skill sets",
+      "Cost-effective solutions"
+    ],
+    "benefits": "Perfect for short-term projects, seasonal demands, or specialized expertise needs.",
+    "category": "staffing",
+    "duration": "1 week to 2 years",
+    "avgPlacementTime": "3-7 days"
+  },
+  {
+    "id": "2", 
+    "name": "Contract-to-Hire",
+    "description": "Evaluate talent before permanent placement with reduced hiring risk",
+    "icon": "userPlus",
+    "features": [
+      "Risk mitigation approach",
+      "Performance validation period",
+      "Cultural fit assessment", 
+      "Seamless conversion process",
+      "Reduced hiring risk"
+    ],
+    "benefits": "Ideal for critical roles where you want to assess performance before making a permanent commitment.",
+    "category": "staffing",
+    "duration": "3-6 months contract period",
+    "avgPlacementTime": "5-10 days"
+  },
+  {
+    "id": "3",
+    "name": "Direct Hire",
+    "description": "Permanent placements for critical roles and long-term team building",
+    "icon": "users",
+    "features": [
+      "Executive search capabilities",
+      "Technical leadership roles",
+      "Cultural alignment focus",
+      "Comprehensive vetting",
+      "Long-term success focus"
+    ],
+    "benefits": "Best for permanent leadership positions and core team members who will drive long-term growth.",
+    "category": "staffing",
+    "duration": "Permanent placement",
+    "avgPlacementTime": "2-4 weeks"
+  },
+  {
+    "id": "4",
+    "name": "Dedicated Pods",
+    "description": "Complete development teams on-demand for complex projects",
+    "icon": "layers",
+    "features": [
+      "Pre-built team structures",
+      "Cross-functional expertise",
+      "Proven team dynamics",
+      "Rapid deployment",
+      "Ongoing team management"
+    ],
+    "benefits": "Accelerate product development with ready-to-deploy teams that work seamlessly together.",
+    "category": "teams",
+    "duration": "3 months to 2 years",
+    "avgPlacementTime": "2-3 weeks"
+  },
+  {
+    "id": "5",
+    "name": "RPO Services", 
+    "description": "Recruitment process outsourcing for scalable hiring operations",
+    "icon": "search",
+    "features": [
+      "End-to-end recruitment",
+      "Scalable hiring processes",
+      "Technology integration",
+      "Performance metrics",
+      "Cost optimization"
+    ],
+    "benefits": "Scale your hiring operations without increasing internal recruitment overhead.",
+    "category": "outsourcing",
+    "duration": "6 months to 3 years",
+    "avgPlacementTime": "Ongoing"
+  },
+  {
+    "id": "6",
+    "name": "H-1B Support",
+    "description": "Visa sponsorship and immigration assistance for international talent",
+    "icon": "fileText",
+    "features": [
+      "Visa sponsorship guidance",
+      "Immigration compliance",
+      "Documentation support",
+      "Timeline management",
+      "Legal partnership"
+    ],
+    "benefits": "Navigate complex immigration processes with expert guidance and full compliance support.",
+    "category": "immigration",
+    "duration": "6-18 months",
+    "avgPlacementTime": "Variable"
+  },
+  {
+    "id": "7",
+    "name": "AI/Engineering",
+    "description": "Cutting-edge AI and engineering talent for innovative projects",
+    "icon": "bot",
+    "features": [
+      "AI/ML specialists",
+      "Emerging technology experts",
+      "Research and development roles",
+      "Innovation project teams",
+      "Technical leadership"
+    ],
+    "benefits": "Access top-tier talent in artificial intelligence, machine learning, and emerging technologies.",
+    "category": "specialized",
+    "duration": "Variable",
+    "avgPlacementTime": "2-6 weeks"
+  },
+  {
+    "id": "8",
+    "name": "TechCred",
+    "description": "Technical credentialing and certification programs for skill validation",
+    "icon": "award",
+    "features": [
+      "Industry certifications",
+      "Skill assessments",
+      "Training programs",
+      "Competency validation",
+      "Continuous learning"
+    ],
+    "benefits": "Validate and enhance technical skills with industry-recognized certifications and assessments.",
+    "category": "training",
+    "duration": "2-12 weeks",
+    "avgPlacementTime": "Immediate"
+  }
+]

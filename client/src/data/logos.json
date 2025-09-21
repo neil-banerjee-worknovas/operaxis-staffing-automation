@@ -1,0 +1,86 @@
+[
+  {
+    "id": "1",
+    "name": "FDA",
+    "logo": "/logos/fda.svg",
+    "website": "https://www.fda.gov",
+    "category": "government"
+  },
+  {
+    "id": "2", 
+    "name": "Centene Corporation",
+    "logo": "/logos/centene.svg",
+    "website": "https://www.centene.com",
+    "category": "healthcare"
+  },
+  {
+    "id": "3",
+    "name": "AT&T",
+    "logo": "/logos/att.svg", 
+    "website": "https://www.att.com",
+    "category": "telecommunications"
+  },
+  {
+    "id": "4",
+    "name": "United Airlines",
+    "logo": "/logos/united.svg",
+    "website": "https://www.united.com",
+    "category": "transportation"
+  },
+  {
+    "id": "5",
+    "name": "JB Hunt",
+    "logo": "/logos/jbhunt.svg",
+    "website": "https://www.jbhunt.com", 
+    "category": "logistics"
+  },
+  {
+    "id": "6",
+    "name": "Mizuho",
+    "logo": "/logos/mizuho.svg",
+    "website": "https://www.mizuho-fg.com",
+    "category": "financial"
+  },
+  {
+    "id": "7",
+    "name": "NTT Data",
+    "logo": "/logos/nttdata.svg",
+    "website": "https://www.nttdata.com",
+    "category": "technology"
+  },
+  {
+    "id": "8",
+    "name": "Be The Match",
+    "logo": "/logos/bethematch.svg",
+    "website": "https://bethematch.org",
+    "category": "healthcare"
+  },
+  {
+    "id": "9",
+    "name": "Dell Technologies",
+    "logo": "/logos/dell.svg",
+    "website": "https://www.dell.com",
+    "category": "technology"
+  },
+  {
+    "id": "10",
+    "name": "IBM",
+    "logo": "/logos/ibm.svg", 
+    "website": "https://www.ibm.com",
+    "category": "technology"
+  },
+  {
+    "id": "11",
+    "name": "Microsoft",
+    "logo": "/logos/microsoft.svg",
+    "website": "https://www.microsoft.com",
+    "category": "technology"
+  },
+  {
+    "id": "12",
+    "name": "Oracle",
+    "logo": "/logos/oracle.svg",
+    "website": "https://www.oracle.com",
+    "category": "technology"
+  }
+]

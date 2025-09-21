@@ -1,0 +1,24 @@
+<svg width="120" height="40" viewBox="0 0 120 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0B1F3A;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1AC6B2;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Icon Background -->
+  <rect x="0" y="0" width="40" height="40" rx="8" fill="url(#logoGradient)"/>
+  
+  <!-- W Letter -->
+  <path d="M8 12 L12 26 L16 16 L20 26 L24 12 L26 12 L22 30 L18 30 L16 22 L14 30 L10 30 L6 12 Z" fill="white" stroke="white" stroke-width="0.5"/>
+  
+  <!-- Connection Lines -->
+  <path d="M32 16 L36 16 M32 20 L38 20 M32 24 L36 24" stroke="url(#logoGradient)" stroke-width="2" stroke-linecap="round"/>
+  
+  <!-- Company Name -->
+  <text x="42" y="16" font-family="Sora, sans-serif" font-size="12" font-weight="700" fill="#0B1F3A">Work</text>
+  <text x="42" y="28" font-family="Sora, sans-serif" font-size="12" font-weight="700" fill="#1AC6B2">Novas</text>
+  
+  <!-- Tagline -->
+  <text x="44" y="36" font-family="Inter, sans-serif" font-size="6" fill="#6B7280">Technologies</text>
+</svg>

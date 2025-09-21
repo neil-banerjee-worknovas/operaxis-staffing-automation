@@ -1,0 +1,254 @@
+[
+  {
+    "id": "1",
+    "title": "Senior Cloud Engineer",
+    "company": "TechFlow Solutions",
+    "location": "Austin, TX",
+    "type": "full-time",
+    "experience": "senior",
+    "salaryRange": "$140,000 - $180,000",
+    "description": "Lead cloud infrastructure design and implementation for enterprise clients. Work with AWS, Azure, and GCP to build scalable, secure solutions.",
+    "requirements": [
+      "5+ years of cloud infrastructure experience",
+      "Expertise in AWS, Terraform, and Kubernetes",
+      "Strong background in DevOps and automation",
+      "Experience with CI/CD pipelines"
+    ],
+    "technologies": ["AWS", "Terraform", "Kubernetes", "Docker", "Python", "Jenkins"],
+    "postedDate": "2 days ago",
+    "category": "Cloud Engineering",
+    "remote": false,
+    "urgent": true
+  },
+  {
+    "id": "2",
+    "title": "Full Stack Developer",
+    "company": "InnovateLabs",
+    "location": "Remote",
+    "type": "contract",
+    "experience": "mid",
+    "salaryRange": "$90 - $120/hour",
+    "description": "Build modern web applications using React, Node.js, and cloud technologies. Join our agile team working on cutting-edge projects.",
+    "requirements": [
+      "3+ years of full-stack development experience",
+      "Proficiency in React, Node.js, and TypeScript",
+      "Experience with SQL and NoSQL databases",
+      "Knowledge of cloud platforms"
+    ],
+    "technologies": ["React", "Node.js", "TypeScript", "PostgreSQL", "MongoDB", "AWS"],
+    "postedDate": "1 day ago",
+    "category": "Software Engineering",
+    "remote": true,
+    "urgent": false
+  },
+  {
+    "id": "3",
+    "title": "Data Scientist - AI/ML",
+    "company": "DataDriven Corp",
+    "location": "California",
+    "type": "full-time",
+    "experience": "senior",
+    "salaryRange": "$160,000 - $220,000",
+    "description": "Drive AI/ML initiatives and build predictive models to solve complex business problems. Work with large datasets and modern ML frameworks.",
+    "requirements": [
+      "PhD or Masters in Data Science, Computer Science, or related field",
+      "5+ years of machine learning experience",
+      "Expertise in Python, TensorFlow, and PyTorch",
+      "Experience with big data technologies"
+    ],
+    "technologies": ["Python", "TensorFlow", "PyTorch", "Spark", "Kafka", "Snowflake"],
+    "postedDate": "3 days ago",
+    "category": "AI/Machine Learning",
+    "remote": false,
+    "urgent": true
+  },
+  {
+    "id": "4",
+    "title": "Cybersecurity Analyst",
+    "company": "SecureGuard Systems",
+    "location": "Austin, TX",
+    "type": "full-time",
+    "experience": "mid",
+    "salaryRange": "$100,000 - $140,000",
+    "description": "Monitor security threats, investigate incidents, and implement security measures to protect enterprise infrastructure.",
+    "requirements": [
+      "3+ years of cybersecurity experience",
+      "CISSP, CEH, or similar certifications preferred",
+      "Experience with SIEM tools and incident response",
+      "Knowledge of network security and threat analysis"
+    ],
+    "technologies": ["Splunk", "Wireshark", "Nessus", "Metasploit", "Python", "Linux"],
+    "postedDate": "1 week ago",
+    "category": "Cybersecurity",
+    "remote": false,
+    "urgent": false
+  },
+  {
+    "id": "5",
+    "title": "DevOps Engineer",
+    "company": "CloudFirst Technologies",
+    "location": "Remote",
+    "type": "full-time",
+    "experience": "mid",
+    "salaryRange": "$120,000 - $160,000",
+    "description": "Automate deployment processes, manage cloud infrastructure, and ensure high availability of production systems.",
+    "requirements": [
+      "3+ years of DevOps experience",
+      "Strong knowledge of Docker and Kubernetes",
+      "Experience with Infrastructure as Code",
+      "Proficiency in scripting languages"
+    ],
+    "technologies": ["Kubernetes", "Docker", "Terraform", "Ansible", "Jenkins", "AWS"],
+    "postedDate": "4 days ago",
+    "category": "DevOps",
+    "remote": true,
+    "urgent": false
+  },
+  {
+    "id": "6",
+    "title": "Product Manager - Technical",
+    "company": "ProductVision Inc",
+    "location": "California",
+    "type": "full-time",
+    "experience": "senior",
+    "salaryRange": "$150,000 - $200,000",
+    "description": "Lead product strategy and roadmap for our technical platform. Work closely with engineering teams to deliver innovative solutions.",
+    "requirements": [
+      "5+ years of technical product management experience",
+      "Strong technical background with software development",
+      "Experience with agile methodologies",
+      "Excellent communication and leadership skills"
+    ],
+    "technologies": ["Agile", "JIRA", "Confluence", "SQL", "APIs", "Analytics"],
+    "postedDate": "5 days ago",
+    "category": "Product Management",
+    "remote": false,
+    "urgent": false
+  },
+  {
+    "id": "7",
+    "title": "Senior QA Automation Engineer",
+    "company": "QualityFirst Solutions",
+    "location": "Austin, TX",
+    "type": "contract",
+    "experience": "senior",
+    "salaryRange": "$80 - $100/hour",
+    "description": "Design and implement automated testing frameworks for web and mobile applications. Ensure high-quality software delivery.",
+    "requirements": [
+      "5+ years of QA automation experience",
+      "Expertise in Selenium, TestNG, or similar tools",
+      "Experience with API testing and performance testing",
+      "Knowledge of CI/CD integration"
+    ],
+    "technologies": ["Selenium", "TestNG", "Postman", "JMeter", "Jenkins", "Java"],
+    "postedDate": "6 days ago",
+    "category": "Quality Assurance",
+    "remote": false,
+    "urgent": true
+  },
+  {
+    "id": "8",
+    "title": "Mobile App Developer - React Native",
+    "company": "MobileFirst Apps",
+    "location": "Remote",
+    "type": "full-time",
+    "experience": "mid",
+    "salaryRange": "$110,000 - $150,000",
+    "description": "Develop cross-platform mobile applications using React Native. Work on consumer-facing apps with millions of users.",
+    "requirements": [
+      "3+ years of React Native development experience",
+      "Strong knowledge of JavaScript and TypeScript",
+      "Experience with mobile app deployment",
+      "Understanding of mobile UI/UX principles"
+    ],
+    "technologies": ["React Native", "TypeScript", "Redux", "Firebase", "iOS", "Android"],
+    "postedDate": "1 week ago",
+    "category": "Mobile/Web",
+    "remote": true,
+    "urgent": false
+  },
+  {
+    "id": "9",
+    "title": "Data Engineer",
+    "company": "BigData Analytics",
+    "location": "New York",
+    "type": "full-time",
+    "experience": "mid",
+    "salaryRange": "$130,000 - $170,000",
+    "description": "Build and maintain data pipelines for large-scale analytics. Work with modern data stack and streaming technologies.",
+    "requirements": [
+      "3+ years of data engineering experience",
+      "Proficiency in Python and SQL",
+      "Experience with Apache Spark or similar",
+      "Knowledge of cloud data platforms"
+    ],
+    "technologies": ["Python", "Spark", "Kafka", "Snowflake", "dbt", "Airflow"],
+    "postedDate": "3 days ago",
+    "category": "Data Engineering",
+    "remote": false,
+    "urgent": false
+  },
+  {
+    "id": "10",
+    "title": "Frontend Developer - React",
+    "company": "UIExcellence Studios",
+    "location": "Chicago",
+    "type": "contract",
+    "experience": "mid",
+    "salaryRange": "$70 - $90/hour",
+    "description": "Create beautiful, responsive user interfaces using React and modern frontend technologies. Focus on performance and user experience.",
+    "requirements": [
+      "3+ years of React development experience",
+      "Strong CSS and JavaScript skills",
+      "Experience with state management libraries",
+      "Knowledge of frontend build tools"
+    ],
+    "technologies": ["React", "TypeScript", "Redux", "Sass", "Webpack", "Jest"],
+    "postedDate": "2 days ago",
+    "category": "Software Engineering",
+    "remote": false,
+    "urgent": false
+  },
+  {
+    "id": "11",
+    "title": "Machine Learning Engineer",
+    "company": "AI Innovations Lab",
+    "location": "California",
+    "type": "full-time",
+    "experience": "senior",
+    "salaryRange": "$170,000 - $230,000",
+    "description": "Deploy ML models to production and build scalable ML infrastructure. Work on cutting-edge AI applications.",
+    "requirements": [
+      "5+ years of ML engineering experience",
+      "Strong programming skills in Python",
+      "Experience with MLOps and model deployment",
+      "Knowledge of distributed computing"
+    ],
+    "technologies": ["Python", "TensorFlow", "Kubernetes", "Docker", "MLflow", "AWS"],
+    "postedDate": "1 day ago",
+    "category": "AI/Machine Learning",
+    "remote": false,
+    "urgent": true
+  },
+  {
+    "id": "12",
+    "title": "Solutions Architect",
+    "company": "EnterpriseArch Solutions",
+    "location": "Austin, TX",
+    "type": "full-time",
+    "experience": "lead",
+    "salaryRange": "$180,000 - $240,000",
+    "description": "Design enterprise-scale technical solutions and lead architectural decisions. Work with clients to understand requirements and deliver solutions.",
+    "requirements": [
+      "8+ years of software architecture experience",
+      "Strong knowledge of enterprise patterns",
+      "Experience with cloud platforms and microservices",
+      "Excellent communication and leadership skills"
+    ],
+    "technologies": ["AWS", "Azure", "Microservices", "Docker", "Kubernetes", "Java"],
+    "postedDate": "4 days ago",
+    "category": "Software Engineering",
+    "remote": false,
+    "urgent": false
+  }
+]
