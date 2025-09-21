@@ -1,0 +1,17 @@
+@import "@fontsource/sora/700.css";
+@import "@fontsource/sora/600.css";
+@import "@fontsource/sora/500.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+
+:root{
+  --font-heading: "Sora", system-ui, -apple-system, Segoe UI, Inter, Roboto, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --color-brand:#0B1F3A; --color-accent:#1AC6B2; --color-ink:#101318;
+  --color-surface:#F5F7F9; --color-highlight:#F59E0B;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body); color:var(--color-ink); background:var(--color-surface)}
+h1,h2,h3,.heading{font-family:var(--font-heading); letter-spacing:-0.01em}
+a{ text-underline-offset:3px }

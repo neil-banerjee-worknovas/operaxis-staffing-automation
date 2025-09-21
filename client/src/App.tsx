@@ -19,6 +19,10 @@ const CaseStudies = lazy(() => import("@/pages/CaseStudies"));
 const Jobs = lazy(() => import("@/pages/Jobs"));
 const About = lazy(() => import("@/pages/About"));
 const Contact = lazy(() => import("@/pages/Contact"));
+const Privacy = lazy(() => import("@/pages/legal/Privacy"));
+const EEO = lazy(() => import("@/pages/legal/EEO"));
+const Accessibility = lazy(() => import("@/pages/legal/Accessibility"));
+const Terms = lazy(() => import("@/pages/legal/Terms"));
 
 // Loading component
 const PageLoader = () => (
@@ -47,6 +51,10 @@ function Router() {
           <Route path="/jobs" component={Jobs} />
           <Route path="/about" component={About} />
           <Route path="/contact" component={Contact} />
+          <Route path="/privacy" component={Privacy} />
+          <Route path="/legal/eeo" component={EEO} />
+          <Route path="/accessibility" component={Accessibility} />
+          <Route path="/terms" component={Terms} />
           <Route component={NotFound} />
         </Switch>
       </Suspense>

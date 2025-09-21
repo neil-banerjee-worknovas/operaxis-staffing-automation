@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
@@ -61,32 +61,14 @@ export default function Employers() {
       
       <main>
         {/* Hero Section */}
-        <section className="bg-gradient-to-br from-navy to-teal py-20">
-          <div className="container mx-auto px-4 lg:px-8">
-            <div className="max-w-4xl">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
-              >
-                <Badge className="bg-white/20 text-white mb-6">For Employers</Badge>
-                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6">
-                  Build exceptional teams with elite tech talent
-                </h1>
-                <p className="text-xl text-white/90 mb-8 max-w-3xl">
-                  Partner with WorkNovas to access pre-vetted professionals across cloud, data, AI, and emerging technologies. Accelerate your hiring with our proven process.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Button size="lg" className="bg-white text-navy hover:bg-white/90">
-                    Schedule Consultation
-                  </Button>
-                  <Link href="/contact">
-                    <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10">
-                      Submit Job Requirement
-                    </Button>
-                  </Link>
-                </div>
-              </motion.div>
+        <section className="bg-gradient-to-br from-brand-600 via-brand-600 to-accent-500 text-white">
+          <div className="mx-auto max-w-7xl px-4 py-24">
+            <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs">For Employers</p>
+            <h1 className="mt-4 text-4xl md:text-6xl font-bold heading">Build exceptional teams with elite tech talent</h1>
+            <p className="mt-4 max-w-2xl text-white/90">Partner with WorkNovas to access pre-vetted professionals across cloud, data, AI, and emerging technologies. Accelerate your hiring with our proven process.</p>
+            <div className="mt-8 flex gap-3">
+              <Button variant="secondary">Schedule Consultation</Button>
+              <Button variant="primary">Submit Job Requirement</Button>
             </div>
           </div>
         </section>
