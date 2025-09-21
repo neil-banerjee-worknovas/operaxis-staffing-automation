@@ -16,7 +16,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Stripe payment intent for Career Advisory program
   app.post("/api/create-payment-intent", async (req, res) => {
     try {
-      const { amount, currency = "usd", metadata = {} } = req.body;
+      const { 
+        amount, 
+        currency = "usd", 
+        metadata = {},
+        customerInfo
+      } = req.body;
       
       const paymentIntent = await stripe.paymentIntents.create({
         amount: Math.round(amount * 100), // Convert to cents
@@ -26,6 +31,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
           enabled: true,
         },
       });
+
+      // Store career advisory purchase record
+      if (customerInfo) {
+        const purchase = await storage.createCareerAdvisoryPurchase({
+          firstName: customerInfo.firstName,
+          lastName: customerInfo.lastName,
+          email: customerInfo.email,
+          phone: customerInfo.phone || null,
+          currentRole: customerInfo.currentRole || null,
+          targetRole: customerInfo.targetRole || null,
+          yearsExperience: customerInfo.yearsExperience || null,
+          educationLevel: customerInfo.educationLevel || null,
+          careerGoals: customerInfo.careerGoals || null,
+          timeline: customerInfo.timeline || null,
+          packageType: customerInfo.packageType,
+          paymentType: customerInfo.paymentType,
+          totalAmount: amount.toString(),
+          paidAmount: "0",
+          stripePaymentIntentId: paymentIntent.id,
+          status: "pending"
+        });
+
+        console.log("Career advisory purchase created:", purchase.id);
+      }
       
       res.json({ 
         clientSecret: paymentIntent.client_secret,
@@ -102,27 +131,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         preferredContact 
       } = req.body;
 
-      // In a real application, you would:
-      // 1. Store in database
-      // 2. Send email notifications
-      // 3. Create CRM entry
-      // 4. Auto-assign to appropriate team member
-
-      console.log("Contact form submission:", {
-        name: `${firstName} ${lastName}`,
+      // Store contact submission in database
+      const contact = await storage.createContact({
+        firstName,
+        lastName,
         email,
-        phone,
-        company,
-        jobTitle,
+        phone: phone || null,
+        company: company || null,
+        jobTitle: jobTitle || null,
         inquiryType,
         subject,
         message,
-        preferredContact
+        preferredContact: preferredContact || null,
+        status: "new"
       });
+
+      console.log("Contact form stored:", contact);
 
       res.json({ 
         message: "Contact form submitted successfully",
-        ticketId: `TICKET-${Date.now()}`,
+        ticketId: contact.id,
         expectedResponse: "24 hours"
       });
     } catch (error: any) {
@@ -135,6 +163,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // API endpoints for JSON data
+  // Get logos from JSON (fallback for now)
   app.get("/api/logos", async (req, res) => {
     try {
       const logos = await import("../client/src/data/logos.json");
@@ -144,6 +173,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get testimonials from JSON (fallback for now)
   app.get("/api/testimonials", async (req, res) => {
     try {
       const testimonials = await import("../client/src/data/testimonials.json");
@@ -153,6 +183,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get candidate stories from JSON (fallback for now)
   app.get("/api/candidate-stories", async (req, res) => {
     try {
       const stories = await import("../client/src/data/candidateStories.json");
@@ -162,6 +193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get case studies from JSON (fallback for now)
   app.get("/api/case-studies", async (req, res) => {
     try {
       const caseStudies = await import("../client/src/data/caseStudies.json");
@@ -171,6 +203,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get jobs from JSON (fallback for now)
   app.get("/api/jobs", async (req, res) => {
     try {
       const jobs = await import("../client/src/data/jobs.json");
@@ -180,6 +213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get services from JSON (fallback for now)
   app.get("/api/services", async (req, res) => {
     try {
       const services = await import("../client/src/data/services.json");
@@ -189,6 +223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get specialties from JSON (fallback for now)
   app.get("/api/specialties", async (req, res) => {
     try {
       const specialties = await import("../client/src/data/specialties.json");
