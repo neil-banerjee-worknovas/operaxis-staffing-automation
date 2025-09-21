@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import Button from "../ui/button";
+import logoPath from "@assets/WorkNovas Logo_1758457040568.jpg";
 
 const nav = [
   { to: "/employers", label: "For Employers" },
@@ -21,7 +22,7 @@ export default function Header() {
         {/* Logo + Brand Name */}
         <Link href="/" className="flex items-center gap-3">
           <img 
-            src="/worknovas-header-logo.png" 
+            src={logoPath} 
             alt="WorkNovas Logo" 
             className="h-8 w-auto"
           />
