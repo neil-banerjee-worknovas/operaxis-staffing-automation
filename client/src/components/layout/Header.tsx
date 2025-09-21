@@ -18,7 +18,7 @@ export default function Header(){
     <header className="sticky top-0 z-50 border-b border-line bg-white/80 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 py-3 flex items-center gap-6">
         <Link href="/" className="flex items-center gap-2">
-          <img src="/logo.svg" alt="WorkNovas" className="h-8 w-8"/>
+          <img src="/worknovas-logo.png" alt="WorkNovas Technologies" className="h-8 w-auto"/>
           <span className="font-semibold text-ink">WorkNovas</span>
         </Link>
 
