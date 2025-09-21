@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -164,7 +164,7 @@ export default function Contact() {
       
       <main>
         {/* Hero Section */}
-        <section className="bg-gradient-to-br from-navy to-teal py-20">
+        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white py-20">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="max-w-4xl">
               <motion.div
@@ -173,11 +173,11 @@ export default function Contact() {
                 transition={{ duration: 0.8 }}
               >
                 <Badge className="bg-white/20 text-white mb-6" data-testid="contact-badge">Contact Us</Badge>
-                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6" data-testid="contact-title">
+                <h1 className="text-4xl md:text-6xl font-bold text-white mb-6" data-testid="contact-title">
                   Let's start the conversation
                 </h1>
-                <p className="text-xl text-white/90 mb-8 max-w-3xl" data-testid="contact-description">
-                  Ready to transform your team or accelerate your career? We're here to help. Reach out to discuss your needs and discover how WorkNovas can drive your success.
+                <p className="mt-4 max-w-2xl text-white mb-8" data-testid="contact-description">
+                  Ready to transform your team or accelerate your career? We're here to help.
                 </p>
               </motion.div>
             </div>
@@ -443,15 +443,15 @@ export default function Contact() {
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-4">
-                        <Button className="w-full justify-start" variant="outline" data-testid="button-schedule-consultation">
+                        <Button className="w-full justify-start" variant="secondary" data-testid="button-schedule-consultation">
                           <Calendar className="w-4 h-4 mr-2" />
                           Schedule Consultation
                         </Button>
-                        <Button className="w-full justify-start" variant="outline" data-testid="button-submit-job">
+                        <Button className="w-full justify-start" variant="secondary" data-testid="button-submit-job">
                           <Briefcase className="w-4 h-4 mr-2" />
                           Submit Job Requirement
                         </Button>
-                        <Button className="w-full justify-start" variant="outline" data-testid="button-upload-resume">
+                        <Button className="w-full justify-start" variant="secondary" data-testid="button-upload-resume">
                           <Users className="w-4 h-4 mr-2" />
                           Upload Resume
                         </Button>

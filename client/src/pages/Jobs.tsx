@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -134,7 +134,7 @@ export default function Jobs() {
       
       <main>
         {/* Hero Section */}
-        <section className="bg-gradient-to-br from-navy to-teal py-20">
+        <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white py-20">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="max-w-4xl">
               <motion.div
@@ -143,11 +143,11 @@ export default function Jobs() {
                 transition={{ duration: 0.8 }}
               >
                 <Badge className="bg-white/20 text-white mb-6" data-testid="jobs-badge">Job Board</Badge>
-                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6" data-testid="jobs-title">
+                <h1 className="text-4xl md:text-6xl font-bold text-white mb-6" data-testid="jobs-title">
                   Find your next breakthrough role
                 </h1>
-                <p className="text-xl text-white/90 mb-8 max-w-3xl" data-testid="jobs-description">
-                  Discover opportunities with leading technology companies across the United States. From startup innovation to Fortune 500 scale.
+                <p className="mt-4 max-w-2xl text-white mb-8" data-testid="jobs-description">
+                  Discover opportunities with leading technology companies across the United States.
                 </p>
                 <div className="bg-white/10 backdrop-blur-sm p-6 rounded-lg">
                   <div className="flex flex-col md:flex-row gap-4">

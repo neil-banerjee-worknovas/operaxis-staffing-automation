@@ -64,8 +64,8 @@ export default function Employers() {
         <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white">
           <div className="mx-auto max-w-7xl px-4 py-24">
             <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs">For Employers</p>
-            <h1 className="mt-4 text-4xl md:text-6xl font-bold heading">Build exceptional teams with elite tech talent</h1>
-            <p className="mt-4 max-w-2xl text-white/90">Partner with WorkNovas to access pre-vetted professionals across cloud, data, AI and more.</p>
+            <h1 className="mt-4 text-4xl md:text-6xl font-bold text-white">Build exceptional teams with elite tech talent</h1>
+            <p className="mt-4 max-w-2xl text-white">Partner with WorkNovas to access pre-vetted professionals across cloud, data, AI and more.</p>
             <div className="mt-8 flex gap-3">
               <Button variant="secondary">Schedule Consultation</Button>
               <Button>Submit Job Requirement</Button>
@@ -165,7 +165,7 @@ export default function Employers() {
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
                 <Link href="/case-studies">
-                  <Button variant="outline" size="lg">
+                  <Button variant="secondary" size="lg">
                     View Success Stories
                   </Button>
                 </Link>

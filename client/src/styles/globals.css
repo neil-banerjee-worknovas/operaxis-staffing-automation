@@ -24,3 +24,14 @@ html{scroll-behavior:smooth}
 body{font-family:var(--font-body); color:var(--ink); background:var(--surface)}
 h1,h2,h3,.heading{font-family:var(--font-heading); letter-spacing:-0.01em}
 a{ text-underline-offset:3px }
+
+/* High Contrast Override - Force clarity everywhere */
+.text-white\/70, .text-white\/80, .text-white\/90 {
+  color: #ffffff !important;
+}
+.text-ink\/70, .text-ink\/80, .text-ink\/90 {
+  color: #101318 !important;
+}
+.opacity-50, .opacity-60, .opacity-70 {
+  opacity: 1 !important;
+}

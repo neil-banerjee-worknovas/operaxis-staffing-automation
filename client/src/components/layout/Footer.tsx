@@ -24,26 +24,26 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-charcoal text-white py-16">
+    <footer className="bg-brand-700 text-white py-16">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           {/* Company Info */}
           <div>
             <Link href="/">
               <div className="flex items-center space-x-2 mb-6 cursor-pointer">
-                <div className="w-10 h-10 bg-gradient-to-br from-navy to-teal rounded-lg flex items-center justify-center">
+                <div className="w-10 h-10 bg-brand-600 rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-lg">W</span>
                 </div>
                 <span className="font-sora font-bold text-xl">WorkNovas</span>
               </div>
             </Link>
-            <p className="text-white/80 mb-4">
+            <p className="text-white mb-4">
               Streamlining technology, driving results. Your trusted partner for elite tech talent.
             </p>
             <div className="flex space-x-4">
               <a 
                 href="https://linkedin.com/company/worknovas-technologies" 
-                className="text-white/60 hover:text-teal transition-colors" 
+                className="text-white hover:text-brand-600 transition-colors" 
                 aria-label="LinkedIn"
                 data-testid="footer-linkedin"
               >
@@ -51,7 +51,7 @@ export default function Footer() {
               </a>
               <a 
                 href="https://twitter.com/worknovas" 
-                className="text-white/60 hover:text-teal transition-colors" 
+                className="text-white hover:text-brand-600 transition-colors" 
                 aria-label="Twitter"
                 data-testid="footer-twitter"
               >
@@ -67,7 +67,7 @@ export default function Footer() {
               {services.map((item) => (
                 <li key={item.name}>
                   <Link href={item.href}>
-                    <a className="text-white/80 hover:text-teal transition-colors" data-testid={`footer-service-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
+                    <a className="text-white hover:text-brand-600 transition-colors" data-testid={`footer-service-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
                       {item.name}
                     </a>
                   </Link>
@@ -83,7 +83,7 @@ export default function Footer() {
               {company.map((item) => (
                 <li key={item.name}>
                   <Link href={item.href}>
-                    <a className="text-white/80 hover:text-teal transition-colors" data-testid={`footer-company-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
+                    <a className="text-white hover:text-brand-600 transition-colors" data-testid={`footer-company-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
                       {item.name}
                     </a>
                   </Link>
@@ -99,7 +99,7 @@ export default function Footer() {
               {legal.map((item) => (
                 <li key={item.name}>
                   <Link href={item.href}>
-                    <a className="text-white/80 hover:text-teal transition-colors" data-testid={`footer-legal-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
+                    <a className="text-white hover:text-brand-600 transition-colors" data-testid={`footer-legal-${item.name.toLowerCase().replace(/\s+/g, '-')}`}>
                       {item.name}
                     </a>
                   </Link>
@@ -111,10 +111,10 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-white/60 text-sm" data-testid="footer-copyright">
+          <p className="text-white text-sm" data-testid="footer-copyright">
             © 2024 WorkNovas Technologies. All rights reserved.
           </p>
-          <p className="text-white/60 text-sm mt-4 md:mt-0" data-testid="footer-locations">
+          <p className="text-white text-sm mt-4 md:mt-0" data-testid="footer-locations">
             Austin, TX • California • India • Dubai
           </p>
         </div>
