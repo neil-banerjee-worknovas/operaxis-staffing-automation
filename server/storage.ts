@@ -1,12 +1,13 @@
 import { 
   users, services, specialties, logos, testimonials, caseStudies, jobs, 
-  jobApplications, contacts, careerAdvisoryPurchases, successFeeInvoices, 
+  jobApplications, contacts, careerAdvisoryPurchases, careerAdvisoryEnrollments, successFeeInvoices, 
   candidateStories, blogPosts,
   type User, type InsertUser, type Service, type InsertService,
   type Specialty, type InsertSpecialty, type Logo, type InsertLogo,
   type Testimonial, type InsertTestimonial, type CaseStudy, type InsertCaseStudy,
   type Job, type InsertJob, type JobApplication, type InsertJobApplication,
   type Contact, type InsertContact, type CareerAdvisoryPurchase, type InsertCareerAdvisoryPurchase,
+  type CareerAdvisoryEnrollment, type InsertCareerAdvisoryEnrollment,
   type SuccessFeeInvoice, type InsertSuccessFeeInvoice, type CandidateStory, type InsertCandidateStory,
   type BlogPost, type InsertBlogPost
 } from "@shared/schema";
@@ -59,6 +60,11 @@ export interface IStorage {
   getCareerAdvisoryPurchases(): Promise<CareerAdvisoryPurchase[]>;
   createCareerAdvisoryPurchase(purchase: InsertCareerAdvisoryPurchase): Promise<CareerAdvisoryPurchase>;
   updateCareerAdvisoryPurchase(id: string, purchase: Partial<InsertCareerAdvisoryPurchase>): Promise<CareerAdvisoryPurchase | undefined>;
+  
+  // Career advisory enrollment methods
+  getCareerAdvisoryEnrollments(): Promise<CareerAdvisoryEnrollment[]>;
+  createCareerAdvisoryEnrollment(enrollment: InsertCareerAdvisoryEnrollment): Promise<CareerAdvisoryEnrollment>;
+  updateCareerAdvisoryEnrollment(id: string, enrollment: Partial<InsertCareerAdvisoryEnrollment>): Promise<CareerAdvisoryEnrollment | undefined>;
   
   // Success fee invoice methods
   getSuccessFeeInvoices(): Promise<SuccessFeeInvoice[]>;
@@ -239,6 +245,24 @@ export class DatabaseStorage implements IStorage {
       .where(eq(careerAdvisoryPurchases.id, id))
       .returning();
     return purchase || undefined;
+  }
+
+  // Career advisory enrollment methods
+  async getCareerAdvisoryEnrollments(): Promise<CareerAdvisoryEnrollment[]> {
+    return await db.select().from(careerAdvisoryEnrollments).orderBy(desc(careerAdvisoryEnrollments.createdAt));
+  }
+
+  async createCareerAdvisoryEnrollment(insertEnrollment: InsertCareerAdvisoryEnrollment): Promise<CareerAdvisoryEnrollment> {
+    const [enrollment] = await db.insert(careerAdvisoryEnrollments).values(insertEnrollment).returning();
+    return enrollment;
+  }
+
+  async updateCareerAdvisoryEnrollment(id: string, updateEnrollment: Partial<InsertCareerAdvisoryEnrollment>): Promise<CareerAdvisoryEnrollment | undefined> {
+    const [enrollment] = await db.update(careerAdvisoryEnrollments)
+      .set({ ...updateEnrollment, updatedAt: sql`now()` })
+      .where(eq(careerAdvisoryEnrollments.id, id))
+      .returning();
+    return enrollment || undefined;
   }
 
   // Success fee invoice methods

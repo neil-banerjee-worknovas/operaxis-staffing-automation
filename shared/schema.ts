@@ -180,6 +180,25 @@ export const careerAdvisoryPurchases = pgTable("career_advisory_purchases", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Career Advisory Enrollments table  
+export const careerAdvisoryEnrollments = pgTable("career_advisory_enrollments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  planId: text("plan_id").notNull(), // "full", "2x", "3x"
+  successFee: text("success_fee").notNull().default("15"),
+  resumeId: text("resume_id"),
+  stripePaymentIntentId: text("stripe_payment_intent_id").notNull(),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  paidAmount: decimal("paid_amount", { precision: 10, scale: 2 }).notNull(),
+  paymentType: text("payment_type").notNull(), // "full" or "installment"
+  status: text("status").notNull().default("pending"), // "pending", "confirmed", "active", "completed"
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Success fee invoices table
 export const successFeeInvoices = pgTable("success_fee_invoices", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -326,6 +345,12 @@ export const insertCareerAdvisoryPurchaseSchema = createInsertSchema(careerAdvis
   updatedAt: true,
 });
 
+export const insertCareerAdvisoryEnrollmentSchema = createInsertSchema(careerAdvisoryEnrollments).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertSuccessFeeInvoiceSchema = createInsertSchema(successFeeInvoices).omit({
   id: true,
   createdAt: true,
@@ -373,6 +398,9 @@ export type Contact = typeof contacts.$inferSelect;
 
 export type InsertCareerAdvisoryPurchase = z.infer<typeof insertCareerAdvisoryPurchaseSchema>;
 export type CareerAdvisoryPurchase = typeof careerAdvisoryPurchases.$inferSelect;
+
+export type InsertCareerAdvisoryEnrollment = z.infer<typeof insertCareerAdvisoryEnrollmentSchema>;
+export type CareerAdvisoryEnrollment = typeof careerAdvisoryEnrollments.$inferSelect;
 
 export type InsertSuccessFeeInvoice = z.infer<typeof insertSuccessFeeInvoiceSchema>;
 export type SuccessFeeInvoice = typeof successFeeInvoices.$inferSelect;

@@ -8,7 +8,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
 }
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-08-27.basil",
+  apiVersion: "2023-10-16",
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -16,54 +16,172 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Stripe payment intent for Career Advisory program
   app.post("/api/create-payment-intent", async (req, res) => {
     try {
-      const { 
-        amount, 
-        currency = "usd", 
-        metadata = {},
-        customerInfo
-      } = req.body;
+      const { planId, successFee } = req.body;
+      
+      // Server-side price validation - prevent client tampering
+      const planPrices = {
+        "full": 1500,
+        "2x": 750, 
+        "3x": 500
+      };
+      
+      if (!planId || !planPrices[planId as keyof typeof planPrices]) {
+        return res.status(400).json({ message: "Valid plan ID is required" });
+      }
+      
+      const amount = planPrices[planId as keyof typeof planPrices];
       
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: Math.round(amount * 100), // Convert to cents
-        currency,
-        metadata,
+        amount: amount * 100, // Convert to cents
+        currency: "usd",
+        metadata: {
+          planId,
+          successFee: successFee || "15",
+          service: "career_advisory"
+        },
         automatic_payment_methods: {
           enabled: true,
         },
       });
 
-      // Store career advisory purchase record
-      if (customerInfo) {
-        const purchase = await storage.createCareerAdvisoryPurchase({
-          firstName: customerInfo.firstName,
-          lastName: customerInfo.lastName,
-          email: customerInfo.email,
-          phone: customerInfo.phone || null,
-          currentRole: customerInfo.currentRole || null,
-          targetRole: customerInfo.targetRole || null,
-          yearsExperience: customerInfo.yearsExperience || null,
-          educationLevel: customerInfo.educationLevel || null,
-          careerGoals: customerInfo.careerGoals || null,
-          timeline: customerInfo.timeline || null,
-          packageType: customerInfo.packageType,
-          paymentType: customerInfo.paymentType,
-          totalAmount: amount.toString(),
-          paidAmount: "0",
-          stripePaymentIntentId: paymentIntent.id,
-          status: "pending"
-        });
-
-        console.log("Career advisory purchase created:", purchase.id);
-      }
+      // Always return the client secret for frontend
+      res.json({ clientSecret: paymentIntent.client_secret });
       
-      res.json({ 
-        clientSecret: paymentIntent.client_secret,
-        paymentIntentId: paymentIntent.id
-      });
     } catch (error: any) {
-      console.error("Payment intent creation failed:", error);
+      console.error("Error creating payment intent:", error);
       res.status(500).json({ 
         message: "Error creating payment intent",
+        error: error.message 
+      });
+    }
+  });
+
+  // Upload resume endpoint
+  app.post("/api/upload-resume", async (req, res) => {
+    try {
+      const { originalName, mimeType, size } = req.body;
+      
+      // Store resume metadata (in real app, would handle actual file upload)
+      // For now, just return a mock resume ID
+      const resumeId = `resume_${Date.now()}`;
+      
+      res.json({ 
+        resumeId,
+        message: "Resume uploaded successfully"
+      });
+    } catch (error: any) {
+      console.error("Error uploading resume:", error);
+      res.status(500).json({ 
+        message: "Error uploading resume",
+        error: error.message 
+      });
+    }
+  });
+
+  // Create enrollment after payment confirmation
+  app.post("/api/create-enrollment", async (req, res) => {
+    try {
+      const { 
+        firstName,
+        lastName,
+        email,
+        phone,
+        planId,
+        successFee,
+        paymentIntentId,
+        resumeId
+      } = req.body;
+      
+      // Server-side price validation
+      const planPrices = {
+        "full": 1500,
+        "2x": 750, 
+        "3x": 500
+      };
+      
+      if (!planId || !planPrices[planId as keyof typeof planPrices]) {
+        return res.status(400).json({ message: "Invalid plan ID" });
+      }
+      
+      const expectedAmount = planPrices[planId as keyof typeof planPrices];
+      
+      // Check for existing enrollment (idempotency guard)
+      const existingEnrollments = await storage.getCareerAdvisoryEnrollments();
+      const existingEnrollment = existingEnrollments.find(e => e.stripePaymentIntentId === paymentIntentId);
+      
+      if (existingEnrollment) {
+        return res.json({ 
+          enrollmentId: existingEnrollment.id,
+          message: "Enrollment already exists for this payment"
+        });
+      }
+
+      // CRITICAL: Verify payment with Stripe before creating enrollment
+      try {
+        const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+        
+        // Verify payment status
+        if (paymentIntent.status !== "succeeded") {
+          return res.status(400).json({ 
+            message: "Payment not confirmed",
+            paymentStatus: paymentIntent.status 
+          });
+        }
+        
+        // Verify currency
+        if (paymentIntent.currency !== "usd") {
+          return res.status(400).json({ 
+            message: "Invalid payment currency" 
+          });
+        }
+        
+        // Verify amount matches plan
+        if (paymentIntent.amount !== expectedAmount * 100) {
+          return res.status(400).json({ 
+            message: "Payment amount mismatch" 
+          });
+        }
+        
+        // Verify metadata
+        if (paymentIntent.metadata?.service !== "career_advisory" || 
+            paymentIntent.metadata?.planId !== planId) {
+          return res.status(400).json({ 
+            message: "Payment metadata mismatch" 
+          });
+        }
+        
+      } catch (stripeError: any) {
+        console.error("Stripe verification failed:", stripeError);
+        return res.status(400).json({ 
+          message: "Payment verification failed",
+          error: stripeError.message 
+        });
+      }
+      
+      // Create verified enrollment
+      const enrollment = await storage.createCareerAdvisoryEnrollment({
+        firstName,
+        lastName,
+        email,
+        phone: phone || null,
+        planId,
+        successFee,
+        resumeId: resumeId || null,
+        stripePaymentIntentId: paymentIntentId,
+        totalAmount: expectedAmount.toString(),
+        paidAmount: expectedAmount.toString(),
+        paymentType: planId === "full" ? "full" : "installment",
+        status: "confirmed"
+      });
+      
+      res.json({ 
+        enrollmentId: enrollment.id,
+        message: "Enrollment created successfully"
+      });
+    } catch (error: any) {
+      console.error("Error creating enrollment:", error);
+      res.status(500).json({ 
+        message: "Error creating enrollment",
         error: error.message 
       });
     }
