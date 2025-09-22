@@ -104,11 +104,11 @@ export default function CaseStudies() {
                 transition={{ duration: 0.8 }}
                 className="border-2 border-primary rounded-lg p-8"
               >
-                <Badge className="bg-white/20 text-white mb-6" data-testid="case-studies-badge">Case Studies</Badge>
-                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6" data-testid="case-studies-title">
+                <Badge className="bg-white/20 text-white mb-6" data-testid="case-studies-badge" style={{ textShadow: '2px 2px 0 var(--primary), -2px -2px 0 var(--primary), 2px -2px 0 var(--primary), -2px 2px 0 var(--primary)' }}>Case Studies</Badge>
+                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6" data-testid="case-studies-title" style={{ textShadow: '3px 3px 0 var(--primary), -3px -3px 0 var(--primary), 3px -3px 0 var(--primary), -3px 3px 0 var(--primary)' }}>
                   Real results, proven success
                 </h1>
-                <p className="text-xl text-white/90 mb-8 max-w-3xl" data-testid="case-studies-description">
+                <p className="text-xl text-white/90 mb-8 max-w-3xl" data-testid="case-studies-description" style={{ textShadow: '2px 2px 0 var(--primary), -2px -2px 0 var(--primary), 2px -2px 0 var(--primary), -2px 2px 0 var(--primary)' }}>
                   Discover how we've helped leading organizations transform their technology teams and achieve breakthrough results through strategic staffing solutions.
                 </p>
               </motion.div>
@@ -304,7 +304,7 @@ export default function CaseStudies() {
                           </div>
                           
                           <Link href={`/case-studies/${study.slug}`}>
-                            <Button variant="outline" className="w-full" data-testid={`button-view-study-${study.id}`}>
+                            <Button variant="secondary" className="w-full" data-testid={`button-view-study-${study.id}`}>
                               View Study
                             </Button>
                           </Link>
@@ -336,7 +336,7 @@ export default function CaseStudies() {
                   </Button>
                 </Link>
                 <Link href="/services">
-                  <Button variant="outline" size="lg" data-testid="button-explore-services">
+                  <Button variant="secondary" size="lg" data-testid="button-explore-services">
                     Explore Our Services
                   </Button>
                 </Link>
