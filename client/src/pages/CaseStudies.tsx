@@ -104,11 +104,11 @@ export default function CaseStudies() {
                 transition={{ duration: 0.8 }}
                 className="border-2 border-primary rounded-lg p-8"
               >
-                <Badge className="bg-white/20 text-white mb-6" data-testid="case-studies-badge" style={{ textShadow: '2px 2px 0 var(--primary), -2px -2px 0 var(--primary), 2px -2px 0 var(--primary), -2px 2px 0 var(--primary)' }}>Case Studies</Badge>
-                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6" data-testid="case-studies-title" style={{ textShadow: '3px 3px 0 var(--primary), -3px -3px 0 var(--primary), 3px -3px 0 var(--primary), -3px 3px 0 var(--primary)' }}>
+                <Badge className="bg-white/20 text-white mb-6" data-testid="case-studies-badge">Case Studies</Badge>
+                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6" data-testid="case-studies-title">
                   Real results, proven success
                 </h1>
-                <p className="text-xl text-white/90 mb-8 max-w-3xl" data-testid="case-studies-description" style={{ textShadow: '2px 2px 0 var(--primary), -2px -2px 0 var(--primary), 2px -2px 0 var(--primary), -2px 2px 0 var(--primary)' }}>
+                <p className="text-xl text-white/90 mb-8 max-w-3xl" data-testid="case-studies-description">
                   Discover how we've helped leading organizations transform their technology teams and achieve breakthrough results through strategic staffing solutions.
                 </p>
               </motion.div>
