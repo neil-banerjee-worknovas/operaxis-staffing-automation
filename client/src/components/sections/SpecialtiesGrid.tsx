@@ -33,12 +33,12 @@ const iconMap = {
 const colorMap = {
   primary: "from-primary to-secondary",
   secondary: "from-secondary to-teal",
-  amber: "from-amber to-orange-500",
+  amber: "from-amber-500 to-orange-500",
   purple: "from-primary to-purple-600",
   green: "from-green-500 to-secondary",
   pink: "from-purple-600 to-pink-600",
   blue: "from-blue-500 to-primary",
-  orange: "from-orange-500 to-amber",
+  orange: "from-orange-500 to-amber-500",
 };
 
 export default function SpecialtiesGrid() {
