@@ -77,8 +77,17 @@ export default function CareerAdvisory(){
               $1,500 program • Installments available (2×$750 or 3×$500)
             </p>
             <div className="mt-8 flex gap-3">
-              <Button variant="secondary">Start Enrollment</Button>
-              <Button>Questions? Contact us</Button>
+              <Link href="/career-advisory/checkout">
+                <Button variant="secondary" data-testid="button-start-enrollment">
+                  Start Enrollment
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/contact">
+                <Button data-testid="button-questions-contact">
+                  Questions? Contact us
+                </Button>
+              </Link>
             </div>
           </div>
         </section>
