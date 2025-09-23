@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
-import { Upload, X, FileText, Sparkles } from "lucide-react";
+import { Upload, X, FileText, Sparkles, CheckCircle, Activity } from "lucide-react";
 import Button from "@/components/ui/button";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -276,9 +276,135 @@ const ProgressTopBar = ({ isVisible }: { isVisible: boolean }) => {
   );
 };
 
+// Analysis steps for step-by-step simulation (18 steps as specified)
+const ANALYSIS_STEPS = [
+  "Loading your resume...",
+  "Parsing your resume...",
+  "Identifying core sections...",
+  "Identifying your work experiences...",
+  "Identifying other experiences...",
+  "Evaluating resume length...",
+  "Identifying bullet points...",
+  "Analyzing resume depth...",
+  "Evaluating impact...",
+  "Analyzing writing style...",
+  "Identifying weak verbs...",
+  "Identifying fillers...",
+  "Generating suggested lines...",
+  "Generating relevant metrics...",
+  "Calculating scores...",
+  "Personalising recommendations...",
+  "Preparing report..."
+];
+
+const StepByStepLoader = ({ currentStep, progress }: { 
+  currentStep: number; 
+  progress: number; 
+}) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center"
+    >
+      <motion.div
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4"
+      >
+        {/* AI Brain Icon */}
+        <motion.div
+          className="w-16 h-16 mx-auto mb-6 bg-wn-blue/10 rounded-full flex items-center justify-center"
+          animate={{
+            scale: [1, 1.1, 1],
+            rotate: [0, 180, 360]
+          }}
+          transition={{
+            duration: 2,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        >
+          <Activity className="w-8 h-8 text-wn-blue" />
+        </motion.div>
+
+        {/* Progress Bar */}
+        <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
+          <motion.div
+            className="bg-wn-blue h-2 rounded-full"
+            initial={{ width: 0 }}
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          />
+        </div>
+
+        {/* Current Step Text */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentStep}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.3 }}
+            className="text-center"
+          >
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              AI Career Optimizer
+            </h3>
+            <p className="text-gray-600 dark:text-gray-300">
+              {ANALYSIS_STEPS[currentStep] || "Processing..."}
+            </p>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Step Counter */}
+        <div className="mt-4 text-center text-sm text-gray-500">
+          Step {currentStep + 1} of {ANALYSIS_STEPS.length}
+        </div>
+
+        {/* Completed Steps Preview */}
+        <div className="mt-6 space-y-2">
+          {ANALYSIS_STEPS.slice(0, Math.min(currentStep + 1, 5)).map((step, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className="flex items-center gap-2 text-sm"
+            >
+              {index < currentStep ? (
+                <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
+              ) : index === currentStep ? (
+                <motion.div
+                  className="w-4 h-4 border-2 border-wn-blue border-t-transparent rounded-full flex-shrink-0"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                />
+              ) : (
+                <div className="w-4 h-4 border-2 border-gray-300 rounded-full flex-shrink-0" />
+              )}
+              <span className={
+                index < currentStep 
+                  ? "text-green-600 dark:text-green-400" 
+                  : index === currentStep 
+                    ? "text-wn-blue font-medium" 
+                    : "text-gray-400"
+              }>
+                {step}
+              </span>
+            </motion.div>
+          ))}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
 export default function AICareerOptimizer() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [currentAnalysisStep, setCurrentAnalysisStep] = useState(0);
+  const [analysisProgress, setAnalysisProgress] = useState(0);
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
@@ -288,6 +414,36 @@ export default function AICareerOptimizer() {
 
   const handleRemoveFile = () => {
     setSelectedFile(null);
+  };
+
+  // Simulate step-by-step analysis with realistic timing
+  const simulateAnalysisSteps = async (): Promise<void> => {
+    return new Promise((resolve) => {
+      let stepIndex = 0;
+      
+      const nextStep = () => {
+        if (stepIndex < ANALYSIS_STEPS.length) {
+          setCurrentAnalysisStep(stepIndex);
+          setAnalysisProgress((stepIndex / ANALYSIS_STEPS.length) * 100);
+          
+          // Variable timing: 1-2 seconds per step (consistent for all steps)
+          const stepDuration = Math.random() * 1000 + 1000; // 1000-2000ms range
+          
+          setTimeout(() => {
+            stepIndex++;
+            if (stepIndex < ANALYSIS_STEPS.length) {
+              nextStep();
+            } else {
+              // Final step - complete
+              setAnalysisProgress(100);
+              setTimeout(resolve, 500);
+            }
+          }, stepDuration);
+        }
+      };
+      
+      nextStep();
+    });
   };
 
   const handleAnalyze = async () => {
@@ -301,15 +457,25 @@ export default function AICareerOptimizer() {
     }
 
     setIsLoading(true);
+    setCurrentAnalysisStep(0);
+    setAnalysisProgress(0);
 
     try {
+      // Start the step-by-step simulation
+      const simulationPromise = simulateAnalysisSteps();
+      
+      // Start the actual API call
       const formData = new FormData();
       formData.append('file', selectedFile);
 
-      const response = await fetch('/api/optimizer/analyze', {
+      const apiPromise = fetch('/api/optimizer/analyze', {
         method: 'POST',
         body: formData,
       });
+
+      // Wait for both simulation and API call to complete
+      // Ensure simulation runs for at least the minimum time
+      const [, response] = await Promise.all([simulationPromise, apiPromise]);
 
       if (!response.ok) {
         throw new Error('Analysis failed');
@@ -331,6 +497,8 @@ export default function AICareerOptimizer() {
       });
     } finally {
       setIsLoading(false);
+      setCurrentAnalysisStep(0);
+      setAnalysisProgress(0);
     }
   };
 
@@ -338,6 +506,16 @@ export default function AICareerOptimizer() {
     <div className="min-h-screen bg-background">
       <Header />
       <ProgressTopBar isVisible={isLoading} />
+      
+      {/* Step-by-Step Loading Animation */}
+      <AnimatePresence>
+        {isLoading && (
+          <StepByStepLoader
+            currentStep={currentAnalysisStep}
+            progress={analysisProgress}
+          />
+        )}
+      </AnimatePresence>
       
       <ParallaxHero />
       
