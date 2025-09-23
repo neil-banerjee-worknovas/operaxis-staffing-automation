@@ -1,17 +1,283 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import Stripe from "stripe";
+import crypto from "crypto";
 import { storage } from "./storage";
+import { 
+  insertProfileSchema, insertAuthTokenSchema, insertSessionSchema 
+} from "@shared/schema";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2025-08-27.basil",
 });
 
+// Authentication utilities
+function hashToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+function generateRandomToken(): string {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+function generateSecureSessionToken(): string {
+  // Generate cryptographically random session token
+  return crypto.randomBytes(32).toString('hex');
+}
+
+// Authentication middleware
+async function authenticateUser(req: any, res: any, next: any) {
+  try {
+    // Check for session cookie first, then fallback to Bearer token
+    let token = req.cookies?.session;
+    
+    if (!token) {
+      const authHeader = req.headers.authorization;
+      token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    }
+    
+    if (!token) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    // Verify session exists and is valid
+    const hashedToken = hashToken(token);
+    const session = await storage.getSessionByHash(hashedToken);
+    if (!session) {
+      return res.status(401).json({ message: "Session not found or expired" });
+    }
+
+    // Update session activity
+    await storage.updateSessionActivity(session.id);
+
+    // Add profile to request
+    const profile = await storage.getProfile(session.profileId);
+    if (!profile) {
+      return res.status(401).json({ message: "Profile not found" });
+    }
+
+    req.user = profile;
+    next();
+  } catch (error) {
+    console.error("Authentication error:", error);
+    res.status(500).json({ message: "Authentication error" });
+  }
+}
+
+// Mock email service
+async function sendMagicLinkEmail(email: string, magicLink: string) {
+  // In production, integrate with SendGrid, AWS SES, or similar
+  console.log(`[MOCK EMAIL] Magic link for ${email}: ${magicLink}`);
+  return true;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // AI Career OS Authentication Routes
+  
+  // Request magic link
+  app.post("/api/auth/request-magic-link", async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ message: "Valid email is required" });
+      }
+
+      // Check if profile exists, create if not
+      let profile = await storage.getProfileByEmail(email);
+      if (!profile) {
+        const profileData = insertProfileSchema.parse({
+          email,
+          firstName: "",
+          lastName: "",
+          plan: "free",
+          credits: 5
+        });
+        profile = await storage.createProfile(profileData);
+      }
+
+      // Generate magic link token
+      const rawToken = generateRandomToken();
+      const hashedToken = hashToken(rawToken);
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+
+      // Store auth token
+      const tokenData = insertAuthTokenSchema.parse({
+        email,
+        hashedToken,
+        expiresAt,
+        used: false,
+        userAgent: req.headers['user-agent'] || null,
+        ipAddress: req.ip || null
+      });
+      
+      await storage.createAuthToken(tokenData);
+
+      // Send magic link (mock email)
+      const magicLink = `${req.protocol}://${req.get('host')}/login?token=${rawToken}`;
+      await sendMagicLinkEmail(email, magicLink);
+
+      res.json({ 
+        message: "Magic link sent to your email",
+        email: email
+      });
+
+    } catch (error: any) {
+      console.error("Magic link request error:", error);
+      res.status(500).json({ 
+        message: "Error sending magic link",
+        error: error.message 
+      });
+    }
+  });
+
+  // Verify magic link and login
+  app.post("/api/auth/verify-magic-link", async (req, res) => {
+    try {
+      const { token } = req.body;
+
+      if (!token) {
+        return res.status(400).json({ message: "Token is required" });
+      }
+
+      // Find and verify auth token
+      const hashedToken = hashToken(token);
+      const authToken = await storage.getAuthTokenByHash(hashedToken);
+      
+      if (!authToken) {
+        return res.status(400).json({ message: "Invalid or expired magic link" });
+      }
+
+      // Explicit checks for token validity (additional security layer)
+      if (authToken.used) {
+        return res.status(400).json({ message: "Magic link has already been used" });
+      }
+
+      if (new Date() > authToken.expiresAt) {
+        return res.status(400).json({ message: "Magic link has expired" });
+      }
+
+      // Mark token as used
+      await storage.markAuthTokenUsed(authToken.id);
+
+      // Get profile
+      const profile = await storage.getProfileByEmail(authToken.email);
+      if (!profile) {
+        return res.status(400).json({ message: "Profile not found" });
+      }
+
+      // Create session
+      const sessionToken = generateSecureSessionToken();
+      const hashedSessionToken = hashToken(sessionToken);
+      const sessionExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+
+      const sessionData = insertSessionSchema.parse({
+        profileId: profile.id,
+        hashedToken: hashedSessionToken,
+        expiresAt: sessionExpiresAt,
+        userAgent: req.headers['user-agent'] || null,
+        ipAddress: req.ip || null
+      });
+
+      await storage.createSession(sessionData);
+
+      // Cleanup expired tokens and sessions
+      await storage.cleanupExpiredAuthTokens();
+      await storage.cleanupExpiredSessions();
+
+      // Set secure HTTP-only cookie
+      res.cookie('session', sessionToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+      });
+
+      res.json({
+        message: "Login successful",
+        profile: {
+          id: profile.id,
+          email: profile.email,
+          firstName: profile.firstName,
+          lastName: profile.lastName,
+          plan: profile.plan,
+          credits: profile.credits
+        }
+      });
+
+    } catch (error: any) {
+      console.error("Magic link verification error:", error);
+      res.status(500).json({ 
+        message: "Error verifying magic link",
+        error: error.message 
+      });
+    }
+  });
+
+  // Get current user
+  app.get("/api/auth/me", authenticateUser, async (req: any, res) => {
+    try {
+      const profile = req.user;
+      res.json({
+        profile: {
+          id: profile.id,
+          email: profile.email,
+          firstName: profile.firstName,
+          lastName: profile.lastName,
+          plan: profile.plan,
+          credits: profile.credits
+        }
+      });
+    } catch (error: any) {
+      console.error("Get current user error:", error);
+      res.status(500).json({ 
+        message: "Error getting user profile",
+        error: error.message 
+      });
+    }
+  });
+
+  // Logout
+  app.post("/api/auth/logout", authenticateUser, async (req: any, res) => {
+    try {
+      // Get token from cookie or Bearer header (same logic as middleware)
+      let token = req.cookies?.session;
+      if (!token) {
+        const authHeader = req.headers.authorization;
+        token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+      }
+      
+      if (token) {
+        const hashedToken = hashToken(token);
+        const session = await storage.getSessionByHash(hashedToken);
+        if (session) {
+          await storage.deleteSession(session.id);
+        }
+      }
+
+      // Clear session cookie
+      res.clearCookie('session', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax'
+      });
+
+      res.json({ message: "Logged out successfully" });
+    } catch (error: any) {
+      console.error("Logout error:", error);
+      res.status(500).json({ 
+        message: "Error logging out",
+        error: error.message 
+      });
+    }
+  });
+
+  // WorkNovas Routes (existing functionality)
   
   // Stripe payment intent for Career Advisory program
   app.post("/api/create-payment-intent", async (req, res) => {

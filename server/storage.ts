@@ -2,6 +2,9 @@ import {
   users, services, specialties, logos, testimonials, caseStudies, jobs, 
   jobApplications, contacts, careerAdvisoryPurchases, careerAdvisoryEnrollments, successFeeInvoices, 
   candidateStories, blogPosts,
+  // AI Career OS Tables
+  profiles, authTokens, sessions, resumes, atsScans, aiDocuments, linkedinOptimizations,
+  interviewSessions, skillAssessments, subscriptions, usageLog,
   type User, type InsertUser, type Service, type InsertService,
   type Specialty, type InsertSpecialty, type Logo, type InsertLogo,
   type Testimonial, type InsertTestimonial, type CaseStudy, type InsertCaseStudy,
@@ -9,7 +12,14 @@ import {
   type Contact, type InsertContact, type CareerAdvisoryPurchase, type InsertCareerAdvisoryPurchase,
   type CareerAdvisoryEnrollment, type InsertCareerAdvisoryEnrollment,
   type SuccessFeeInvoice, type InsertSuccessFeeInvoice, type CandidateStory, type InsertCandidateStory,
-  type BlogPost, type InsertBlogPost
+  type BlogPost, type InsertBlogPost,
+  // AI Career OS Types
+  type Profile, type InsertProfile, type AuthToken, type InsertAuthToken,
+  type Session, type InsertSession, type Resume, type InsertResume,
+  type AtsScan, type InsertAtsScan, type AiDocument, type InsertAiDocument,
+  type LinkedinOptimization, type InsertLinkedinOptimization,
+  type InterviewSession, type InsertInterviewSession, type SkillAssessment, type InsertSkillAssessment,
+  type Subscription, type InsertSubscription, type UsageLog, type InsertUsageLog
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, like, or, sql } from "drizzle-orm";
@@ -77,6 +87,25 @@ export interface IStorage {
   // Blog post methods
   getBlogPosts(status?: string): Promise<BlogPost[]>;
   createBlogPost(post: InsertBlogPost): Promise<BlogPost>;
+
+  // AI Career OS Profile methods
+  getProfile(id: string): Promise<Profile | undefined>;
+  getProfileByEmail(email: string): Promise<Profile | undefined>;
+  createProfile(profile: InsertProfile): Promise<Profile>;
+  updateProfile(id: string, profile: Partial<InsertProfile>): Promise<Profile | undefined>;
+
+  // AI Career OS Auth Token methods
+  createAuthToken(token: InsertAuthToken): Promise<AuthToken>;
+  getAuthTokenByHash(hashedToken: string): Promise<AuthToken | undefined>;
+  markAuthTokenUsed(id: string): Promise<AuthToken | undefined>;
+  cleanupExpiredAuthTokens(): Promise<void>;
+
+  // AI Career OS Session methods
+  createSession(session: InsertSession): Promise<Session>;
+  getSessionByHash(hashedToken: string): Promise<Session | undefined>;
+  updateSessionActivity(id: string): Promise<Session | undefined>;
+  deleteSession(id: string): Promise<void>;
+  cleanupExpiredSessions(): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -299,6 +328,89 @@ export class DatabaseStorage implements IStorage {
   async createBlogPost(insertPost: InsertBlogPost): Promise<BlogPost> {
     const [post] = await db.insert(blogPosts).values([insertPost]).returning();
     return post;
+  }
+
+  // AI Career OS Profile methods
+  async getProfile(id: string): Promise<Profile | undefined> {
+    const [profile] = await db.select().from(profiles).where(eq(profiles.id, id));
+    return profile || undefined;
+  }
+
+  async getProfileByEmail(email: string): Promise<Profile | undefined> {
+    const [profile] = await db.select().from(profiles).where(eq(profiles.email, email));
+    return profile || undefined;
+  }
+
+  async createProfile(insertProfile: InsertProfile): Promise<Profile> {
+    const [profile] = await db.insert(profiles).values(insertProfile).returning();
+    return profile;
+  }
+
+  async updateProfile(id: string, updateProfile: Partial<InsertProfile>): Promise<Profile | undefined> {
+    const [profile] = await db.update(profiles)
+      .set({ ...updateProfile, updatedAt: sql`now()` })
+      .where(eq(profiles.id, id))
+      .returning();
+    return profile || undefined;
+  }
+
+  // AI Career OS Auth Token methods
+  async createAuthToken(insertToken: InsertAuthToken): Promise<AuthToken> {
+    const [token] = await db.insert(authTokens).values(insertToken).returning();
+    return token;
+  }
+
+  async getAuthTokenByHash(hashedToken: string): Promise<AuthToken | undefined> {
+    const [token] = await db.select().from(authTokens)
+      .where(and(
+        eq(authTokens.hashedToken, hashedToken),
+        eq(authTokens.used, false),
+        sql`${authTokens.expiresAt} > now()`
+      ));
+    return token || undefined;
+  }
+
+  async markAuthTokenUsed(id: string): Promise<AuthToken | undefined> {
+    const [token] = await db.update(authTokens)
+      .set({ used: true, usedAt: sql`now()` })
+      .where(eq(authTokens.id, id))
+      .returning();
+    return token || undefined;
+  }
+
+  async cleanupExpiredAuthTokens(): Promise<void> {
+    await db.delete(authTokens).where(sql`${authTokens.expiresAt} < now()`);
+  }
+
+  // AI Career OS Session methods
+  async createSession(insertSession: InsertSession): Promise<Session> {
+    const [session] = await db.insert(sessions).values(insertSession).returning();
+    return session;
+  }
+
+  async getSessionByHash(hashedToken: string): Promise<Session | undefined> {
+    const [session] = await db.select().from(sessions)
+      .where(and(
+        eq(sessions.hashedToken, hashedToken),
+        sql`${sessions.expiresAt} > now()`
+      ));
+    return session || undefined;
+  }
+
+  async updateSessionActivity(id: string): Promise<Session | undefined> {
+    const [session] = await db.update(sessions)
+      .set({ lastActive: sql`now()` })
+      .where(eq(sessions.id, id))
+      .returning();
+    return session || undefined;
+  }
+
+  async deleteSession(id: string): Promise<void> {
+    await db.delete(sessions).where(eq(sessions.id, id));
+  }
+
+  async cleanupExpiredSessions(): Promise<void> {
+    await db.delete(sessions).where(sql`${sessions.expiresAt} < now()`);
   }
 }
 
