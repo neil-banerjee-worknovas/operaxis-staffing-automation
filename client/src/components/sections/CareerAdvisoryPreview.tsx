@@ -65,12 +65,12 @@ export default function CareerAdvisoryPreview() {
               viewport={{ once: true }}
               data-testid="career-advisory-installments"
             >
-              Installments available: 2×$750 or 3×$500
+              Installments available: 2×$750
             </motion.div>
           </div>
 
           {/* Flow Diagram */}
-          <div className="grid lg:grid-cols-2 gap-12 mb-12">
+          <div className="grid lg:grid-cols-2 gap-12 mb-12 max-w-4xl mx-auto">
             {/* Pre-Placement */}
             <motion.div 
               className="space-y-6"
