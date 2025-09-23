@@ -1379,7 +1379,7 @@ Rules:
         </html>
       `;
 
-      // Generate PDF using html-pdf-node
+      // Generate PDF using html-pdf-node with Puppeteer configuration
       const options = {
         format: 'A4',
         border: {
@@ -1387,7 +1387,17 @@ Rules:
           right: "0.75in",
           bottom: "0.75in",
           left: "0.75in"
-        }
+        },
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-accelerated-2d-canvas',
+          '--no-first-run',
+          '--no-zygote',
+          '--disable-gpu'
+        ],
+        executablePath: '/nix/store/zi4f80l169xlmivz8vja8wlphq74qqk0-chromium-125.0.6422.141/bin/chromium'
       };
 
       const file = { content: htmlTemplate };
