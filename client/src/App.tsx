@@ -27,6 +27,8 @@ const Terms = lazy(() => import("@/pages/legal/Terms"));
 // AI Career OS Pages
 const ATSScanner = lazy(() => import("@/pages/ATSScanner"));
 const ATSReport = lazy(() => import("@/pages/ATSReport"));
+const AICareerOptimizer = lazy(() => import("@/pages/AICareerOptimizer"));
+const AICareerOptimizerResults = lazy(() => import("@/pages/AICareerOptimizerResults"));
 
 // Loading component
 const PageLoader = () => (
@@ -62,6 +64,8 @@ function Router() {
           {/* AI Career OS Routes */}
           <Route path="/ats-scanner" component={ATSScanner} />
           <Route path="/ats-report/:slug" component={ATSReport} />
+          <Route path="/optimizer" component={AICareerOptimizer} />
+          <Route path="/optimizer/results" component={AICareerOptimizerResults} />
           <Route component={NotFound} />
         </Switch>
       </Suspense>
