@@ -58,14 +58,8 @@ export default function About() {
     {
       name: "Maria Rodriguez",
       title: "VP of Global Operations",
-      bio: "International business expert managing operations across US, India, and UAE markets.",
-      location: "California"
-    },
-    {
-      name: "Vikram Singh",
-      title: "Director of Career Services",
-      bio: "Career development specialist with proven track record of 500+ successful placements.",
-      location: "New Delhi, India"
+      bio: "International business expert managing operations across US markets.",
+      location: "Los Angeles, CA"
     }
   ];
 
@@ -78,55 +72,18 @@ export default function About() {
       established: "2019"
     },
     {
-      city: "California",
+      city: "Los Angeles, CA",
       type: "Regional Office",
       description: "West Coast operations, tech partnerships, and client relations",
       icon: "secondary", 
       established: "2020"
-    },
-    {
-      city: "New Delhi, India",
-      type: "Development Center",
-      description: "Technical talent sourcing, training, and development programs",
-      icon: "amber",
-      established: "2020"
-    },
-    {
-      city: "Hyderabad, India",
-      type: "Technology Hub",
-      description: "AI/ML talent specialization and emerging technology focus",
-      icon: "primary",
-      established: "2021"
-    },
-    {
-      city: "Vadodara, India",
-      type: "Operations Center",
-      description: "Process optimization and administrative support services",
-      icon: "secondary",
-      established: "2022"
-    },
-    {
-      city: "Lucknow, India",
-      type: "Training Center",
-      description: "Career development programs and skill enhancement initiatives",
-      icon: "amber",
-      established: "2022"
-    },
-    {
-      city: "Dubai, UAE",
-      type: "Middle East Hub",
-      description: "Regional expansion and international client partnerships",
-      icon: "primary",
-      established: "2023"
     }
   ];
 
   const milestones = [
     { year: "2019", event: "Founded in Austin, TX", description: "Started with a vision to transform tech recruitment" },
-    { year: "2020", event: "Expanded to India", description: "Opened development centers in New Delhi and Hyderabad" },
-    { year: "2021", event: "California Office", description: "Established West Coast presence for tech partnerships" },
+    { year: "2020", event: "Los Angeles Office", description: "Established West Coast presence for tech partnerships" },
     { year: "2022", event: "Career Advisory Launch", description: "Introduced comprehensive 180-day career program" },
-    { year: "2023", event: "Dubai Expansion", description: "Entered Middle East market with strategic hub" },
     { year: "2024", event: "AI Integration", description: "Launched AI-powered talent matching platform" }
   ];
 
@@ -357,7 +314,7 @@ export default function About() {
                   transition={{ duration: 0.6, delay: 0.1 }}
                   viewport={{ once: true }}
                 >
-                  Strategic locations across three continents
+                  Strategic locations across the United States
                 </motion.p>
               </div>
               

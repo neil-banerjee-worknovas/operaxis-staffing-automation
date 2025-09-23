@@ -78,16 +78,16 @@ export default function Contact() {
     {
       icon: Mail,
       title: "Email Us",
-      primary: "hello@worknovas.com",
-      secondary: "careers@worknovas.com",
+      primary: "info@worknovas.com",
+      secondary: "hr@worknovas.com",
       description: "We typically respond within 24 hours"
     },
     {
       icon: Phone,
       title: "Call Us",
-      primary: "+1 (512) 555-0100",
-      secondary: "+1 (415) 555-0200",
-      description: "Monday - Friday, 9 AM - 6 PM CST"
+      primary: "+1 (469) 248-8153",
+      secondary: "+1 (626) 654-9571",
+      description: "Monday - Friday, 9 AM - 5 PM CST"
     },
     {
       icon: MapPin,
@@ -99,8 +99,8 @@ export default function Contact() {
     {
       icon: Clock,
       title: "Business Hours",
-      primary: "Monday - Friday: 9 AM - 6 PM CST",
-      secondary: "Saturday: 10 AM - 2 PM CST",
+      primary: "Monday - Friday: 9 AM - 5 PM CST",
+      secondary: "Closed Sat-Sun and major holidays",
       description: "Closed Sundays and major holidays"
     }
   ];
@@ -109,23 +109,16 @@ export default function Contact() {
     {
       location: "Austin, TX",
       type: "Headquarters",
-      address: "123 Tech Boulevard, Suite 400, Austin, TX 78701",
-      phone: "+1 (512) 555-0100",
-      email: "austin@worknovas.com"
+      address: "701, Tilery Street Unit 12, Austin, TX",
+      phone: "+1 (469) 248-8153",
+      email: "info@worknovas.com"
     },
     {
-      location: "California", 
+      location: "Los Angeles, CA", 
       type: "Regional Office",
-      address: "456 Innovation Drive, Suite 200, San Francisco, CA 94105",
-      phone: "+1 (415) 555-0200",
-      email: "california@worknovas.com"
-    },
-    {
-      location: "New Delhi, India",
-      type: "Development Center",
-      address: "789 Tech Park, Sector 62, Noida, New Delhi 201301",
-      phone: "+91 11 2345 6789",
-      email: "delhi@worknovas.com"
+      address: "1317 Linwood Ave, Apt 10, Los Angeles, CA",
+      phone: "+1 (626) 654-9571",
+      email: "hr@worknovas.com"
     }
   ];
 
