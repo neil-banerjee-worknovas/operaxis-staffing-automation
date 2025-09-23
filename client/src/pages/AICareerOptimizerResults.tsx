@@ -8,25 +8,31 @@ import Footer from "@/components/layout/Footer";
 import { useToast } from "@/hooks/use-toast";
 
 // Motion preferences utility
-const getReducedMotionVariants = () => {
-  const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const useReducedMotion = () => {
+  const [reducedMotion, setReducedMotion] = useState(false);
   
-  if (isReducedMotion) {
-    return {
-      initial: { opacity: 0 },
-      animate: { opacity: 1 },
-      transition: { duration: 0.3 }
-    };
-  }
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mediaQuery.matches);
+    
+    const handleChange = () => setReducedMotion(mediaQuery.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
   
-  return null; // Use default animation variants
+  return reducedMotion;
 };
 
 // Animated score counter component
-const ScoreCounter = ({ value, duration = 2 }: { value: number; duration?: number }) => {
-  const [displayValue, setDisplayValue] = useState(0);
+const ScoreCounter = ({ value, duration = 2, reducedMotion = false }: { value: number; duration?: number; reducedMotion?: boolean }) => {
+  const [displayValue, setDisplayValue] = useState(reducedMotion ? value : 0);
 
   useEffect(() => {
+    if (reducedMotion) {
+      setDisplayValue(value);
+      return;
+    }
+
     const startTime = Date.now();
     const timer = setInterval(() => {
       const elapsed = Date.now() - startTime;
@@ -49,7 +55,7 @@ const ScoreCounter = ({ value, duration = 2 }: { value: number; duration?: numbe
     }, 16);
 
     return () => clearInterval(timer);
-  }, [value, duration]);
+  }, [value, duration, reducedMotion]);
 
   return <span>{displayValue}</span>;
 };
@@ -79,8 +85,10 @@ const ProgressBar = ({ percentage, label, delay = 0 }: { percentage: number; lab
   );
 };
 
-// Confetti animation
-const Confetti = () => {
+// Confetti animation - disabled for reduced motion
+const Confetti = ({ reducedMotion = false }: { reducedMotion?: boolean }) => {
+  if (reducedMotion) return null;
+  
   return (
     <div className="fixed inset-0 pointer-events-none z-20">
       {[...Array(50)].map((_, i) => (
@@ -282,16 +290,19 @@ export default function AICareerOptimizerResults() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const reducedMotion = useReducedMotion();
 
   // Extract RID from URL parameters
   const urlParams = new URLSearchParams(window.location.search);
   const rid = urlParams.get('rid');
 
   useEffect(() => {
-    // Trigger confetti animation after score animation
-    const timer = setTimeout(() => setShowConfetti(true), 2500);
-    return () => clearTimeout(timer);
-  }, []);
+    // Trigger confetti animation after score animation (disabled for reduced motion)
+    if (!reducedMotion) {
+      const timer = setTimeout(() => setShowConfetti(true), 2500);
+      return () => clearTimeout(timer);
+    }
+  }, [reducedMotion]);
 
   const breakdown = {
     formatting: 90,
@@ -332,7 +343,7 @@ export default function AICareerOptimizerResults() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      {showConfetti && <Confetti />}
+      {showConfetti && <Confetti reducedMotion={reducedMotion} />}
       
       <main className="container mx-auto px-4 py-8">
         <motion.div
@@ -359,7 +370,7 @@ export default function AICareerOptimizerResults() {
               className="relative inline-block"
             >
               <div className="text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-2">
-                <ScoreCounter value={88} />
+                <ScoreCounter value={88} reducedMotion={reducedMotion} />
               </div>
               <motion.div
                 initial={{ scale: 0 }}

@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { Upload, X, FileText, Sparkles } from "lucide-react";
@@ -8,62 +8,67 @@ import Footer from "@/components/layout/Footer";
 import { useToast } from "@/hooks/use-toast";
 
 // Motion preferences utility
-const getReducedMotionVariants = () => {
-  const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const useReducedMotion = () => {
+  const [reducedMotion, setReducedMotion] = useState(false);
   
-  if (isReducedMotion) {
-    return {
-      initial: { opacity: 0 },
-      animate: { opacity: 1 },
-      transition: { duration: 0.3 }
-    };
-  }
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mediaQuery.matches);
+    
+    const handleChange = () => setReducedMotion(mediaQuery.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
   
-  return null; // Use default animation variants
+  return reducedMotion;
 };
 
 const ParallaxHero = () => {
+  const reducedMotion = useReducedMotion();
+  
   return (
     <motion.div 
       className="relative min-h-[50vh] bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 overflow-hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 1 }}
+      transition={{ duration: reducedMotion ? 0.3 : 1 }}
     >
-      {/* Animated background particles */}
-      <div className="absolute inset-0">
-        {[...Array(50)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1 h-1 bg-white/20 rounded-full"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -20, 0],
-              opacity: [0.2, 0.8, 0.2],
-            }}
-            transition={{
-              duration: 3 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-            }}
-          />
-        ))}
-      </div>
+      {/* Animated background particles - disabled for reduced motion */}
+      {!reducedMotion && (
+        <div className="absolute inset-0">
+          {[...Array(50)].map((_, i) => (
+            <motion.div
+              key={i}
+              className="absolute w-1 h-1 bg-white/20 rounded-full"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+              }}
+              animate={{
+                y: [0, -20, 0],
+                opacity: [0.2, 0.8, 0.2],
+              }}
+              transition={{
+                duration: 3 + Math.random() * 2,
+                repeat: Infinity,
+                delay: Math.random() * 2,
+              }}
+            />
+          ))}
+        </div>
+      )}
 
-      {/* Gradient overlay */}
+      {/* Gradient overlay - simplified for reduced motion */}
       <motion.div 
         className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-blue-500/20"
-        animate={{
+        animate={!reducedMotion ? {
           background: [
             "linear-gradient(45deg, rgba(168, 85, 247, 0.2), rgba(59, 130, 246, 0.2))",
             "linear-gradient(225deg, rgba(236, 72, 153, 0.2), rgba(59, 130, 246, 0.2))",
             "linear-gradient(45deg, rgba(168, 85, 247, 0.2), rgba(59, 130, 246, 0.2))"
           ]
-        }}
-        transition={{ duration: 8, repeat: Infinity }}
+        } : {}}
+        transition={!reducedMotion ? { duration: 8, repeat: Infinity } : {}}
       />
 
       {/* Hero content */}
