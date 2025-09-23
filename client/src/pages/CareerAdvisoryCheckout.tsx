@@ -67,20 +67,6 @@ const plans: Plan[] = [
       "Full access from day 1"
     ],
     popular: true
-  },
-  {
-    id: "3x",
-    title: "3 Installments",
-    price: "3 × $500",
-    amount: 500,
-    description: "Maximum flexibility",
-    features: [
-      "Same complete program",
-      "Pay 33% upfront",
-      "Spread over 90 days",
-      "Budget-friendly option",
-      "Full access from day 1"
-    ]
   }
 ];
 
