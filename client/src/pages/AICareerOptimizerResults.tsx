@@ -85,11 +85,6 @@ const ProgressBar = ({ percentage, label, delay = 0 }: { percentage: number; lab
   );
 };
 
-// Confetti animation - disabled for brand consistency
-const Confetti = ({ reducedMotion = false }: { reducedMotion?: boolean }) => {
-  // Always return null to remove confetti animation
-  return null;
-};
 
 // Tab content components
 const StrengthsTab = ({ strengths }: { strengths?: string[] }) => {
@@ -271,7 +266,6 @@ const RecommendationsTab = ({ recommendations }: { recommendations?: Array<{ cat
 
 export default function AICareerOptimizerResults() {
   const [activeTab, setActiveTab] = useState('strengths');
-  const [showConfetti, setShowConfetti] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<any>(null);
   const [, navigate] = useLocation();
   const { toast } = useToast();
@@ -355,7 +349,6 @@ export default function AICareerOptimizerResults() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      {showConfetti && <Confetti reducedMotion={reducedMotion} />}
       
       <main className="container mx-auto px-4 py-8">
         <motion.div

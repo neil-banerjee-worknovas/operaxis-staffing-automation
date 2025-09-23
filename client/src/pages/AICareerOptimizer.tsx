@@ -60,12 +60,12 @@ const ParallaxHero = () => {
 
       {/* Gradient overlay - simplified for reduced motion */}
       <motion.div 
-        className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-blue-500/20"
+        className="absolute inset-0 bg-wn-blue/10"
         animate={!reducedMotion ? {
           background: [
-            "linear-gradient(45deg, rgba(168, 85, 247, 0.2), rgba(59, 130, 246, 0.2))",
-            "linear-gradient(225deg, rgba(236, 72, 153, 0.2), rgba(59, 130, 246, 0.2))",
-            "linear-gradient(45deg, rgba(168, 85, 247, 0.2), rgba(59, 130, 246, 0.2))"
+            "radial-gradient(circle, rgba(36, 107, 253, 0.1), transparent)",
+            "radial-gradient(circle, rgba(36, 107, 253, 0.15), transparent)",
+            "radial-gradient(circle, rgba(36, 107, 253, 0.1), transparent)"
           ]
         } : {}}
         transition={!reducedMotion ? { duration: 8, repeat: Infinity } : {}}
@@ -86,7 +86,7 @@ const ParallaxHero = () => {
           >
             AI Career 
             <motion.span 
-              className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 ml-4"
+              className="text-wn-blue ml-4"
               animate={{ 
                 backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] 
               }}
