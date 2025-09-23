@@ -20,10 +20,10 @@ const CaseStudies = lazy(() => import("@/pages/CaseStudies"));
 const Jobs = lazy(() => import("@/pages/Jobs"));
 const About = lazy(() => import("@/pages/About"));
 const Contact = lazy(() => import("@/pages/Contact"));
-const Privacy = lazy(() => import("@/pages/legal/Privacy"));
-const EEO = lazy(() => import("@/pages/legal/EEO"));
-const Accessibility = lazy(() => import("@/pages/legal/Accessibility"));
-const Terms = lazy(() => import("@/pages/legal/Terms"));
+const Privacy = lazy(() => import("@/pages/PrivacyPolicy"));
+const EEO = lazy(() => import("@/pages/EEOStatement"));
+const Accessibility = lazy(() => import("@/pages/Accessibility"));
+const Terms = lazy(() => import("@/pages/TermsOfService"));
 // AI Career OS Pages
 const ATSScanner = lazy(() => import("@/pages/ATSScanner"));
 const ATSReport = lazy(() => import("@/pages/ATSReport"));
