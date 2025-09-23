@@ -349,19 +349,6 @@ export default function ATSScanner() {
             </p>
           </div>
 
-          <div>
-            <Label htmlFor="resume-text">
-              Resume Text <span className="text-red-500">*</span>
-            </Label>
-            <Textarea
-              id="resume-text"
-              placeholder="Paste your resume text here or upload a file above..."
-              value={resumeText}
-              onChange={(e) => setResumeText(e.target.value)}
-              className="min-h-[200px] mt-2"
-              data-testid="input-resume-text"
-            />
-          </div>
 
           <div>
             <Label htmlFor="job-description">
