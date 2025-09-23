@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Building, Globe } from "lucide-react";
+import globalNetworkMap from "@assets/ChatGPT Image Sep 23, 2025, 11_12_43 PM_1758649389975.png";
 
 export default function AboutAndMap() {
   const locations = [
@@ -71,11 +72,17 @@ export default function AboutAndMap() {
               transition={{ duration: 0.8 }}
               viewport={{ once: true }}
             >
-              <div className="bg-gradient-to-br from-navy/5 to-teal/5 rounded-2xl p-8 h-96 flex items-center justify-center border border-border">
-                <div className="text-center">
-                  <Globe className="w-16 h-16 text-navy mx-auto mb-4" />
+              <div className="bg-gradient-to-br from-navy/5 to-teal/5 rounded-2xl p-4 border border-border overflow-hidden">
+                <div className="text-center mb-4">
                   <h3 className="font-sora font-bold text-xl text-navy mb-2">Global Network</h3>
                   <p className="text-muted-foreground">Interactive map showing our worldwide presence</p>
+                </div>
+                <div className="relative rounded-lg overflow-hidden">
+                  <img 
+                    src={globalNetworkMap} 
+                    alt="WorkNovas Global Network - Interactive world map showing our worldwide presence with connection lines between offices"
+                    className="w-full h-auto object-cover"
+                  />
                 </div>
               </div>
             </motion.div>
