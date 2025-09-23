@@ -318,18 +318,7 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-6"
     >
-      <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl">
-        <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Resume Preview</h3>
-        <p className="text-gray-600 dark:text-gray-400 mb-4">
-          Side-by-side comparison of original vs AI-enhanced version
-        </p>
-        <div className="bg-wn-blue/10 border border-wn-blue/20 rounded-lg p-4 max-w-md mx-auto">
-          <p className="text-sm text-wn-blue">Coming Soon: Interactive resume preview with highlighted improvements</p>
-        </div>
-      </div>
-
-      {/* One-Click Rewrites Preview */}
+      {/* AI-Enhanced Suggestions - moved to top */}
       {oneClickRewrites && (
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
           <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
@@ -356,6 +345,18 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
           )}
         </div>
       )}
+
+      {/* Resume Preview - moved below AI-Enhanced Suggestions */}
+      <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl">
+        <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Resume Preview</h3>
+        <p className="text-gray-600 dark:text-gray-400 mb-4">
+          Side-by-side comparison of original vs AI-enhanced version
+        </p>
+        <div className="bg-wn-blue/10 border border-wn-blue/20 rounded-lg p-4 max-w-md mx-auto">
+          <p className="text-sm text-wn-blue">Coming Soon: Interactive resume preview with highlighted improvements</p>
+        </div>
+      </div>
     </motion.div>
   );
 };
