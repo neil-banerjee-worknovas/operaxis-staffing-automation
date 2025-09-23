@@ -63,10 +63,8 @@ export default function ATSScanner() {
 
   const scanMutation = useMutation({
     mutationFn: async (data: { resumeText: string; jobDescription?: string; fileName?: string }) => {
-      return apiRequest('/api/ats/scan-resume', {
-        method: 'POST',
-        body: JSON.stringify(data)
-      });
+      const response = await apiRequest('POST', '/api/ats/scan-resume', data);
+      return await response.json();
     },
     onSuccess: (result) => {
       setScanResult(result);
