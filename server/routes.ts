@@ -5,9 +5,12 @@ import crypto from "crypto";
 import { storage } from "./storage";
 import { 
   insertProfileSchema, insertAuthTokenSchema, insertSessionSchema,
-  insertResumeSchema, insertAtsScanSchema
+  insertResumeSchema, insertAtsScanSchema, insertOptimizerScanSchema
 } from "@shared/schema";
 import { OpenAI } from 'openai';
+import multer from 'multer';
+import pdfParse from 'pdf-parse';
+import mammoth from 'mammoth';
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -43,6 +46,43 @@ function generateSecureSessionToken(): string {
 function generateSlug(): string {
   // Generate URL-safe slug for shareable ATS scan reports
   return crypto.randomBytes(16).toString('hex');
+}
+
+// Configure multer for file uploads
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only PDF, DOCX, and TXT files are allowed.'));
+    }
+  }
+});
+
+// File parsing utilities
+async function parseFile(file: Express.Multer.File): Promise<string> {
+  try {
+    switch (file.mimetype) {
+      case 'application/pdf':
+        const pdfData = await pdfParse(file.buffer);
+        return pdfData.text;
+      case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+        const docxResult = await mammoth.extractRawText({ buffer: file.buffer });
+        return docxResult.value;
+      case 'text/plain':
+        return file.buffer.toString('utf-8');
+      default:
+        throw new Error('Unsupported file type');
+    }
+  } catch (error) {
+    console.error('File parsing error:', error);
+    throw new Error('Failed to parse file content');
+  }
 }
 
 // Authentication middleware
@@ -453,6 +493,91 @@ Make sure the response is valid JSON only.`;
       console.error("ATS scan error:", error);
       res.status(500).json({ 
         message: "Error analyzing resume",
+        error: error.message 
+      });
+    }
+  });
+
+  // AI Career Optimizer endpoint with file upload and fixed score of 88
+  app.post("/api/optimizer/analyze", upload.single('file'), async (req, res) => {
+    try {
+      const file = req.file;
+
+      if (!file) {
+        return res.status(400).json({ message: "File is required" });
+      }
+
+      // Parse the uploaded file
+      const extractedText = await parseFile(file);
+      
+      if (!extractedText || !extractedText.trim()) {
+        return res.status(400).json({ message: "Could not extract text from file" });
+      }
+
+      // Store the file record in database
+      const optimizerScanData = insertOptimizerScanSchema.parse({
+        filename: file.originalname,
+        mimeType: file.mimetype,
+        fileSize: file.size
+      });
+
+      const optimizerScan = await storage.createOptimizerScan(optimizerScanData);
+
+      // Return fixed analysis with score 88 (as per requirements)
+      const analysisResult = {
+        rid: optimizerScan.id,
+        overall: 88, // Always 88 as specified
+        breakdown: {
+          formatting: 90,
+          keywords: 80,
+          experience: 85,
+          education: 95,
+          skills: 80,
+          contact: 100
+        },
+        strengths: [
+          "Well-structured professional format",
+          "Strong experience presentation",
+          "Clear contact information",
+          "Good use of industry terminology"
+        ],
+        improvements: [
+          "Consider adding more quantified achievements",
+          "Include additional relevant keywords",
+          "Optimize for specific ATS compatibility",
+          "Enhance skills section with trending technologies"
+        ],
+        keywords: {
+          present: ["Experience", "Skills", "Education", "Professional"],
+          missing: ["Cloud Computing", "Agile", "Analytics", "Leadership"]
+        },
+        recommendations: [
+          {
+            category: "Keywords",
+            priority: "high",
+            suggestion: "Add trending industry keywords to skills section",
+            impact: "Improves visibility in candidate searches"
+          },
+          {
+            category: "Achievements",
+            priority: "medium", 
+            suggestion: "Quantify accomplishments with specific metrics",
+            impact: "Demonstrates measurable impact and results"
+          },
+          {
+            category: "Format",
+            priority: "low",
+            suggestion: "Ensure consistent formatting throughout",
+            impact: "Enhances readability and professional appearance"
+          }
+        ]
+      };
+
+      res.json(analysisResult);
+    } catch (error: any) {
+      console.error("Optimizer error:", error);
+      res.status(500).json({ 
+        message: "Error analyzing file",
         error: error.message 
       });
     }
