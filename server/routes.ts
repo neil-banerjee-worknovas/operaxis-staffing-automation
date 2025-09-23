@@ -416,8 +416,7 @@ Make sure the response is valid JSON only.`;
       const resume = await storage.createResume(resumeData);
 
       // Store ATS scan results  
-      const scanData = insertAtsScanSchema.parse({
-        profileId: profileId || null,
+      const scanDataInput: any = {
         resumeId: resume.id,
         jobDescription: jobDescription || null,
         atsScore: analysisResult.overallScore || 0,
@@ -437,7 +436,14 @@ Make sure the response is valid JSON only.`;
         reportUrl: null,
         emailCaptured: false,
         shareableSlug
-      });
+      };
+      
+      // Only add profileId if it exists
+      if (profileId) {
+        scanDataInput.profileId = profileId;
+      }
+      
+      const scanData = insertAtsScanSchema.parse(scanDataInput);
 
       const atsScan = await storage.createAtsScan(scanData);
 
