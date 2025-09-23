@@ -32,6 +32,21 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
 
+  const handleKeyDown = (event: React.KeyboardEvent, itemLabel: string, hasDropdown: boolean) => {
+    if (!hasDropdown) return;
+    
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setActiveDropdown(activeDropdown === itemLabel ? null : itemLabel);
+    } else if (event.key === 'Escape') {
+      setActiveDropdown(null);
+    }
+  };
+
+  const closeDropdown = () => {
+    setActiveDropdown(null);
+  };
+
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-slate-200">
       {/* GRID: auto | 1fr | auto -> guarantees true centering */}
@@ -63,21 +78,34 @@ export default function Header() {
                 onMouseEnter={() => hasDropdown && setActiveDropdown(item.label)}
                 onMouseLeave={() => hasDropdown && setActiveDropdown(null)}
               >
-                <Link
-                  href={item.to}
-                  className={clsx(
-                    "flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors rounded-sm",
-                    "text-slate-600 hover:text-slate-900 hover:bg-slate-50",
-                    item.strong && "font-semibold text-[#246BFD] hover:text-[#1E56D1]",
-                    active && !item.strong && "text-slate-900 bg-slate-100",
-                    active && item.strong && "text-[#1E56D1] bg-blue-50"
-                  )}
-                >
-                  {item.label}
-                  {hasDropdown && (
+                {hasDropdown ? (
+                  <button
+                    role="button"
+                    aria-expanded={activeDropdown === item.label}
+                    aria-controls={`dropdown-${item.label}`}
+                    aria-haspopup="true"
+                    className={clsx(
+                      "flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors rounded-sm",
+                      "text-slate-600 hover:text-slate-900 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#246BFD]",
+                      item.strong && "font-semibold text-[#246BFD] hover:text-[#1E56D1]",
+                      active && !item.strong && "text-slate-900 bg-slate-100",
+                      active && item.strong && "text-[#1E56D1] bg-blue-50"
+                    )}
+                    onClick={() => setActiveDropdown(activeDropdown === item.label ? null : item.label)}
+                    onKeyDown={(e) => handleKeyDown(e, item.label, hasDropdown)}
+                    onBlur={(e) => {
+                      // Close dropdown if focus moves outside the dropdown container
+                      setTimeout(() => {
+                        if (!e.currentTarget.parentElement?.contains(document.activeElement)) {
+                          closeDropdown();
+                        }
+                      }, 100);
+                    }}
+                  >
+                    {item.label}
                     <svg 
                       className={clsx(
-                        "w-4 h-4 transition-transform",
+                        "w-4 h-4 transition-transform duration-200",
                         activeDropdown === item.label && "rotate-180"
                       )} 
                       fill="none" 
@@ -86,18 +114,58 @@ export default function Header() {
                     >
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
-                  )}
-                </Link>
+                  </button>
+                ) : (
+                  <Link
+                    href={item.to}
+                    className={clsx(
+                      "flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors rounded-sm",
+                      "text-slate-600 hover:text-slate-900 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#246BFD]",
+                      item.strong && "font-semibold text-[#246BFD] hover:text-[#1E56D1]",
+                      active && !item.strong && "text-slate-900 bg-slate-100",
+                      active && item.strong && "text-[#1E56D1] bg-blue-50"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                )}
                 
                 {/* Dropdown Menu */}
                 {hasDropdown && activeDropdown === item.label && (
-                  <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-slate-200 rounded-md shadow-lg py-2 z-50">
-                    {item.dropdown!.map((dropdownItem) => (
+                  <div 
+                    id={`dropdown-${item.label}`}
+                    role="menu"
+                    className={clsx(
+                      "absolute top-full left-0 mt-1 w-56 bg-white border border-slate-200 rounded-md shadow-lg py-2 z-50",
+                      "animate-in fade-in-0 slide-in-from-top-1 duration-200"
+                    )}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        closeDropdown();
+                      }
+                    }}
+                  >
+                    {item.dropdown!.map((dropdownItem, index) => (
                       <Link
                         key={dropdownItem.to}
                         href={dropdownItem.to}
-                        className="block px-4 py-2 text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+                        role="menuitem"
+                        tabIndex={0}
+                        className="block px-4 py-2 text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#246BFD]"
                         onClick={() => setActiveDropdown(null)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            const nextElement = e.currentTarget.nextElementSibling as HTMLElement;
+                            nextElement?.focus();
+                          } else if (e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            const prevElement = e.currentTarget.previousElementSibling as HTMLElement;
+                            prevElement?.focus();
+                          } else if (e.key === 'Escape') {
+                            closeDropdown();
+                          }
+                        }}
                       >
                         {dropdownItem.label}
                       </Link>
@@ -122,7 +190,7 @@ export default function Header() {
           </button>
           
           <Link
-            href="/book-call"
+            href="/contact"
             className="hidden sm:inline-flex items-center px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900 transition-colors"
           >
             Book Strategy Call
@@ -189,7 +257,7 @@ export default function Header() {
             })}
             <div className="mt-4 pt-4 border-t border-slate-200 flex flex-col gap-2">
               <Link
-                href="/book-call"
+                href="/contact"
                 className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900 transition-colors"
                 onClick={() => setOpen(false)}
               >
