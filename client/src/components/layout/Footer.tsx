@@ -30,10 +30,12 @@ export default function Footer() {
           {/* Company Info */}
           <div>
             <Link href="/">
-              <div className="flex items-center space-x-2 mb-6 cursor-pointer">
-                <div className="w-10 h-10 bg-brand-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">W</span>
-                </div>
+              <div className="flex items-center space-x-3 mb-6 cursor-pointer">
+                <img 
+                  src="@assets/2407799c-1ad5-4974-a832-d23d0c807301 (1)_1758647265485.png" 
+                  alt="WorkNovas Technologies Logo" 
+                  className="w-12 h-12"
+                />
                 <span className="font-sora font-bold text-xl">WorkNovas</span>
               </div>
             </Link>
