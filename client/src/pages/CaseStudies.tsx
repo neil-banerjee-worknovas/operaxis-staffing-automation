@@ -102,13 +102,13 @@ export default function CaseStudies() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8 }}
-                className="border-2 border-primary rounded-lg p-8"
+                className="p-8"
               >
-                <Badge className="bg-white/20 text-white mb-6" data-testid="case-studies-badge">Case Studies</Badge>
-                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-white mb-6" data-testid="case-studies-title">
+                <Badge className="bg-primary text-white mb-6" data-testid="case-studies-badge">Case Studies</Badge>
+                <h1 className="font-sora font-bold text-5xl lg:text-6xl text-primary mb-6" data-testid="case-studies-title">
                   Real results, proven success
                 </h1>
-                <p className="text-xl text-white/90 mb-8 max-w-3xl" data-testid="case-studies-description">
+                <p className="text-xl text-primary mb-8 max-w-3xl" data-testid="case-studies-description">
                   Discover how we've helped leading organizations transform their technology teams and achieve breakthrough results through strategic staffing solutions.
                 </p>
               </motion.div>
