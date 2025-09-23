@@ -58,8 +58,14 @@ export default function About() {
     {
       name: "Maria Rodriguez",
       title: "VP of Global Operations",
-      bio: "International business expert managing operations across US markets.",
+      bio: "International business expert managing operations across US and global markets.",
       location: "Los Angeles, CA"
+    },
+    {
+      name: "Vikram Singh",
+      title: "Director of Career Services",
+      bio: "Career development specialist with proven track record of 500+ successful placements.",
+      location: "New Delhi, India"
     }
   ];
 
@@ -77,11 +83,19 @@ export default function About() {
       description: "West Coast operations, tech partnerships, and client relations",
       icon: "secondary", 
       established: "2020"
+    },
+    {
+      city: "New Delhi, India",
+      type: "Development Center",
+      description: "Technical talent sourcing, training, and development programs",
+      icon: "amber",
+      established: "2020"
     }
   ];
 
   const milestones = [
     { year: "2019", event: "Founded in Austin, TX", description: "Started with a vision to transform tech recruitment" },
+    { year: "2020", event: "Expanded to India", description: "Opened development center in New Delhi" },
     { year: "2020", event: "Los Angeles Office", description: "Established West Coast presence for tech partnerships" },
     { year: "2022", event: "Career Advisory Launch", description: "Introduced comprehensive 180-day career program" },
     { year: "2024", event: "AI Integration", description: "Launched AI-powered talent matching platform" }
@@ -314,7 +328,7 @@ export default function About() {
                   transition={{ duration: 0.6, delay: 0.1 }}
                   viewport={{ once: true }}
                 >
-                  Strategic locations across the United States
+                  Visit us at any of our global locations
                 </motion.p>
               </div>
               

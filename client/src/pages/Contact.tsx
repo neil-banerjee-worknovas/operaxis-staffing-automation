@@ -119,6 +119,13 @@ export default function Contact() {
       address: "1317 Linwood Ave, Apt 10, Los Angeles, CA",
       phone: "+1 (626) 654-9571",
       email: "hr@worknovas.com"
+    },
+    {
+      location: "New Delhi, India",
+      type: "Development Center",
+      address: "2nd floor, WeWork Eldeco Centre, Block A, Shivalik Colony, Malviya Nagar, New Delhi, Delhi 110017",
+      phone: "+91 8853-702380",
+      email: "info@worknovas.com"
     }
   ];
 
