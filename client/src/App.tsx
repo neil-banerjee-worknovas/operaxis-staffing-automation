@@ -57,10 +57,10 @@ function Router() {
           <Route path="/jobs" component={Jobs} />
           <Route path="/about" component={About} />
           <Route path="/contact" component={Contact} />
-          <Route path="/privacy" component={Privacy} />
+          <Route path="/legal/privacy" component={Privacy} />
           <Route path="/legal/eeo" component={EEO} />
-          <Route path="/accessibility" component={Accessibility} />
-          <Route path="/terms" component={Terms} />
+          <Route path="/legal/accessibility" component={Accessibility} />
+          <Route path="/legal/terms" component={Terms} />
           {/* AI Career OS Routes */}
           <Route path="/ats-scanner" component={ATSScanner} />
           <Route path="/ats-report/:slug" component={ATSReport} />
