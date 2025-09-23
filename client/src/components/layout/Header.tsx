@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import clsx from "clsx";
+import logoSrc from "@assets/worknovas-logo_1758639732999.png";
 
 const nav = [
   { to: "/employers", label: "For Employers" },
@@ -19,18 +20,23 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-slate-200">
+      {/* GRID: auto | 1fr | auto -> guarantees true centering */}
       <div className="mx-auto max-w-7xl px-4 lg:px-6 h-[64px] lg:h-[72px] grid grid-cols-[auto_1fr_auto] items-center">
         
-        {/* Left: Logo */}
+        {/* LEFT: Logo (from /public, no spaces) */}
         <Link href="/" aria-label="WorkNovas Home" className="shrink-0 flex items-center gap-3 select-none">
-          <img 
-            src="/worknovas-logo.png" 
-            alt="WorkNovas" 
-            className="h-12 lg:h-14 w-auto select-none" 
+          <img
+            src={logoSrc}
+            alt="WorkNovas"
+            className="h-12 md:h-14 lg:h-16 w-auto object-contain"
+            loading="eager"
+            decoding="async"
           />
+          {/* Optional wordmark (hide if you only want the icon) */}
+          {/* <span className="hidden sm:block text-xl md:text-2xl font-semibold text-[#1155EE]">WorkNovas</span> */}
         </Link>
 
-        {/* Center: Nav */}
+        {/* CENTER: Nav (stays centered regardless of left/right widths) */}
         <nav aria-label="Primary" className="justify-self-center hidden lg:flex items-center gap-8">
           {nav.map(({ to, label, strong }) => {
             const active = location === to || (to !== "/" && location?.startsWith(to));
@@ -51,7 +57,7 @@ export default function Header() {
           })}
         </nav>
 
-        {/* Right: CTAs + Mobile toggle */}
+        {/* RIGHT: CTAs + mobile toggle */}
         <div className="justify-self-end flex items-center gap-3">
           <Link
             href="/book-call"
@@ -66,7 +72,7 @@ export default function Header() {
             Career Advisory
           </Link>
 
-          {/* Mobile menu toggle */}
+          {/* Mobile menu button (lives on the right) */}
           <button
             className="inline-flex lg:hidden items-center justify-center rounded-md p-2 text-slate-700 hover:bg-slate-100"
             aria-label="Open menu"
@@ -74,7 +80,7 @@ export default function Header() {
             onClick={() => setOpen((v) => !v)}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
           </button>
         </div>
@@ -83,7 +89,7 @@ export default function Header() {
       {/* Mobile drawer */}
       {open && (
         <div className="lg:hidden border-t border-slate-200 pb-4">
-          <nav className="flex flex-col gap-1 pt-2 px-4" aria-label="Mobile">
+          <nav className="mx-auto max-w-7xl px-4 lg:px-6 flex flex-col gap-1 pt-2" aria-label="Mobile">
             {nav.map(({ to, label, strong }) => {
               const active = location === to || (to !== "/" && location?.startsWith(to));
               return (
