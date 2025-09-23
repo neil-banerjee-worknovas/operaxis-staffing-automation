@@ -370,22 +370,29 @@ const StepByStepLoader = ({ currentStep, progress }: {
                   x: 0 
                 }}
                 transition={{ 
-                  delay: index <= currentStep ? index * 0.1 : 0,
-                  duration: 0.3 
+                  delay: index <= currentStep ? index * 0.08 : 0,
+                  duration: 0.6,
+                  ease: "easeInOut"
                 }}
-                className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-300 ${
+                className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-500 ease-in-out ${
                   index <= currentStep 
                     ? 'bg-wn-blue/5 border border-wn-blue/20' 
                     : 'bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600'
                 }`}
               >
                 {index < currentStep ? (
-                  <CheckCircle className="w-5 h-5 text-wn-green flex-shrink-0" />
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.4, ease: "backOut" }}
+                  >
+                    <CheckCircle className="w-5 h-5 text-wn-green flex-shrink-0" />
+                  </motion.div>
                 ) : index === currentStep ? (
                   <motion.div
                     className="w-5 h-5 border-2 border-wn-blue border-t-transparent rounded-full flex-shrink-0"
                     animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
                   />
                 ) : (
                   <div className="w-5 h-5 border-2 border-gray-300 dark:border-gray-500 rounded-full flex-shrink-0" />
@@ -534,16 +541,24 @@ export default function AICareerOptimizer() {
             stepStates[index] = status;
             
             if (status === 'running') {
-              setCurrentAnalysisStep(index);
+              // Add smooth buffer time before showing step as running
+              setTimeout(() => {
+                setCurrentAnalysisStep(index);
+              }, 200);
             } else if (status === 'done') {
-              completedSteps = Object.values(stepStates).filter(s => s === 'done').length;
-              setAnalysisProgress((completedSteps / ANALYSIS_STEPS.length) * 100);
-              
-              // If all steps are complete, resolve
-              if (completedSteps === ANALYSIS_STEPS.length) {
-                eventSource.close();
-                resolve();
-              }
+              // Add smooth buffer time before updating progress
+              setTimeout(() => {
+                completedSteps = Object.values(stepStates).filter(s => s === 'done').length;
+                setAnalysisProgress((completedSteps / ANALYSIS_STEPS.length) * 100);
+                
+                // If all steps are complete, resolve with a final buffer
+                if (completedSteps === ANALYSIS_STEPS.length) {
+                  setTimeout(() => {
+                    eventSource.close();
+                    resolve();
+                  }, 500); // Final buffer before completion
+                }
+              }, 400);
             } else if (status === 'error') {
               eventSource.close();
               reject(new Error(data.message || 'Analysis step failed'));
