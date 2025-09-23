@@ -57,7 +57,7 @@ export default function Header() {
           </nav>
 
           {/* RIGHT: CTAs */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 ml-8">
             <Link
               href="/book-call"
               className="hidden sm:inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:border-slate-400"
