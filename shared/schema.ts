@@ -413,7 +413,7 @@ export const sessions = pgTable("sessions", {
 // Resume uploads and parsed content
 export const resumes = pgTable("resumes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  profileId: varchar("profile_id").notNull().references(() => profiles.id),
+  profileId: varchar("profile_id").references(() => profiles.id),
   name: text("name").notNull(),
   fileName: text("file_name").notNull(),
   fileSize: integer("file_size").notNull(),
