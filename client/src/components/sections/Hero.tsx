@@ -1,36 +1,46 @@
-import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 
 export default function Hero() {
   return (
-    <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white">
-      <div className="mx-auto max-w-7xl px-4 py-24">
-        <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs">
+    <section className="relative bg-gradient-to-b from-[#1E64FF] to-[#004AAD] text-white py-28">
+      <div className="mx-auto max-w-7xl px-6 text-center">
+        
+        {/* Tagline pill */}
+        <div className="inline-block mb-6 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm">
           WorkNovas Technologies
-        </p>
+        </div>
+
+        {/* Main headline */}
         <h1 
-          className="mt-4 text-4xl md:text-6xl font-bold text-white"
+          className="text-4xl md:text-6xl font-extrabold tracking-tight"
           data-testid="hero-headline"
         >
-          Streamlining technology, driving results.
+          Streamlining Technology, <br className="hidden md:block" /> Driving Results.
         </h1>
+
+        {/* Subtext */}
         <p 
-          className="mt-4 max-w-2xl text-white"
+          className="mt-6 max-w-3xl mx-auto text-lg md:text-xl text-white/90"
           data-testid="hero-description"
         >
-          Austin-born, globally present. Delivering elite tech talent across cloud, data, cyber, AI, and more.
+          Austin-born, globally present. Delivering elite tech talent across 
+          <span className="font-semibold"> cloud, data, cybersecurity, AI</span> and beyond —  
+          with speed, precision, and compliance.
         </p>
-        <div className="mt-8 flex gap-3">
-          <Button 
-            variant="secondary"
-            data-testid="button-strategy-call"
-          >
-            Book a Strategy Call
-          </Button>
+
+        {/* CTAs */}
+        <div className="mt-10 flex justify-center gap-4">
+          <Link href="/contact">
+            <a className="rounded-full border border-white bg-white px-6 py-3 text-base font-semibold text-[#004AAD] shadow-sm hover:bg-white/90"
+               data-testid="button-strategy-call">
+              Book a Strategy Call
+            </a>
+          </Link>
           <Link href="/career-advisory">
-            <Button data-testid="button-career-advisory">
+            <a className="rounded-full bg-[#1E64FF] px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-[#1155EE]"
+               data-testid="button-career-advisory">
               Career Advisory
-            </Button>
+            </a>
           </Link>
         </div>
       </div>
