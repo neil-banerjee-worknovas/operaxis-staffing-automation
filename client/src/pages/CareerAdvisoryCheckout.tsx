@@ -346,7 +346,7 @@ export default function CareerAdvisoryCheckout() {
     >
       <Header />
       
-      <main className="py-12">
+      <main className="py-12 pb-32">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="max-w-6xl mx-auto">
             
@@ -537,7 +537,7 @@ export default function CareerAdvisoryCheckout() {
 
                   {/* Step 3: Checkout */}
                   {currentStep === 2 && selectedPlan && (
-                    <div className="space-y-8 max-w-2xl mx-auto pb-16">
+                    <div className="space-y-8 max-w-4xl mx-auto pb-32">
                       <div className="text-center">
                         <h2 className="text-2xl font-bold text-ink mb-4">Complete Your Payment</h2>
                         <p className="text-muted-foreground">
@@ -578,7 +578,7 @@ export default function CareerAdvisoryCheckout() {
                         </Card>
 
                         {/* Payment Form */}
-                        <Card className="mb-8">
+                        <Card className="mb-16">
                           <CardHeader>
                             <CardTitle>Payment Information</CardTitle>
                             <CardDescription>
