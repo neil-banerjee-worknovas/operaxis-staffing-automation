@@ -75,7 +75,6 @@ export default function AboutAndMap() {
               <div className="bg-gradient-to-br from-navy/5 to-teal/5 rounded-2xl p-4 border border-border overflow-hidden">
                 <div className="text-center mb-4">
                   <h3 className="font-sora font-bold text-xl text-navy mb-2">Global Network</h3>
-                  <p className="text-muted-foreground">Interactive map showing our worldwide presence</p>
                 </div>
                 <div className="relative rounded-lg overflow-hidden">
                   <img 
