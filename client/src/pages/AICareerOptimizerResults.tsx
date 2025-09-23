@@ -711,13 +711,22 @@ export default function AICareerOptimizerResults() {
     skills: 16     // 20% weight - out of 20 points
   };
 
-  // Get readiness level based on score (NO BLUE per specification)
+  // Get readiness level and main score color based on exact specification
   const getReadinessLevel = (score: number) => {
     if (score >= 90) return { label: 'Outstanding - Top 10%', color: 'text-green-800' };    // Dark Green (90-100)
     if (score >= 75) return { label: 'Strong - Recruiter Ready', color: 'text-green-600' }; // Light Green (75-89)
     if (score >= 60) return { label: 'Fair - Review Possible', color: 'text-yellow-600' };  // Yellow (60-74)
     if (score >= 40) return { label: 'Below Average', color: 'text-orange-600' };           // Orange (40-59)
     return { label: 'Needs Major Improvement', color: 'text-red-600' };                     // Red (0-39)
+  };
+
+  // Get main score color following exact 5-tier specification
+  const getMainScoreColor = (score: number) => {
+    if (score >= 90) return 'text-green-800';   // 🟩 Dark Green: Outstanding (90-100)
+    if (score >= 75) return 'text-green-600';   // 🟢 Light Green: Strong (75-89)
+    if (score >= 60) return 'text-yellow-600';  // 🟡 Yellow: Fair (60-74)
+    if (score >= 40) return 'text-orange-600';  // 🟠 Orange: Below Average (40-59)
+    return 'text-red-600';                      // 🔴 Red: Needs Major Improvement (0-39)
   };
 
   const readinessLevel = getReadinessLevel(analysisResults.overall || 82);
@@ -814,7 +823,7 @@ export default function AICareerOptimizerResults() {
                 transition={{ duration: 1, delay: 0.5 }}
                 className="relative inline-block"
               >
-                <div className="text-8xl font-bold text-wn-blue mb-2">
+                <div className={`text-8xl font-bold mb-2 ${getMainScoreColor(analysisResults.overall || 88)}`}>
                   <ScoreCounter value={analysisResults.overall || 88} reducedMotion={reducedMotion} />
                 </div>
                 <motion.div
