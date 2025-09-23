@@ -1,0 +1,75 @@
+Salim Turkayev
+New York City | Email: sal.turk.5500@gmail.com | Mobile: (718) 419 0641
+
+Analytical fintech professional with 12+ years of continuous experience in Business Analysis, Quality Assurance, and Systems Engineering of enterprise business applications, requirements analysis, and data analytics with strong domain knowledge of Capital Markets, Investment Products & Processes, and passion for technological innovation
+
+PROFESSIONAL SUMMARY
+•	In-depth experience in all aspects of Software Development and Testing Lifecycles utilizing Agile Scrum and Waterfall methodologies from design and development to testing and maintenance
+•	Systematic in requirements analysis, documentation, and specifications (BRD, FRD, SRS), creation of Use Cases, User Stories, and Process Flow Diagrams
+•	Proficient in Technical Data Requirements, Data Mapping Documentation, and ETL processes
+•	Skilled in Financial Statements Modeling, Accounting concepts, GIPS, Fixed Income, Equities and Derivatives
+•	Experienced in Securities Reference, Pricing and Trading Domains; solid understanding of Market Risk framework and the regulatory environment
+•	Technical and Project Management expertise in Trade Lifecycle and STP workflows
+•	Proficient in automation and UAT Testing, Data Analysis, Data Validation, and Reconciliation techniques
+•	Strong Quantitative and Qualitative Analysis skills
+•	Skilled in Relational Database Management Systems, Data Modeling, SQL, and Linux
+•	Highly motivated self-starter with excellent organizational skills and attention to detail
+•	Effective communication and presentation skills in PowerPoint, Excel and data visualization products
+PROFESSIONAL EXPERIENCE
+Senior Business Analyst	10/2019 – present
+State Street Corporation, New York
+State Street Corporation provides a broad range of financial products and services with over $36T in assets under custody. Leveraging its strategic custodian advantage, State Street offers to institutional clients its proprietary unified platform Alpha to manage their entire investment portfolio in one place. The scope of the project involves solutioning and implementation of middle office initiatives, production support, and coordination of cross engineering efforts.
+Responsibilities:
+•	Work with data vendors (Bloomberg, Thomson Reuters, IDC, Blackrock, Barclays, etc.) in support of ETL and Security Master processes involving data reconciliation and integration of key FI metrics (BRS Aladdin)
+•	Design and improve workflows for portfolio analytics and benchmark analytics involving circa 400 investment vehicles and over 150 metrics for monthly debt capital markets reporting involving use of Excel pivots and SQL views and stored procedures
+•	Perform comprehensive requirements analysis and provide guidance to support the quality controls for the in- house Derivatives & Derivatives Collateral regulatory reporting system
+•	Conduct project scoping to identify opportunities for systems improvement and issue resolution
+•	Work with end users to capture regulatory requirements affecting fixed income asset management workflows
+•	Perform User Acceptance Testing (UAT) for Fixed Income tools and systems to ensure full alignment with business objectives and stakeholder expectations
+•	Manage all aspects of the Requirements Traceability Matrix (RTM) to ensure comprehensive coverage of requirements with relevant test cases
+•	Analyze and solution ad hoc production support calculations of Fixed Income products
+•	Liaise between SMEs and technology teams to elicit and communicate business requirements
+
+Business Analyst	09/2016 – 09/2019
+Citigroup Inc., New York
+Citi is a global financial conglomerate with $23T in AUC offering its clients unique business solutions as the “bank of banks”. Citi provides access to one of the largest financial datasets in the world. The project involved enhancement of data processing infrastructure, onboarding of new vendor feeds, and integrating them into a centralized securities repository.
+ 
+Responsibilities:
+•	Formulated and documented Business Requirements to enhance existing trade flow schemas and data structures
+•	Developed business requirements for processing of securities and pricing reference data in the global master of 60M+ securities
+•	Communicated with the data vendors to resolve and support SLA related activities
+•	Collaborated with Project Managers, Technology leads, and business users to support front and middle office deliverables
+•	Defined and solutioned web-browser feature enhancements for Security and Pricing Master Central
+•	Analyzed and provided technical guidance to resolve trade messaging and cross reference information issues
+•	Facilitated and performed Unit Testing, Regression Testing, and User Acceptance Testing
+•	Created KT documentation and facilitated cross-engineering meetings for knowledge transfer
+•	Supported the Product Owner in managing and prioritizing various Product and Sprint Backlog items, ensured project visibility, and adherence to Agile practices
+Business Analyst	05/2013 – 08/2016
+MetLife Inc., New York
+MetLife is one the largest global providers of insurance products and financial services to its customers and institutional investors in over 60 countries. MetLife’s Investment Management arm manages approximately $500B of assets in fixed income securities, private capital, and real estate. The project scope involved onboarding of new investment managers, automating operational and reporting requirements for the real estate portfolio, and implementation of the private equity portal.
+Responsibilities:
+•	Worked as part of an 11-member team to elicit and document Business and Systems requirements
+•	Created BRD, FRD, and mapping documentation to support data migration of the private equity portal
+•	Analyzed Investment Management Agreements to develop data requirements and automation procedures
+•	Coordinated and led the Joint Application Design (JAD) sessions with project stakeholders and SMEs to develop system design and architecture based on key business requirements
+•	Generated weekly and monthly Project Status Reports summarizing project progress, outstanding issues, and changes (real estate portfolio workflows for the mortgage-backed securities funds)
+•	Worked closely with the Project Manager to prepare project estimates and perform GAP and SWOT analyses
+•	Analyzed and created data mapping documentation for ETL purposes and migration of legacy system
+•	Used MS SQL for data analysis to support daily and monthly issue triaging
+•	Investigated system defects and collaborated with QA teams to create test plans and test scenarios
+•	Provided guidance and knowledge transfers to new team members
+
+EDUCATION & QUALIFICATIONS
+
+BS in International Economics, Narxoz University	Almaty, Kazakhstan
+Chartered Financial Analyst, Level II candidate, CFA Institute	Charlottesville, VA, USA
+Certified Scrum Master	International Scrum Institute
+Unified Data Analytics, Databricks Academy Certificates	Databricks Academy
+TECHNOLOGY SUITE
+
+SDLC	Agile Scrum, Waterfall, CI/CD
+BA/PM Environment	Jira, Confluence, Zephyr, MS SharePoint, Bloomberg, Capital IQ, HP ALM, Bitbucket
+Databases/Tools	MS SQL, Oracle, MySQL, Alteryx, FIX Protocol, SWIFT, Autosys, MQ, BPM, CRM
+Languages	SQL, Linux, Python, Selenium, MS Excel, MS PowerPoint, MS Visio, Tableau, Azure
+
+2
