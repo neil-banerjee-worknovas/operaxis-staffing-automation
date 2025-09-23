@@ -213,14 +213,7 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
 
   const bullets = bulletAnalysis && bulletAnalysis.length > 0 ? bulletAnalysis : defaultBulletAnalysis;
 
-  const getStrengthColor = (strength: string) => {
-    if (strength === "strong") return "text-green-600 bg-white border-green-200";   // Strong bullets - no background color
-    return "text-red-600 bg-white border-red-200";                                  // Weak bullets - no background color
-  };
-
-  const getStrengthIcon = (strength: string) => {
-    return ""; // No emoji icons
-  };
+  // Remove old color functions - implementing new 4-section system
 
   return (
     <motion.div
@@ -262,52 +255,52 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
         </div>
       )}
 
-      {/* Bullet Point Analysis */}
+      {/* Line-by-Line Analysis with 4-Section Color System */}
       <div>
         <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Line-by-Line Analysis</h3>
-        <div className="space-y-4">
+        <div className="space-y-6">
           {bullets.map((item, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className={`p-4 rounded-lg border ${getStrengthColor(item.strength)}`}
+              className="space-y-3"
             >
-              <div className="flex items-start gap-3 mb-3">
-                <div className="flex-1">
-                  <div className="mb-3">
-                    <span className="text-xs font-semibold text-gray-500 uppercase mb-1 block">Original:</span>
-                    <span className="font-mono text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded block">
-                      "{item.original}"
-                    </span>
-                  </div>
-                  
-                  {item.issues && item.issues.length > 0 && (
-                    <div className="mb-3">
-                      <span className="text-xs font-semibold text-red-600 uppercase mb-1 block">Issues:</span>
-                      <div className="space-y-1">
-                        {item.issues.map((issue, issueIndex) => (
-                          <div key={issueIndex} className="text-xs text-red-600 ml-4">
-                            • {issue}
-                          </div>
-                        ))}
+              {/* 1. Original Section - Neutral Gray */}
+              <div className="border border-gray-300 bg-gray-50 text-gray-800 rounded-lg p-4">
+                <span className="text-xs font-semibold text-gray-600 uppercase mb-2 block">Original</span>
+                <span className="text-sm leading-6">
+                  "{item.original}"
+                </span>
+              </div>
+
+              {/* 2. Issues Section - Red */}
+              {item.issues && item.issues.length > 0 && (
+                <div className="border border-red-300 bg-red-50 text-red-700 rounded-lg p-4">
+                  <span className="text-xs font-semibold text-red-800 uppercase mb-2 block">Issues</span>
+                  <div className="space-y-1">
+                    {item.issues.map((issue, issueIndex) => (
+                      <div key={issueIndex} className="text-sm leading-6">
+                        • {issue}
                       </div>
-                    </div>
-                  )}
-
-                  <div className="mb-3">
-                    <span className="text-xs font-semibold text-green-600 uppercase mb-1 block">AI Rewrite:</span>
-                    <span className="font-mono text-sm bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded block border-l-4 border-green-500">
-                      "{item.rewrite}"
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="text-xs font-semibold text-gray-500 uppercase mb-1 block">Explanation:</span>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">{item.explanation}</p>
+                    ))}
                   </div>
                 </div>
+              )}
+
+              {/* 3. AI Rewrite Section - Green */}
+              <div className="border border-green-300 bg-green-50 text-green-800 rounded-lg p-4">
+                <span className="text-xs font-semibold text-green-900 uppercase mb-2 block">AI Rewrite</span>
+                <span className="text-sm leading-6">
+                  "{item.rewrite}"
+                </span>
+              </div>
+
+              {/* 4. Explanation Section - Yellow */}
+              <div className="border border-yellow-300 bg-yellow-50 text-yellow-900 rounded-lg p-4">
+                <span className="text-xs font-semibold text-yellow-900 uppercase mb-2 block">Explanation</span>
+                <p className="text-sm leading-6">{item.explanation}</p>
               </div>
             </motion.div>
           ))}
