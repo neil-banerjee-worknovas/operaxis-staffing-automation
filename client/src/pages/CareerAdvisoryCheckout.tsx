@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useSpring, useMotionValue } from "framer-motion";
 import { useStripe, Elements, PaymentElement, useElements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import Header from "@/components/layout/Header";
@@ -210,7 +210,60 @@ export default function CareerAdvisoryCheckout() {
   });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const returnFlowHandled = useRef(false);
+  const contentRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  // Smart animated height management
+  const containerHeight = useMotionValue(400);
+  const animatedHeight = useSpring(containerHeight, { 
+    stiffness: 400, 
+    damping: 40,
+    mass: 0.6 
+  });
+
+  // Dynamic content measurement and animation
+  useEffect(() => {
+    const measureAndAnimate = () => {
+      if (contentRef.current) {
+        const scrollHeight = contentRef.current.scrollHeight;
+        
+        // Dynamic height based on step content
+        let targetHeight;
+        switch (currentStep) {
+          case 0: // Select Plan - compact
+            targetHeight = Math.max(500, scrollHeight + 100);
+            break;
+          case 1: // Resume & Terms - medium
+            targetHeight = Math.max(600, scrollHeight + 150);
+            break;
+          case 2: // Checkout - generous for payment form
+            targetHeight = Math.max(800, scrollHeight + 300);
+            break;
+          case 3: // Success - medium
+            targetHeight = Math.max(600, scrollHeight + 150);
+            break;
+          default:
+            targetHeight = Math.max(500, scrollHeight + 100);
+        }
+        
+        containerHeight.set(targetHeight);
+      }
+    };
+
+    // Animate on step change or content change
+    const timer = setTimeout(measureAndAnimate, 100);
+    
+    // Also measure on resize
+    const resizeObserver = new ResizeObserver(measureAndAnimate);
+    if (contentRef.current) {
+      resizeObserver.observe(contentRef.current);
+    }
+
+    return () => {
+      clearTimeout(timer);
+      resizeObserver.disconnect();
+    };
+  }, [currentStep, selectedPlan, resumeFile, containerHeight]);
 
   // Handle 3DS return flow
   useEffect(() => {
@@ -345,7 +398,7 @@ export default function CareerAdvisoryCheckout() {
     >
       <Header />
       
-      <main className="py-12 pb-32">
+      <main className="py-12">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="max-w-6xl mx-auto">
             
@@ -363,10 +416,21 @@ export default function CareerAdvisoryCheckout() {
             {/* Progress Tracker */}
             <ProgressTracker steps={steps} />
 
-            {/* Step Content */}
-            <div className="relative min-h-[800px] pb-20">
+            {/* Animated Smart Container */}
+            <motion.div 
+              className="relative w-full"
+              style={{ 
+                minHeight: animatedHeight,
+                paddingBottom: "3rem"
+              }}
+              layout
+              transition={{
+                layout: { duration: 0.7, ease: [0.4, 0.0, 0.2, 1] }
+              }}
+            >
               <AnimatePresence mode="wait" custom={currentStep}>
                 <motion.div
+                  ref={contentRef}
                   key={currentStep}
                   custom={currentStep}
                   variants={slideVariants}
@@ -377,15 +441,20 @@ export default function CareerAdvisoryCheckout() {
                     x: { type: "spring", stiffness: 300, damping: 30 },
                     opacity: { duration: 0.2 }
                   }}
-                  className="absolute inset-0"
+                  className="w-full"
+                  layout
                 >
                   
-                  {/* Step 1: Plan Selection */}
+                  {/* Step 1: Plan Selection - Compact */}
                   {currentStep === 0 && (
-                    <div className="space-y-8">
-                      <div className="text-center">
-                        <h2 className="text-2xl font-bold text-ink mb-4">Choose Your Payment Plan</h2>
-                        <p className="text-muted-foreground">Select the payment option that works best for you</p>
+                    <div className="space-y-6 max-w-4xl mx-auto">
+                      <div className="text-center mb-6">
+                        <h2 className="text-3xl md:text-4xl font-bold text-ink mb-4">
+                          Choose Your Program
+                        </h2>
+                        <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+                          Select the payment plan that works best for you
+                        </p>
                       </div>
                       
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
@@ -693,7 +762,7 @@ export default function CareerAdvisoryCheckout() {
 
                 </motion.div>
               </AnimatePresence>
-            </div>
+            </motion.div>
 
           </div>
         </div>
