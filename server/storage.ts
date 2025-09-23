@@ -106,6 +106,18 @@ export interface IStorage {
   updateSessionActivity(id: string): Promise<Session | undefined>;
   deleteSession(id: string): Promise<void>;
   cleanupExpiredSessions(): Promise<void>;
+
+  // AI Career OS Resume methods
+  createResume(resume: InsertResume): Promise<Resume>;
+  getResume(id: string): Promise<Resume | undefined>;
+  getResumesByProfile(profileId: string): Promise<Resume[]>;
+  updateResume(id: string, resume: Partial<InsertResume>): Promise<Resume | undefined>;
+
+  // AI Career OS ATS Scan methods
+  createAtsScan(scan: InsertAtsScan): Promise<AtsScan>;
+  getAtsScan(id: string): Promise<AtsScan | undefined>;
+  getAtsScansByProfile(profileId: string): Promise<AtsScan[]>;
+  getAtsScanBySlug(slug: string): Promise<AtsScan | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -411,6 +423,54 @@ export class DatabaseStorage implements IStorage {
 
   async cleanupExpiredSessions(): Promise<void> {
     await db.delete(sessions).where(sql`${sessions.expiresAt} < now()`);
+  }
+
+  // AI Career OS Resume methods
+  async createResume(insertResume: InsertResume): Promise<Resume> {
+    const [resume] = await db.insert(resumes).values(insertResume).returning();
+    return resume;
+  }
+
+  async getResume(id: string): Promise<Resume | undefined> {
+    const [resume] = await db.select().from(resumes).where(eq(resumes.id, id));
+    return resume || undefined;
+  }
+
+  async getResumesByProfile(profileId: string): Promise<Resume[]> {
+    return await db.select().from(resumes)
+      .where(eq(resumes.profileId, profileId))
+      .orderBy(desc(resumes.createdAt));
+  }
+
+  async updateResume(id: string, updateResume: Partial<InsertResume>): Promise<Resume | undefined> {
+    const [resume] = await db.update(resumes)
+      .set({ ...updateResume, updatedAt: sql`now()` })
+      .where(eq(resumes.id, id))
+      .returning();
+    return resume || undefined;
+  }
+
+  // AI Career OS ATS Scan methods
+  async createAtsScan(insertScan: InsertAtsScan): Promise<AtsScan> {
+    const [scan] = await db.insert(atsScans).values(insertScan).returning();
+    return scan;
+  }
+
+  async getAtsScan(id: string): Promise<AtsScan | undefined> {
+    const [scan] = await db.select().from(atsScans).where(eq(atsScans.id, id));
+    return scan || undefined;
+  }
+
+  async getAtsScansByProfile(profileId: string): Promise<AtsScan[]> {
+    return await db.select().from(atsScans)
+      .where(eq(atsScans.profileId, profileId))
+      .orderBy(desc(atsScans.createdAt));
+  }
+
+  async getAtsScanBySlug(slug: string): Promise<AtsScan | undefined> {
+    const [scan] = await db.select().from(atsScans)
+      .where(eq(atsScans.shareableSlug, slug));
+    return scan || undefined;
   }
 }
 

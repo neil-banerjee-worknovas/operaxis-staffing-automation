@@ -4,8 +4,10 @@ import Stripe from "stripe";
 import crypto from "crypto";
 import { storage } from "./storage";
 import { 
-  insertProfileSchema, insertAuthTokenSchema, insertSessionSchema 
+  insertProfileSchema, insertAuthTokenSchema, insertSessionSchema,
+  insertResumeSchema, insertAtsScanSchema
 } from "@shared/schema";
+import { OpenAI } from 'openai';
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -13,6 +15,15 @@ if (!process.env.STRIPE_SECRET_KEY) {
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
   apiVersion: "2025-08-27.basil",
+});
+
+// Initialize OpenAI
+if (!process.env.OPENAI_API_KEY) {
+  throw new Error('Missing required OpenAI API key: OPENAI_API_KEY');
+}
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
 });
 
 // Authentication utilities
@@ -27,6 +38,11 @@ function generateRandomToken(): string {
 function generateSecureSessionToken(): string {
   // Generate cryptographically random session token
   return crypto.randomBytes(32).toString('hex');
+}
+
+function generateSlug(): string {
+  // Generate URL-safe slug for shareable ATS scan reports
+  return crypto.randomBytes(16).toString('hex');
 }
 
 // Authentication middleware
@@ -272,6 +288,223 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Logout error:", error);
       res.status(500).json({ 
         message: "Error logging out",
+        error: error.message 
+      });
+    }
+  });
+
+  // AI Career OS - ATS Resume Scanner Routes
+
+  // Upload and analyze resume
+  app.post("/api/ats/scan-resume", async (req, res) => {
+    try {
+      const { 
+        resumeText, 
+        jobDescription,
+        fileName,
+        profileId // Optional - for authenticated users
+      } = req.body;
+
+      if (!resumeText || !resumeText.trim()) {
+        return res.status(400).json({ message: "Resume text is required" });
+      }
+
+      // Create resume record if profile provided
+      let resumeId = null;
+      if (profileId) {
+        const resumeData = insertResumeSchema.parse({
+          profileId,
+          fileName: fileName || 'uploaded-resume.txt',
+          fileType: 'text/plain',
+          fileSize: resumeText.length,
+          originalText: resumeText,
+          parsedData: { content: resumeText }
+        });
+        const resume = await storage.createResume(resumeData);
+        resumeId = resume.id;
+      }
+
+      // Generate shareable slug
+      const shareableSlug = generateSlug();
+
+      // Analyze resume with OpenAI
+      const analysisPrompt = `Analyze this resume for ATS (Applicant Tracking System) compatibility and provide a comprehensive score and recommendations.
+
+Resume Content:
+${resumeText}
+
+${jobDescription ? `Job Description for context:\n${jobDescription}\n` : ''}
+
+Provide your analysis in the following JSON format:
+{
+  "overallScore": 85,
+  "scores": {
+    "formatting": 90,
+    "keywords": 80,
+    "experience": 85,
+    "education": 95,
+    "skills": 75,
+    "contact": 100
+  },
+  "strengths": [
+    "Clear formatting with consistent headers",
+    "Strong technical skills section",
+    "Quantified achievements"
+  ],
+  "improvements": [
+    "Add more industry-specific keywords",
+    "Include specific software/tools experience",
+    "Optimize bullet points for impact"
+  ],
+  "keywords": {
+    "found": ["JavaScript", "React", "Node.js", "SQL"],
+    "missing": ["TypeScript", "GraphQL", "Docker", "AWS"],
+    "recommendations": ["Add cloud platform experience", "Include testing frameworks"]
+  },
+  "recommendations": [
+    {
+      "category": "Keywords",
+      "priority": "high",
+      "suggestion": "Add TypeScript to skills section",
+      "impact": "Improves keyword matching for modern JS roles"
+    },
+    {
+      "category": "Formatting", 
+      "priority": "medium",
+      "suggestion": "Use bullet points consistently",
+      "impact": "Better ATS parsing of achievements"
+    }
+  ]
+}
+
+Make sure the response is valid JSON only.`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: "You are an expert ATS resume analyst. Provide detailed, actionable feedback to help job seekers optimize their resumes for applicant tracking systems. Always respond with valid JSON only."
+          },
+          {
+            role: "user", 
+            content: analysisPrompt
+          }
+        ],
+        temperature: 0.3,
+        max_tokens: 2000
+      });
+
+      let analysisResult;
+      try {
+        analysisResult = JSON.parse(completion.choices[0].message.content || "{}");
+      } catch (parseError) {
+        console.error("Failed to parse OpenAI response:", completion.choices[0].message.content);
+        throw new Error("Failed to parse AI analysis results");
+      }
+
+      // Store ATS scan results
+      const scanData = insertAtsScanSchema.parse({
+        profileId: profileId || null,
+        resumeId: resumeId,
+        shareableSlug,
+        overallScore: analysisResult.overallScore || 0,
+        scores: analysisResult.scores || {},
+        strengths: analysisResult.strengths || [],
+        improvements: analysisResult.improvements || [],
+        keywords: analysisResult.keywords || {},
+        recommendations: analysisResult.recommendations || [],
+        jobDescription: jobDescription || null,
+        status: 'completed'
+      });
+
+      const atsScan = await storage.createAtsScan(scanData);
+
+      res.json({
+        success: true,
+        scanId: atsScan.id,
+        shareableSlug: atsScan.shareableSlug,
+        analysis: {
+          overallScore: atsScan.overallScore,
+          scores: atsScan.scores,
+          strengths: atsScan.strengths,
+          improvements: atsScan.improvements,
+          keywords: atsScan.keywords,
+          recommendations: atsScan.recommendations
+        }
+      });
+
+    } catch (error: any) {
+      console.error("ATS scan error:", error);
+      res.status(500).json({ 
+        message: "Error analyzing resume",
+        error: error.message 
+      });
+    }
+  });
+
+  // Get ATS scan results
+  app.get("/api/ats/scan/:identifier", async (req, res) => {
+    try {
+      const { identifier } = req.params;
+      
+      // Try to find by ID first, then by slug
+      let atsScan = await storage.getAtsScan(identifier);
+      if (!atsScan) {
+        atsScan = await storage.getAtsScanBySlug(identifier);
+      }
+
+      if (!atsScan) {
+        return res.status(404).json({ message: "ATS scan not found" });
+      }
+
+      res.json({
+        scanId: atsScan.id,
+        shareableSlug: atsScan.shareableSlug,
+        createdAt: atsScan.createdAt,
+        analysis: {
+          overallScore: atsScan.overallScore,
+          scores: atsScan.scores,
+          strengths: atsScan.strengths,
+          improvements: atsScan.improvements,
+          keywords: atsScan.keywords,
+          recommendations: atsScan.recommendations
+        }
+      });
+
+    } catch (error: any) {
+      console.error("Get ATS scan error:", error);
+      res.status(500).json({ 
+        message: "Error retrieving scan results",
+        error: error.message 
+      });
+    }
+  });
+
+  // Get user's ATS scan history (authenticated)
+  app.get("/api/ats/my-scans", authenticateUser, async (req: any, res) => {
+    try {
+      const profile = req.user;
+      const scans = await storage.getAtsScansByProfile(profile.id);
+
+      const scanHistory = scans.map(scan => ({
+        scanId: scan.id,
+        shareableSlug: scan.shareableSlug,
+        overallScore: scan.overallScore,
+        status: scan.status,
+        createdAt: scan.createdAt,
+        hasJobDescription: !!scan.jobDescription
+      }));
+
+      res.json({
+        scans: scanHistory,
+        totalScans: scans.length
+      });
+
+    } catch (error: any) {
+      console.error("Get scan history error:", error);
+      res.status(500).json({ 
+        message: "Error retrieving scan history",
         error: error.message 
       });
     }
