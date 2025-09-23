@@ -36,8 +36,9 @@ export default function FinalCTA() {
           >
             <Link href="/contact">
               <Button 
+                variant="secondary"
                 size="lg"
-                className="bg-white text-navy px-8 py-4 text-lg font-semibold hover:bg-white/90"
+                className="bg-white/10 text-white border-white/20 px-8 py-4 text-lg font-semibold hover:bg-white/20 backdrop-blur-sm"
                 data-testid="button-submit-job"
               >
                 Submit a Job
@@ -55,8 +56,9 @@ export default function FinalCTA() {
             </Link>
             <Link href="/contact">
               <Button 
+                variant="secondary"
                 size="lg"
-                className="bg-teal text-white px-8 py-4 text-lg font-semibold hover:bg-teal/90"
+                className="bg-white/10 text-white border-white/20 px-8 py-4 text-lg font-semibold hover:bg-white/20 backdrop-blur-sm"
                 data-testid="button-contact-us"
               >
                 Contact Us
