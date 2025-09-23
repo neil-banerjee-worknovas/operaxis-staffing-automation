@@ -310,11 +310,11 @@ const StepByStepLoader = ({ currentStep, progress }: {
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4"
+        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 max-w-lg w-full mx-4 max-h-[80vh]"
       >
         {/* AI Brain Icon */}
         <motion.div
-          className="w-16 h-16 mx-auto mb-6 bg-wn-blue/10 rounded-full flex items-center justify-center"
+          className="w-12 h-12 mx-auto mb-4 bg-wn-blue/10 rounded-full flex items-center justify-center"
           animate={{
             scale: [1, 1.1, 1],
             rotate: [0, 180, 360]
@@ -325,7 +325,7 @@ const StepByStepLoader = ({ currentStep, progress }: {
             ease: "easeInOut"
           }}
         >
-          <Activity className="w-8 h-8 text-wn-blue" />
+          <Activity className="w-6 h-6 text-wn-blue" />
         </motion.div>
 
         {/* Progress Bar */}
@@ -338,62 +338,54 @@ const StepByStepLoader = ({ currentStep, progress }: {
           />
         </div>
 
-        {/* Current Step Text */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentStep}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-            className="text-center"
-          >
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              AI Career Optimizer
-            </h3>
-            <p className="text-gray-600 dark:text-gray-300">
-              {ANALYSIS_STEPS[currentStep] || "Processing..."}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-
         {/* Step Counter */}
-        <div className="mt-4 text-center text-sm text-gray-500">
+        <div className="text-center text-sm text-gray-500 mb-4">
           Step {currentStep + 1} of {ANALYSIS_STEPS.length}
         </div>
 
-        {/* Completed Steps Preview */}
-        <div className="mt-6 space-y-2">
-          {ANALYSIS_STEPS.slice(0, Math.min(currentStep + 1, 5)).map((step, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.1 }}
-              className="flex items-center gap-2 text-sm"
-            >
-              {index < currentStep ? (
-                <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-              ) : index === currentStep ? (
-                <motion.div
-                  className="w-4 h-4 border-2 border-wn-blue border-t-transparent rounded-full flex-shrink-0"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                />
-              ) : (
-                <div className="w-4 h-4 border-2 border-gray-300 rounded-full flex-shrink-0" />
-              )}
-              <span className={
-                index < currentStep 
-                  ? "text-green-600 dark:text-green-400" 
-                  : index === currentStep 
-                    ? "text-wn-blue font-medium" 
-                    : "text-gray-400"
-              }>
-                {step}
-              </span>
-            </motion.div>
-          ))}
+        {/* Scrolling Steps List */}
+        <div className="h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+          <div className="space-y-3 pr-2">
+            {ANALYSIS_STEPS.map((step, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20, x: -20 }}
+                animate={{ 
+                  opacity: index <= currentStep ? 1 : 0.3, 
+                  y: 0, 
+                  x: 0 
+                }}
+                transition={{ 
+                  delay: index <= currentStep ? index * 0.1 : 0,
+                  duration: 0.3 
+                }}
+                className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-300 ${
+                  index <= currentStep 
+                    ? 'bg-wn-blue/5 border border-wn-blue/20' 
+                    : 'bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600'
+                }`}
+              >
+                {index < currentStep ? (
+                  <CheckCircle className="w-5 h-5 text-wn-green flex-shrink-0" />
+                ) : index === currentStep ? (
+                  <motion.div
+                    className="w-5 h-5 border-2 border-wn-blue border-t-transparent rounded-full flex-shrink-0"
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                  />
+                ) : (
+                  <div className="w-5 h-5 border-2 border-gray-300 dark:border-gray-500 rounded-full flex-shrink-0" />
+                )}
+                <span className={`text-sm font-medium ${
+                  index <= currentStep 
+                    ? 'text-gray-900 dark:text-white' 
+                    : 'text-gray-400 dark:text-gray-500'
+                }`}>
+                  {step}
+                </span>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </motion.div>
     </motion.div>
