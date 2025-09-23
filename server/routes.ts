@@ -10,7 +10,7 @@ import {
 import { OpenAI } from 'openai';
 import multer from 'multer';
 import { enhanceResumeWithChatGPT } from './services/openai';
-import htmlPdf from 'html-pdf-node';
+// Removed html-pdf-node - implementing simple text-based PDF approach
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -1379,37 +1379,13 @@ Rules:
         </html>
       `;
 
-      // Generate PDF using html-pdf-node with Puppeteer configuration
-      const options = {
-        format: 'A4',
-        border: {
-          top: "0.75in",
-          right: "0.75in",
-          bottom: "0.75in",
-          left: "0.75in"
-        },
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
-          '--disable-gpu'
-        ],
-        executablePath: '/nix/store/zi4f80l169xlmivz8vja8wlphq74qqk0-chromium-125.0.6422.141/bin/chromium'
-      };
-
-      const file = { content: htmlTemplate };
-      const pdfBuffer = await htmlPdf.generatePdf(file, options);
-
-      // Set response headers for PDF download
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="${fileName}.pdf"`);
-      res.setHeader('Content-Length', pdfBuffer.length);
-
-      // Send the PDF
-      res.send(pdfBuffer);
+      // Return formatted content for frontend PDF generation using jsPDF
+      res.json({
+        success: true,
+        content: resumeText,
+        fileName: fileName,
+        htmlTemplate: htmlTemplate
+      });
 
     } catch (error: any) {
       console.error("PDF generation error:", error);
