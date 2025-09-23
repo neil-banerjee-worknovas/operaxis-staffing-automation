@@ -271,9 +271,9 @@ export default function Candidates() {
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>
-                <Link href="/contact">
+                <Link href="/case-studies">
                   <Button variant="secondary" size="lg" className="border-white text-white hover:bg-white/10">
-                    Schedule Consultation
+                    View Success Stories
                   </Button>
                 </Link>
               </div>
