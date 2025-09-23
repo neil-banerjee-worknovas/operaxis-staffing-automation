@@ -57,16 +57,6 @@ export default function CareerAdvisoryPreview() {
             >
               Comprehensive 180-day program to accelerate your tech career with personalized guidance and placement support
             </motion.p>
-            <motion.div 
-              className="mt-6 text-sm text-muted-foreground"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              viewport={{ once: true }}
-              data-testid="career-advisory-installments"
-            >
-              Installments available: 2×$750
-            </motion.div>
           </div>
 
           {/* Flow Diagram */}
