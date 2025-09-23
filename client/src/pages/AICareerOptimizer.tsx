@@ -168,12 +168,15 @@ const AnimatedDropzone = ({ onFileSelect, selectedFile, onRemoveFile }: {
         className={`
           relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300
           ${isDragOver 
-            ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/20' 
+            ? 'bg-blue-50 dark:bg-blue-900/20' 
             : selectedFile 
               ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
-              : 'border-gray-300 hover:border-purple-300 bg-white dark:bg-gray-800'
+              : 'hover:bg-white dark:bg-gray-800'
           }
         `}
+        style={{
+          borderColor: isDragOver || selectedFile ? (selectedFile ? '#4ade80' : '#246BFD') : '#246BFD'
+        }}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
@@ -233,7 +236,7 @@ const AnimatedDropzone = ({ onFileSelect, selectedFile, onRemoveFile }: {
                 ease: "easeInOut"
               }}
             >
-              <Upload className="h-12 w-12 text-purple-500 mx-auto" />
+              <Upload className="h-12 w-12 mx-auto" style={{ color: '#246BFD' }} />
             </motion.div>
             
             <div>
@@ -246,7 +249,10 @@ const AnimatedDropzone = ({ onFileSelect, selectedFile, onRemoveFile }: {
               
               <Button
                 onClick={() => fileInputRef.current?.click()}
-                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                className="text-white"
+                style={{ backgroundColor: '#246BFD' }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1E5AE8'}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#246BFD'}
                 data-testid="button-upload"
               >
                 <Upload className="h-4 w-4 mr-2" />
@@ -280,7 +286,18 @@ const AnalyzeButton = ({
         onClick={onClick}
         disabled={disabled || isLoading}
         size="lg"
-        className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:from-gray-400 disabled:to-gray-500 px-8 py-4 text-lg font-semibold"
+        className="text-white disabled:bg-gray-400 px-8 py-4 text-lg font-semibold"
+        style={{ backgroundColor: disabled || isLoading ? '#9CA3AF' : '#246BFD' }}
+        onMouseEnter={(e) => {
+          if (!disabled && !isLoading) {
+            e.currentTarget.style.backgroundColor = '#1E5AE8';
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!disabled && !isLoading) {
+            e.currentTarget.style.backgroundColor = '#246BFD';
+          }
+        }}
         data-testid="button-analyze"
       >
         {isLoading ? (
@@ -312,7 +329,8 @@ const ProgressTopBar = ({ isVisible }: { isVisible: boolean }) => {
     <motion.div
       initial={{ scaleX: 0 }}
       animate={{ scaleX: isVisible ? 1 : 0 }}
-      className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-600 to-pink-600 z-50 origin-left"
+      className="fixed top-0 left-0 right-0 h-1 z-50 origin-left"
+      style={{ backgroundColor: '#246BFD' }}
       transition={{ duration: 2, ease: "easeInOut" }}
     />
   );

@@ -68,37 +68,73 @@ const upload = multer({
   }
 });
 
-// File parsing utilities with lazy imports
+// Clean text by removing binary artifacts and non-printable characters
+function cleanText(text: string): string {
+  // Remove binary artifacts, excessive whitespace, and non-printable characters
+  return text
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '') // Remove control characters
+    .replace(/\s+/g, ' ') // Collapse multiple whitespace into single spaces
+    .replace(/^\s+|\s+$/g, '') // Trim leading/trailing whitespace
+    .replace(/[\uFFFD]/g, '') // Remove replacement characters
+    .trim();
+}
+
+// File parsing utilities with improved error handling
 async function parseFile(file: Express.Multer.File): Promise<string> {
   try {
+    let rawText = '';
+    
     switch (file.mimetype) {
       case 'application/pdf':
         try {
           const pdfParse = (await import('pdf-parse')).default;
           const pdfData = await pdfParse(file.buffer);
-          return pdfData.text;
+          rawText = pdfData.text;
         } catch (pdfError) {
           console.error('PDF parsing error:', pdfError);
-          // Fallback: return placeholder text for demo
-          return `PDF content extracted from ${file.originalname}. This would contain the actual PDF text in production.`;
+          throw new Error('Failed to parse PDF file. Please ensure the file is not corrupted.');
         }
+        break;
       case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
         try {
           const mammoth = await import('mammoth');
           const docxResult = await mammoth.extractRawText({ buffer: file.buffer });
-          return docxResult.value;
+          rawText = docxResult.value;
         } catch (docxError) {
           console.error('DOCX parsing error:', docxError);
-          // Fallback: return placeholder text for demo
-          return `DOCX content extracted from ${file.originalname}. This would contain the actual document text in production.`;
+          throw new Error('Failed to parse DOCX file. Please ensure the file is not corrupted.');
         }
+        break;
       case 'text/plain':
-        return file.buffer.toString('utf-8');
+        try {
+          // Handle BOM and different encodings
+          const textBuffer = file.buffer;
+          // Check for BOM and remove if present
+          const bomBuffer = textBuffer.slice(0, 3);
+          const hasBOM = bomBuffer[0] === 0xEF && bomBuffer[1] === 0xBB && bomBuffer[2] === 0xBF;
+          rawText = textBuffer.toString('utf-8', hasBOM ? 3 : 0);
+        } catch (txtError) {
+          console.error('TXT parsing error:', txtError);
+          throw new Error('Failed to parse text file. Please ensure the file is valid.');
+        }
+        break;
       default:
-        throw new Error('Unsupported file type');
+        throw new Error('Unsupported file type. Only PDF, DOCX, and TXT files are supported.');
     }
+
+    // Clean the extracted text
+    const cleanedText = cleanText(rawText);
+    
+    if (!cleanedText || cleanedText.length < 50) {
+      throw new Error('File appears to be empty or contains insufficient text content.');
+    }
+
+    return cleanedText;
   } catch (error) {
     console.error('File parsing error:', error);
+    if (error instanceof Error) {
+      throw error;
+    }
     throw new Error('Failed to parse file content');
   }
 }
@@ -516,90 +552,101 @@ Make sure the response is valid JSON only.`;
     }
   });
 
-  // Document type detection functions
-  function detectResumeSignals(text: string): { signals: number; reasonCodes: string[] } {
+  // OpenAI-based resume classification
+  async function classifyAsResume(text: string): Promise<{ isResume: boolean; reasonCodes: string[] }> {
+    try {
+      // Truncate text for classification if too long
+      const truncatedText = text.length > 4000 ? text.slice(0, 4000) : text;
+      
+      const classificationPrompt = `Is this text a professional resume (YES/NO)? A resume must contain at least some combination of contact info, professional summary, skills, experience, or education.
+
+Text to analyze:
+"""${truncatedText}"""
+
+Respond with only "YES" or "NO".`;
+
+      const completion = await getOpenAI().chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: "You are a document classifier. Respond only with 'YES' if the text is a professional resume, or 'NO' if it is not."
+          },
+          {
+            role: "user",
+            content: classificationPrompt
+          }
+        ],
+        temperature: 0,
+        max_tokens: 10
+      });
+
+      const response = completion.choices[0].message.content?.trim().toUpperCase();
+      const isResume = response === 'YES';
+      
+      const reasonCodes: string[] = [];
+      if (!isResume) {
+        // Add generic reason codes for non-resumes
+        reasonCodes.push('NOT_A_RESUME');
+        
+        // Check for common form indicators
+        const formTerms = [
+          /\b(form|application|payment)\b/gi,
+          /\b(entity\s+file\s*#|type\s+of\s+document|date\s+of\s+receipt)\b/i,
+          /\b(submitter|applicant|office\s+use\s+only)\b/i,
+          /\b(check|money\s+order)\b/i
+        ];
+        
+        if (formTerms.some(regex => regex.test(text))) {
+          reasonCodes.push('FORM_DOCUMENT');
+        }
+      }
+      
+      return { isResume, reasonCodes };
+    } catch (error) {
+      console.error('Resume classification error:', error);
+      // Fallback to heuristic-based detection if OpenAI fails
+      return fallbackResumeDetection(text);
+    }
+  }
+
+  // Fallback heuristic-based detection if OpenAI fails
+  function fallbackResumeDetection(text: string): { isResume: boolean; reasonCodes: string[] } {
     const reasonCodes: string[] = [];
     let signals = 0;
     
-    // 1. Resume section headers (≥2 required)
+    // Quick heuristic checks
     const resumeHeaders = [
       /\b(experience|work\s+history|employment)\b/i,
       /\b(education)\b/i,
       /\b(skills)\b/i,
-      /\b(projects)\b/i,
       /\b(summary|profile)\b/i,
-      /\b(certifications?)\b/i
     ];
     
     const foundHeaders = resumeHeaders.filter(regex => regex.test(text)).length;
-    if (foundHeaders >= 2) {
-      signals++;
-    } else {
-      reasonCodes.push('INSUFFICIENT_SECTIONS');
-    }
+    if (foundHeaders >= 2) signals++;
     
-    // 2. Contact cues (≥2 required)
-    const contactPatterns = [
-      /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/, // email
-      /\b\(?\d{3}\)?[-.]?\d{3}[-.]?\d{4}\b/, // phone
-      /\b(linkedin\.com|github\.com|portfolio)\b/i, // professional links
-      /\b([A-Z][a-z]+,\s*[A-Z]{2}|[A-Z][a-z]+\s+[A-Z][a-z]+)\b/ // city, state or country
-    ];
+    const hasEmail = /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/.test(text);
+    const hasPhone = /\b\(?\d{3}\)?[-.]?\d{3}[-.]?\d{4}\b/.test(text);
+    if (hasEmail || hasPhone) signals++;
     
-    const foundContacts = contactPatterns.filter(regex => regex.test(text)).length;
-    if (foundContacts >= 2) {
-      signals++;
-    } else {
-      reasonCodes.push('INSUFFICIENT_CONTACT');
-    }
-    
-    // 3. Date patterns (≥2 required)
-    const datePatterns = [
-      /\b(20\d{2})\s*[-–—]\s*(20\d{2}|present)\b/i, // YYYY-YYYY or YYYY-Present
-      /\b(0?[1-9]|1[0-2])\/(20\d{2})\s*[-–—]\s*(present|0?[1-9]|1[0-2]\/(20\d{2}))\b/i // MM/YYYY-Present
-    ];
-    
-    const foundDates = datePatterns.filter(regex => regex.test(text)).length;
-    if (foundDates >= 2) {
-      signals++;
-    } else {
-      reasonCodes.push('INSUFFICIENT_DATES');
-    }
-    
-    // 4. Bullet lines OR quantified statements
-    const bulletLines = (text.match(/^\s*[•·*-]\s+/gm) || []).length;
-    const quantifiedStatements = (text.match(/\b\d+(%|\$|yrs?|months?|mo)\b/gi) || []).length;
-    
-    if (bulletLines >= 5 || quantifiedStatements >= 3) {
-      signals++;
-    } else {
-      reasonCodes.push('INSUFFICIENT_BULLETS');
-    }
-    
-    // 5. Check for non-resume indicators (any 2 → reject)
+    // Check for form indicators
     const formTerms = [
       /\b(form|application|payment)\b/gi,
-      /\b(entity\s+file\s*#|type\s+of\s+document|date\s+of\s+receipt)\b/i,
-      /\b(submitter|applicant|office\s+use\s+only)\b/i,
+      /\b(office\s+use\s+only)\b/i,
       /\b(check|money\s+order)\b/i
     ];
     
-    const foundFormTerms = formTerms.filter(regex => regex.test(text)).length;
-    if (foundFormTerms >= 2) {
-      reasonCodes.push('FORM_TERMS');
-      signals = 0; // Override - definitely not a resume
+    if (formTerms.some(regex => regex.test(text))) {
+      reasonCodes.push('FORM_DOCUMENT');
+      return { isResume: false, reasonCodes };
     }
     
-    // Check for person name/contact in first 20 lines
-    const firstLines = text.split('\n').slice(0, 20).join('\n');
-    const hasPersonalInfo = /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/.test(firstLines) ||
-                          /\b\(?\d{3}\)?[-.]?\d{3}[-.]?\d{4}\b/.test(firstLines);
-    
-    if (!hasPersonalInfo) {
-      reasonCodes.push('NO_PERSONAL_INFO');
+    if (signals < 2) {
+      reasonCodes.push('INSUFFICIENT_RESUME_CONTENT');
     }
     
-    return { signals, reasonCodes };
+    return { isResume: signals >= 2, reasonCodes };
   }
   
   async function analyzeResume(text: string): Promise<any> {
@@ -706,20 +753,20 @@ Rules:
 
       const optimizerScan = await storage.createOptimizerScan(optimizerScanData);
 
-      // Document type detection
-      const detection = detectResumeSignals(extractedText);
+      // OpenAI-based resume classification
+      const classification = await classifyAsResume(extractedText);
       
-      // Check if document is a resume (≥3 signals required)
-      if (detection.signals < 3) {
+      // Check if document is a resume using OpenAI classification
+      if (!classification.isResume) {
         // Not a resume - return rejection response
         const analysisResult = {
           rid: optimizerScan.id,
           documentType: "other",
           message: "We only score resumes. Please upload a resume (PDF/DOCX/TXT).",
-          reasonCodes: detection.reasonCodes
+          reasonCodes: classification.reasonCodes
         };
         
-        console.log(`optimizer_not_resume: ${file.originalname} - signals: ${detection.signals}, reasons: ${detection.reasonCodes.join(', ')}`);
+        console.log(`optimizer_not_resume: ${file.originalname} - reasons: ${classification.reasonCodes.join(', ')}`);
         return res.json(analysisResult);
       }
       

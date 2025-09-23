@@ -75,7 +75,8 @@ const ProgressBar = ({ percentage, label, delay = 0 }: { percentage: number; lab
       </div>
       <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
         <motion.div
-          className="h-3 rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
+          className="h-3 rounded-full bg-blue-500"
+          style={{ backgroundColor: '#246BFD' }}
           initial={{ width: 0 }}
           animate={{ width: `${percentage}%` }}
           transition={{ duration: 1.5, delay: delay + 0.3, ease: "easeOut" }}
@@ -85,37 +86,10 @@ const ProgressBar = ({ percentage, label, delay = 0 }: { percentage: number; lab
   );
 };
 
-// Confetti animation - disabled for reduced motion
+// Confetti animation - disabled for brand consistency
 const Confetti = ({ reducedMotion = false }: { reducedMotion?: boolean }) => {
-  if (reducedMotion) return null;
-  
-  return (
-    <div className="fixed inset-0 pointer-events-none z-20">
-      {[...Array(50)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-2 h-2 rounded-full"
-          style={{
-            backgroundColor: ['#8B5CF6', '#EC4899', '#F59E0B', '#10B981'][i % 4],
-            left: `${20 + Math.random() * 60}%`,
-            top: '20%',
-          }}
-          initial={{ y: 0, opacity: 1, scale: 0 }}
-          animate={{
-            y: [0, -50, 200],
-            opacity: [0, 1, 0],
-            scale: [0, 1, 0],
-            rotate: Math.random() * 360,
-          }}
-          transition={{
-            duration: 3,
-            delay: i * 0.1,
-            ease: "easeOut",
-          }}
-        />
-      ))}
-    </div>
-  );
+  // Always return null to remove confetti animation
+  return null;
 };
 
 // Tab content components
@@ -398,7 +372,7 @@ export default function AICareerOptimizerResults() {
             className="text-center mb-12"
           >
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              ATS Resume Analysis Results
+              AI CareerOptimizer Result
             </h1>
             
             {/* Conditional Content Based on Document Type */}
@@ -421,13 +395,16 @@ export default function AICareerOptimizerResults() {
                   <div className="flex flex-col sm:flex-row gap-4 justify-center">
                     <Button 
                       onClick={handleNewScan}
-                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                      className="text-white"
+                      style={{ backgroundColor: '#246BFD' }}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1E5AE8'}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#246BFD'}
                       data-testid="button-new-upload"
                     >
                       New Upload
                     </Button>
                     <Button 
-                      variant="outline"
+                      variant="secondary"
                       onClick={() => navigate('/optimizer')}
                       data-testid="button-back-optimizer"
                     >
@@ -444,7 +421,7 @@ export default function AICareerOptimizerResults() {
                 transition={{ duration: 1, delay: 0.5 }}
                 className="relative inline-block"
               >
-                <div className="text-8xl font-bold text-blue-600 mb-2">
+                <div className="text-8xl font-bold mb-2" style={{ color: '#246BFD' }}>
                   <ScoreCounter value={analysisResults.overall || 88} reducedMotion={reducedMotion} />
                 </div>
                 <motion.div
@@ -515,7 +492,7 @@ export default function AICareerOptimizerResults() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center gap-2 px-4 py-3 rounded-t-lg font-medium transition-all duration-200 ${
                       activeTab === tab.id
-                        ? 'text-purple-600 border-b-2 border-purple-600 bg-purple-50 dark:bg-purple-900/20'
+                        ? 'text-gray-900 dark:text-white border-b-2 border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
                     }`}
                     data-testid={`tab-${tab.id}`}
@@ -547,7 +524,10 @@ export default function AICareerOptimizerResults() {
             <Button
               onClick={handleNewScan}
               size="lg"
-              className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
+              className="text-white flex items-center gap-2"
+              style={{ backgroundColor: '#246BFD' }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1E5AE8'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#246BFD'}
               data-testid="button-new-scan"
             >
               <RotateCcw className="h-5 w-5" />
@@ -557,7 +537,7 @@ export default function AICareerOptimizerResults() {
             {analysisResults.documentType === 'resume' && (
               <Button
                 onClick={handleShare}
-                variant="outline"
+                variant="secondary"
                 size="lg"
                 className="flex items-center gap-2"
                 data-testid="button-share"
