@@ -101,7 +101,7 @@ export default function Contact() {
       title: "Business Hours",
       primary: "Monday - Friday: 9 AM - 5 PM CST",
       secondary: "Closed Sat-Sun and major holidays",
-      description: "Closed Sundays and major holidays"
+      description: ""
     }
   ];
 
