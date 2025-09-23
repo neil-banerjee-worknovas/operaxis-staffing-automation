@@ -1,6 +1,10 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Star } from "lucide-react";
+import nttDataLogo from "@assets/NTT Data - Edited_1758443270202.png";
+import microsoftLogo from "@assets/Microsoft_1758442645760.png";
+import ibmLogo from "@assets/905dd25934b7a05516389863f7cb9417-ibm-logo_1758443483180.png";
+import oracleLogo from "@assets/Oracle_1758442659714.png";
 
 interface ClientTestimonial {
   id: string;
@@ -29,11 +33,35 @@ export default function ClientTestimonials() {
       id: '2',
       name: 'Michael Chen',
       title: 'Director of Technology',
-      company: 'Mizuho Financial',
+      company: 'Microsoft',
       quote: 'The compliance and quality standards at WorkNovas give us complete confidence. Every placement has been thoroughly vetted and professionally managed.',
       rating: 5
     },
+    {
+      id: '3',
+      name: 'Amanda Rodriguez',
+      title: 'Chief Technology Officer',
+      company: 'IBM',
+      quote: 'WorkNovas has been instrumental in scaling our AI and cloud computing teams. Their technical screening process is thorough and their candidates are consistently high-caliber.',
+      rating: 5
+    },
+    {
+      id: '4',
+      name: 'David Kim',
+      title: 'Head of Infrastructure',
+      company: 'Oracle',
+      quote: 'The speed and quality of WorkNovas placements have exceeded our expectations. They truly understand enterprise-level technical requirements.',
+      rating: 5
+    },
   ];
+
+  // Company logo mapping
+  const companyLogos: { [key: string]: string } = {
+    'NTT Data': nttDataLogo,
+    'Microsoft': microsoftLogo,
+    'IBM': ibmLogo,
+    'Oracle': oracleLogo,
+  };
 
   const displayTestimonials = testimonials.length > 0 ? testimonials : fallbackTestimonials;
 
@@ -74,8 +102,18 @@ export default function ClientTestimonials() {
               data-testid={`client-testimonial-${testimonial.id}`}
             >
               <div className="flex items-center mb-6">
-                <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center mr-4">
-                  <span className="font-semibold text-foreground/60">{testimonial.company}</span>
+                <div className="w-16 h-16 bg-white border border-border rounded-lg flex items-center justify-center mr-4 p-2">
+                  {companyLogos[testimonial.company] ? (
+                    <img 
+                      src={companyLogos[testimonial.company]} 
+                      alt={`${testimonial.company} logo`}
+                      className="max-w-full max-h-full object-contain"
+                    />
+                  ) : (
+                    <span className="font-semibold text-foreground/60 text-xs text-center">
+                      {testimonial.company}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <h3 className="font-semibold" data-testid={`testimonial-name-${testimonial.id}`}>
