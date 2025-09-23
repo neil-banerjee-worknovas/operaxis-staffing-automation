@@ -663,71 +663,108 @@ Text: ${truncatedText}`;
     return { isResume: signals >= 2, reasonCodes };
   }
   
-  async function analyzeResume(text: string): Promise<any> {
+  async function analyzeResume(text: string, jobDescription?: string): Promise<any> {
     try {
       // Truncate text to ~8k chars if needed
       const truncatedText = text.length > 8000 ? text.slice(-8000) : text;
       
-      const promptSystem = `You are the AI Career Optimizer, trained to evaluate resumes using a weighted scoring framework inspired by Resume Worded. 
-You analyze resumes on four subscores: Impact, Brevity, Style, and Skills. 
-Output should include:
+      const promptSystem = `You are an AI Career Optimizer that evaluates resumes with the rigor of Resume Worded, but enhanced with ATS-alignment, recruiter psychology, and live coaching. Your job is to score, critique, and rewrite resumes while providing detailed reports and previews.
 
-1. Overall score (0–100) with a breakdown by category.
-2. List of strengths.
-3. List of weaknesses.
-4. Concrete, resume-ready suggestions for improvement.
-5. Highlight missing keywords if a job description is provided.
+Core Resume Scoring Logic:
+- Impact (40%): Rewards quantified achievements, outcome-driven language, strong action verbs. Penalties for vague bullets, "responsible for", no numbers.
+- Brevity (20%): Rewards concise 1-2 lines per bullet. Penalties for run-ons, overlong sentences, fluff words.
+- Style (20%): Rewards consistent tense, grammar, punctuation. Penalties for tense mismatch, passive voice, weak verbs, filler.
+- Skills & Keywords (20%): Rewards ATS keyword alignment, domain relevance. Penalties for missing required terms, irrelevant buzzwords.
 
-Evaluation Criteria:
-- Impact: Look for quantified results, strong verbs, outcome orientation.
-- Brevity: Flag long/wordy bullets, paragraphs >2 lines.
-- Style: Penalize personal pronouns, clichés, weak wording.
-- Skills: Check keyword alignment, ATS readiness, technical skills relevance.
+Micro Penalties (strict Resume Worded layer):
+- Deduct points for: 3+ bullets without metrics, repeated verb overuse, 3+ lines per bullet, overstuffed skills list, generic summary ("hardworking", "dedicated professional")
+
+For every weak bullet: Flag issue → explain why → suggest a fix.
+Example: ❌ "Responsible for managing client accounts." ⚠️ Weak: generic verb, no numbers. ✅ "Managed 15 client accounts worth $3.2M annually, increasing retention by 22%."
 
 Respond in pure JSON only.`;
 
+      const jobDescriptionContext = jobDescription ? `
+Job Description for Context:
+"""${jobDescription}"""
+
+Use this job description to provide specific keyword alignment and job-fit scoring.
+` : '';
+
       const promptUser = `
-Resume (normalized):
+Resume Text:
 """${truncatedText}"""
+${jobDescriptionContext}
 
-Evaluate this resume using the 4-dimensional weighted scoring framework:
+Analyze this resume using the comprehensive AI Career Optimizer framework:
 
-Impact (40%): Detect quantified achievements (numbers, %, $, metrics). Identify strong action verbs ("led", "increased", "built") vs. weak ones ("helped", "responsible for"). Spot outcome-driven language.
+Step 1: Parse resume into sections (Header, Summary, Skills, Experience, Education)
+Step 2: Identify bullet points & work experience scope  
+Step 3: Evaluate resume length and density
+Step 4: Score bullets on Impact + Brevity + Style
+Step 5: Check ATS keywords ${jobDescription ? 'against job description' : 'for general relevance'}
+Step 6: Run micro-penalty detection
+Step 7: Generate rewrites for weak bullets
+Step 8: Calculate final score (0–100)
+Step 9: Prepare personalized report
 
-Brevity (20%): Resume length check (1 page for junior, max 2 for senior). Bullet point scan: ≤2 lines each. Flags long paragraphs / filler phrases.
+Scoring Framework:
+Impact (40%): Quantified achievements (numbers, %, $, metrics). Strong action verbs vs weak ones. Outcome-driven language.
+Brevity (20%): 1-2 lines per bullet point. No run-on sentences or paragraphs.
+Style (20%): No personal pronouns. Consistent tense/grammar. No clichés or filler words.
+Skills & Keywords (20%): ATS-friendly keywords. Technical skills relevance. Domain expertise.
 
-Style (20%): Eliminate personal pronouns (I, me, my). Avoid clichés ("hardworking", "results-oriented"). Maintain consistency (tense, capitalization, punctuation).
+Micro-Penalties:
+- 3+ bullets without metrics: -5 points
+- Repeated verb overuse (same verb 3+ times): -3 points  
+- 3+ lines per bullet: -2 points each
+- Overstuffed skills list (15+ skills): -3 points
+- Generic summary phrases: -2 points each
 
-Skills & Keywords (20%): Extract hard skills (Python, AWS, SQL) & soft skills. Match to target job description keywords. Evaluate ATS friendliness.
-
-Return JSON with:
+Return comprehensive JSON:
 {
   "overall": 0-100,
   "breakdown": {
     "impact": 0-40,
-    "brevity": 0-20,
+    "brevity": 0-20, 
     "style": 0-20,
     "skills": 0-20
   },
-  "strengths": ["..."],
-  "improvements": ["..."],
-  "keywords": { "present": ["..."], "missing": ["..."] },
-  "readiness_level": "job-ready|excellent|perfect"
+  "microPenalties": -15,
+  "strengths": ["specific strength statements"],
+  "improvements": ["specific improvement suggestions"],
+  "keywords": { 
+    "present": ["found keywords"], 
+    "missing": ["missing important keywords"],
+    "density": 0.15
+  },
+  "bulletAnalysis": [
+    {
+      "original": "bullet text",
+      "strength": "weak|strong", 
+      "issues": ["specific issues"],
+      "rewrite": "improved version",
+      "explanation": "why this is better"
+    }
+  ],
+  "careerInsights": ["trajectory insights and recommendations"],
+  "atsScore": 0-100,
+  "recruiterReadability": 0-100,
+  "readiness_level": "needs-improvement|job-ready|excellent|perfect",
+  "topFixes": ["priority improvements"],
+  "oneClickRewrites": {
+    "summary": "rewritten summary",
+    "weakBullets": ["list of rewritten weak bullets"]
+  }${jobDescription ? ',\n  "jobAlignment": {\n    "fitScore": 0-100,\n    "matchedRequirements": ["..."],\n    "missingRequirements": ["..."],\n    "recommendations": ["..."]\n  }' : ''}
 }
 
-Final Score Calculation: Impact*0.4 + Brevity*0.2 + Style*0.2 + Skills*0.2
-
-Target thresholds:
-- 75+ = job-ready
-- 90+ = excellent  
-- 100 = perfect
-
 Rules:
-- Numeric integers only for scores.
-- Calculate weighted final score properly.
-- Be specific and actionable in feedback.
-- No prose outside JSON.
-`;
+- Be specific and actionable in all feedback
+- Provide concrete examples in rewrites
+- Include quantified metrics in suggestions
+- Flag every weak bullet with specific improvement
+- Calculate weighted scores properly
+- No prose outside JSON structure`;
 
       const completion = await getOpenAI().chat.completions.create({
         model: "gpt-4o-mini",
@@ -761,12 +798,9 @@ Rules:
       };
       
       // Calculate weighted overall score and clamp to 100
-      const overall = Math.min(
-        ai.overall || Math.round(
-          clampedBreakdown.impact + clampedBreakdown.brevity + clampedBreakdown.style + clampedBreakdown.skills
-        ),
-        100
-      );
+      const baseScore = clampedBreakdown.impact + clampedBreakdown.brevity + clampedBreakdown.style + clampedBreakdown.skills;
+      const microPenalties = Math.max(ai.microPenalties || 0, -15); // Cap penalties at -15
+      const overall = Math.min(Math.max(ai.overall || (baseScore + microPenalties), 0), 100);
       
       // Determine readiness level
       let readiness_level = "needs-improvement";
@@ -777,10 +811,23 @@ Rules:
       return {
         overall,
         breakdown: clampedBreakdown,
+        microPenalties,
         strengths: ai.strengths || [],
         improvements: ai.improvements || [],
-        keywords: ai.keywords || { present: [], missing: [] },
+        keywords: ai.keywords || { present: [], missing: [], density: 0 },
+        bulletAnalysis: ai.bulletAnalysis || [],
+        careerInsights: ai.careerInsights || [],
+        atsScore: Math.min(Math.max(ai.atsScore || overall, 0), 100),
+        recruiterReadability: Math.min(Math.max(ai.recruiterReadability || overall, 0), 100),
         readiness_level: ai.readiness_level || readiness_level,
+        topFixes: ai.topFixes || [],
+        oneClickRewrites: ai.oneClickRewrites || { summary: "", weakBullets: [] },
+        jobAlignment: jobDescription ? (ai.jobAlignment || {
+          fitScore: overall,
+          matchedRequirements: [],
+          missingRequirements: [],
+          recommendations: []
+        }) : undefined,
         documentType: "resume"
       };
     } catch (error) {
@@ -794,20 +841,34 @@ Rules:
           style: 10,
           skills: 10
         },
+        microPenalties: 0,
         strengths: ["Document uploaded successfully"],
         improvements: ["Unable to complete full analysis - please try again"],
-        keywords: { present: [], missing: [] },
+        keywords: { present: [], missing: [], density: 0 },
+        bulletAnalysis: [],
+        careerInsights: ["Please try uploading your resume again for detailed analysis"],
+        atsScore: 50,
+        recruiterReadability: 50,
         readiness_level: "needs-improvement",
+        topFixes: ["Retry analysis for detailed feedback"],
+        oneClickRewrites: { summary: "", weakBullets: [] },
+        jobAlignment: jobDescription ? {
+          fitScore: 50,
+          matchedRequirements: [],
+          missingRequirements: [],
+          recommendations: ["Retry analysis for job alignment feedback"]
+        } : undefined,
         documentType: "resume"
       };
     }
   }
   
 
-  // AI Career Optimizer endpoint with document type detection and dynamic scoring
+  // AI Career Optimizer endpoint with comprehensive analysis and job description support
   app.post("/api/optimizer/analyze", upload.single('file'), async (req, res) => {
     try {
       const file = req.file;
+      const { jobDescription } = req.body; // Accept job description from request body
 
       if (!file) {
         return res.status(400).json({ message: "File is required" });
@@ -846,18 +907,27 @@ Rules:
         return res.json(analysisResult);
       }
       
-      // Analyze resume and compute dynamic scores
-      const analysis = await analyzeResume(extractedText);
+      // Analyze resume with comprehensive AI Career Optimizer framework
+      const analysis = await analyzeResume(extractedText, jobDescription);
       
       const analysisResult = {
         rid: optimizerScan.id,
         overall: analysis.overall,
         breakdown: analysis.breakdown,
+        microPenalties: analysis.microPenalties,
         strengths: analysis.strengths,
         improvements: analysis.improvements,
         keywords: analysis.keywords,
+        bulletAnalysis: analysis.bulletAnalysis,
+        careerInsights: analysis.careerInsights,
+        atsScore: analysis.atsScore,
+        recruiterReadability: analysis.recruiterReadability,
         readiness_level: analysis.readiness_level,
+        topFixes: analysis.topFixes,
+        oneClickRewrites: analysis.oneClickRewrites,
+        jobAlignment: analysis.jobAlignment,
         documentType: analysis.documentType,
+        // Legacy recommendations for backward compatibility
         recommendations: [
           {
             category: "Impact",
