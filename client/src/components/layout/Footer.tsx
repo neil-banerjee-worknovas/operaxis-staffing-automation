@@ -104,7 +104,7 @@ export default function Footer() {
             © 2024 WorkNovas Technologies. All rights reserved.
           </p>
           <p className="text-white text-sm mt-4 md:mt-0" data-testid="footer-locations">
-            Austin, TX • California • India • Dubai
+            United States of America • India • Dubai
           </p>
         </div>
       </div>
