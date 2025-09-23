@@ -1,8 +1,7 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useStripe, Elements, PaymentElement, useElements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { useEffect } from 'react';
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -365,7 +364,7 @@ export default function CareerAdvisoryCheckout() {
             <ProgressTracker steps={steps} />
 
             {/* Step Content */}
-            <div className="relative min-h-[800px] pb-16">
+            <div className="relative min-h-[800px] pb-20">
               <AnimatePresence mode="wait" custom={currentStep}>
                 <motion.div
                   key={currentStep}
@@ -537,7 +536,7 @@ export default function CareerAdvisoryCheckout() {
 
                   {/* Step 3: Checkout */}
                   {currentStep === 2 && selectedPlan && (
-                    <div className="space-y-8 max-w-4xl mx-auto pb-32">
+                    <div className="space-y-8 max-w-4xl mx-auto">
                       <div className="text-center">
                         <h2 className="text-2xl font-bold text-ink mb-4">Complete Your Payment</h2>
                         <p className="text-muted-foreground">
@@ -578,7 +577,7 @@ export default function CareerAdvisoryCheckout() {
                         </Card>
 
                         {/* Payment Form */}
-                        <Card className="mb-16">
+                        <Card>
                           <CardHeader>
                             <CardTitle>Payment Information</CardTitle>
                             <CardDescription>
