@@ -1,14 +1,28 @@
 import { Link, useLocation } from "wouter";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import clsx from "clsx";
 import logoSrc from "@assets/worknovas-logo_1758639732999.png";
 
 export default function Header() {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      setIsScrolled(scrollTop > 0);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-slate-200">
+    <header className={clsx(
+      "sticky top-0 z-50 bg-white border-b border-slate-200 transition-shadow duration-300",
+      isScrolled && "shadow-lg"
+    )}>
       <div className="mx-auto max-w-7xl px-4 lg:px-6 h-[80px] grid grid-cols-[auto_1fr_auto] items-center">
         {/* Logo (3x size like Microsoft) */}
         <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="WorkNovas Home">
