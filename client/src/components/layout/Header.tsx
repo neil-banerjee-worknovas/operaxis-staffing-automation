@@ -114,13 +114,13 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-slate-200">
       {/* GRID enforces logo-left / nav-center / ctas-right */}
-      <div className="mx-auto max-w-7xl px-4 lg:px-6 h-[120px] lg:h-[140px] grid grid-cols-[auto_1fr_auto] items-center">
+      <div className="mx-auto max-w-7xl px-4 lg:px-6 h-[200px] lg:h-[220px] grid grid-cols-[auto_1fr_auto] items-center">
         {/* LEFT: Logo (aligned & sizable) - 3x bigger */}
         <Link href="/" aria-label="WorkNovas Home" className="flex items-center gap-3 shrink-0 select-none">
           <img
             src={logoSrc}
             alt="WorkNovas"
-            className="h-36 md:h-42 lg:h-48 w-auto object-contain"
+            className="h-72 md:h-84 lg:h-96 w-auto object-contain"
             draggable="false"
           />
         </Link>
