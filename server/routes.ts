@@ -397,7 +397,12 @@ Make sure the response is valid JSON only.`;
 
       let analysisResult;
       try {
-        analysisResult = JSON.parse(completion.choices[0].message.content || "{}");
+        let content = completion.choices[0].message.content || "{}";
+        
+        // Remove markdown code blocks if present
+        content = content.replace(/^```json\s*/g, '').replace(/```\s*$/g, '').trim();
+        
+        analysisResult = JSON.parse(content);
       } catch (parseError) {
         console.error("Failed to parse OpenAI response:", completion.choices[0].message.content);
         throw new Error("Failed to parse AI analysis results");

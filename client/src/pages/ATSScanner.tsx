@@ -339,16 +339,32 @@ export default function ATSScanner() {
             <Input
               id="file-upload"
               type="file"
-              accept=".txt,.pdf,.doc,.docx"
+              accept=".txt"
               onChange={handleFileUpload}
               className="mt-2"
               data-testid="input-resume-file"
             />
             <p className="text-sm text-muted-foreground mt-1">
-              Supported formats: .txt, .pdf, .doc, .docx
+              Supported formats: .txt files only
             </p>
           </div>
 
+          <div>
+            <Label htmlFor="resume-text">
+              Or Paste Resume Text <span className="text-red-500">*</span>
+            </Label>
+            <Textarea
+              id="resume-text"
+              placeholder="Copy and paste your resume text here..."
+              value={resumeText}
+              onChange={(e) => setResumeText(e.target.value)}
+              className="min-h-[200px] mt-2"
+              data-testid="input-resume-text"
+            />
+            <p className="text-sm text-muted-foreground mt-1">
+              Copy your resume content from any document and paste it here
+            </p>
+          </div>
 
           <div>
             <Label htmlFor="job-description">
