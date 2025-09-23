@@ -629,6 +629,15 @@ const RecommendationsTab = ({ recommendations }: { recommendations?: Array<{ cat
     }
   };
 
+  const getPriorityCapsuleStyle = (priority: string) => {
+    switch (priority) {
+      case 'high': return 'text-red-600 bg-white/50 border border-red-600';
+      case 'medium': return 'text-yellow-600 bg-white/50 border border-yellow-600';
+      case 'low': return 'text-blue-600 bg-white/50 border border-blue-600';
+      default: return 'text-gray-600 bg-white/50 border border-gray-600';
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -645,7 +654,7 @@ const RecommendationsTab = ({ recommendations }: { recommendations?: Array<{ cat
         >
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">{rec.category}</span>
-            <span className="text-xs px-2 py-1 rounded-full bg-white/50">{rec.priority} priority</span>
+            <span className={`text-xs px-2 py-1 rounded-full ${getPriorityCapsuleStyle(rec.priority)}`}>{rec.priority} priority</span>
           </div>
           <h4 className="font-semibold mb-1">{rec.suggestion}</h4>
           <p className="text-sm opacity-80">{rec.impact}</p>
