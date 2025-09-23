@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, useAnimation } from "framer-motion";
 import { useLocation } from "wouter";
-import { Share2, RotateCcw, CheckCircle, AlertTriangle, Users, Star } from "lucide-react";
+import { Share2, RotateCcw, CheckCircle, AlertTriangle, Users, Star, BarChart3, FileText, Eye, Target, Lightbulb, TrendingUp, Copy, Edit3 } from "lucide-react";
 import Button from "@/components/ui/button";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -86,7 +86,392 @@ const ProgressBar = ({ percentage, label, delay = 0 }: { percentage: number; lab
 };
 
 
-// Tab content components
+// Enhanced tab content components
+
+// Overview Tab with charts and visual score breakdown
+const OverviewTab = ({ breakdown, overall, atsScore, recruiterReadability, careerInsights }: {
+  breakdown?: any;
+  overall?: number;
+  atsScore?: number;
+  recruiterReadability?: number;
+  careerInsights?: string[];
+}) => {
+  const defaultBreakdown = {
+    impact: 32,
+    brevity: 16,
+    style: 18,
+    skills: 16
+  };
+
+  const scores = breakdown || defaultBreakdown;
+  const maxScores = { impact: 40, brevity: 20, style: 20, skills: 20 };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-8"
+    >
+      {/* Score Breakdown Charts */}
+      <div className="grid md:grid-cols-2 gap-6">
+        {/* Main Score Metrics */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+          <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Core Metrics</h3>
+          <div className="space-y-4">
+            <ProgressBar
+              percentage={Math.round((scores.impact / maxScores.impact) * 100)}
+              label="Impact (40%)"
+              delay={0}
+            />
+            <ProgressBar
+              percentage={Math.round((scores.brevity / maxScores.brevity) * 100)}
+              label="Brevity (20%)"
+              delay={0.1}
+            />
+            <ProgressBar
+              percentage={Math.round((scores.style / maxScores.style) * 100)}
+              label="Style (20%)"
+              delay={0.2}
+            />
+            <ProgressBar
+              percentage={Math.round((scores.skills / maxScores.skills) * 100)}
+              label="Keywords (20%)"
+              delay={0.3}
+            />
+          </div>
+        </div>
+
+        {/* Additional Metrics */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+          <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Additional Insights</h3>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <span className="text-sm font-medium text-gray-600 dark:text-gray-300">ATS Score</span>
+              <span className="text-lg font-bold text-wn-blue">{atsScore || 85}%</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Recruiter Readability</span>
+              <span className="text-lg font-bold text-wn-blue">{recruiterReadability || 78}%</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Overall Score</span>
+              <span className="text-lg font-bold text-wn-blue">{overall || 82}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Career Insights */}
+      {careerInsights && careerInsights.length > 0 && (
+        <div className="bg-wn-blue/5 dark:bg-wn-blue/10 rounded-xl p-6 border border-wn-blue/20">
+          <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-wn-blue" />
+            Career Insights
+          </h3>
+          <div className="space-y-3">
+            {careerInsights.map((insight, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className="flex items-start gap-3"
+              >
+                <Lightbulb className="h-4 w-4 text-wn-blue mt-1 flex-shrink-0" />
+                <span className="text-gray-700 dark:text-gray-300">{insight}</span>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+};
+
+// Detailed Report Tab with bullet-point analysis and line-by-line feedback
+const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
+  bulletAnalysis?: Array<{ bullet: string; score: number; feedback: string; improvements: string[] }>;
+  microPenalties?: number;
+  topFixes?: string[];
+}) => {
+  const defaultBulletAnalysis = [
+    {
+      bullet: "Managed team of 15 engineers",
+      score: 85,
+      feedback: "Strong action verb and quantification",
+      improvements: ["Consider adding specific outcomes achieved"]
+    },
+    {
+      bullet: "Worked on various projects",
+      score: 45,
+      feedback: "Weak verb and lacks specificity",
+      improvements: ["Use stronger action verbs", "Quantify projects and outcomes", "Specify technologies used"]
+    }
+  ];
+
+  const bullets = bulletAnalysis || defaultBulletAnalysis;
+
+  const getScoreColor = (score: number) => {
+    if (score >= 80) return "text-green-600 bg-green-50 border-green-200";
+    if (score >= 60) return "text-yellow-600 bg-yellow-50 border-yellow-200";
+    return "text-red-600 bg-red-50 border-red-200";
+  };
+
+  const getScoreIcon = (score: number) => {
+    if (score >= 80) return "🟢";
+    if (score >= 60) return "🟡";
+    return "🔴";
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-6"
+    >
+      {/* Micro-penalties Summary */}
+      {microPenalties !== undefined && (
+        <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-gray-700 dark:text-gray-300">Total Micro-penalties</span>
+            <span className="text-lg font-bold text-red-600">-{microPenalties} points</span>
+          </div>
+        </div>
+      )}
+
+      {/* Top Fixes */}
+      {topFixes && topFixes.length > 0 && (
+        <div className="bg-wn-blue/5 dark:bg-wn-blue/10 rounded-xl p-6 border border-wn-blue/20">
+          <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+            <Edit3 className="h-5 w-5 text-wn-blue" />
+            Top Priority Fixes
+          </h3>
+          <div className="space-y-2">
+            {topFixes.map((fix, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className="flex items-start gap-3 p-3 bg-white dark:bg-gray-800 rounded-lg"
+              >
+                <span className="text-wn-blue font-bold">{index + 1}.</span>
+                <span className="text-gray-700 dark:text-gray-300">{fix}</span>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Bullet Point Analysis */}
+      <div>
+        <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Line-by-Line Analysis</h3>
+        <div className="space-y-4">
+          {bullets.map((item, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className={`p-4 rounded-lg border ${getScoreColor(item.score)}`}
+            >
+              <div className="flex items-start gap-3 mb-3">
+                <span className="text-xl">{getScoreIcon(item.score)}</span>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-mono text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+                      "{item.bullet}"
+                    </span>
+                    <span className="font-bold text-lg">{item.score}%</span>
+                  </div>
+                  <p className="text-sm mb-2">{item.feedback}</p>
+                  {item.improvements && item.improvements.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-semibold text-gray-500 uppercase">Improvements:</span>
+                      {item.improvements.map((improvement, impIndex) => (
+                        <div key={impIndex} className="text-xs text-gray-600 dark:text-gray-400 ml-4">
+                          • {improvement}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// Resume Preview Tab (placeholder for now)
+const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-6"
+    >
+      <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl">
+        <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Resume Preview</h3>
+        <p className="text-gray-600 dark:text-gray-400 mb-4">
+          Side-by-side comparison of original vs AI-enhanced version
+        </p>
+        <div className="bg-wn-blue/10 border border-wn-blue/20 rounded-lg p-4 max-w-md mx-auto">
+          <p className="text-sm text-wn-blue">Coming Soon: Interactive resume preview with highlighted improvements</p>
+        </div>
+      </div>
+
+      {/* One-Click Rewrites Preview */}
+      {oneClickRewrites && (
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+          <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+            <Edit3 className="h-5 w-5 text-wn-blue" />
+            AI-Enhanced Suggestions
+          </h3>
+          {oneClickRewrites.summary && (
+            <div className="mb-4">
+              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Enhanced Summary:</span>
+              <p className="mt-1 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">{oneClickRewrites.summary}</p>
+            </div>
+          )}
+          {oneClickRewrites.weakBullets && oneClickRewrites.weakBullets.length > 0 && (
+            <div>
+              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Improved Bullet Points:</span>
+              <div className="mt-2 space-y-2">
+                {oneClickRewrites.weakBullets.map((bullet: string, index: number) => (
+                  <div key={index} className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border-l-4 border-green-500">
+                    <p className="text-sm">{bullet}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </motion.div>
+  );
+};
+
+// ATS Match Tab
+const ATSMatchTab = ({ keywords, atsScore, recruiterReadability, jobAlignment }: {
+  keywords?: { present?: string[]; missing?: string[]; density?: number };
+  atsScore?: number;
+  recruiterReadability?: number;
+  jobAlignment?: any;
+}) => {
+  const defaultKeywords = {
+    present: ["Experience", "Skills", "Education", "Professional"],
+    missing: ["Cloud Computing", "Agile", "Analytics", "Leadership"],
+    density: 3.2
+  };
+
+  const displayKeywords = keywords || defaultKeywords;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-6"
+    >
+      {/* ATS Metrics */}
+      <div className="grid md:grid-cols-3 gap-4">
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 text-center">
+          <Target className="h-8 w-8 text-wn-blue mx-auto mb-2" />
+          <div className="text-2xl font-bold text-wn-blue">{atsScore || 85}%</div>
+          <div className="text-sm text-gray-600 dark:text-gray-400">ATS Score</div>
+        </div>
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 text-center">
+          <Eye className="h-8 w-8 text-wn-blue mx-auto mb-2" />
+          <div className="text-2xl font-bold text-wn-blue">{recruiterReadability || 78}%</div>
+          <div className="text-sm text-gray-600 dark:text-gray-400">Readability</div>
+        </div>
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 text-center">
+          <BarChart3 className="h-8 w-8 text-wn-blue mx-auto mb-2" />
+          <div className="text-2xl font-bold text-wn-blue">{displayKeywords.density?.toFixed(1) || "3.2"}%</div>
+          <div className="text-sm text-gray-600 dark:text-gray-400">Keyword Density</div>
+        </div>
+      </div>
+
+      {/* Job Alignment (if available) */}
+      {jobAlignment && (
+        <div className="bg-wn-blue/5 dark:bg-wn-blue/10 rounded-xl p-6 border border-wn-blue/20">
+          <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+            <Target className="h-5 w-5 text-wn-blue" />
+            Job Alignment Score: {jobAlignment.fitScore || 75}%
+          </h3>
+          
+          {jobAlignment.matchedRequirements && jobAlignment.matchedRequirements.length > 0 && (
+            <div className="mb-4">
+              <h4 className="font-medium mb-2 text-green-700 dark:text-green-300">Matched Requirements:</h4>
+              <div className="flex flex-wrap gap-2">
+                {jobAlignment.matchedRequirements.map((req: string, index: number) => (
+                  <span key={index} className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm">
+                    {req}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {jobAlignment.missingRequirements && jobAlignment.missingRequirements.length > 0 && (
+            <div>
+              <h4 className="font-medium mb-2 text-red-700 dark:text-red-300">Missing Requirements:</h4>
+              <div className="flex flex-wrap gap-2">
+                {jobAlignment.missingRequirements.map((req: string, index: number) => (
+                  <span key={index} className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-full text-sm">
+                    {req}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Keywords Analysis */}
+      <div className="space-y-4">
+        <div>
+          <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Found Keywords</h4>
+          <div className="flex flex-wrap gap-2">
+            {displayKeywords.present?.map((keyword, index) => (
+              <motion.span
+                key={index}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: index * 0.1 }}
+                className="px-3 py-1 bg-wn-green/20 text-wn-green rounded-full text-sm font-medium"
+              >
+                {keyword}
+              </motion.span>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Missing Keywords</h4>
+          <div className="flex flex-wrap gap-2">
+            {displayKeywords.missing?.map((keyword, index) => (
+              <motion.span
+                key={index}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: index * 0.1 + 0.4 }}
+                className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-full text-sm font-medium"
+              >
+                {keyword}
+              </motion.span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// Legacy tab components (keeping for backward compatibility)
 const StrengthsTab = ({ strengths }: { strengths?: string[] }) => {
   const defaultStrengths = [
     "Well-structured professional format",
@@ -265,7 +650,7 @@ const RecommendationsTab = ({ recommendations }: { recommendations?: Array<{ cat
 };
 
 export default function AICareerOptimizerResults() {
-  const [activeTab, setActiveTab] = useState('strengths');
+  const [activeTab, setActiveTab] = useState('overview');
   const [analysisResults, setAnalysisResults] = useState<any>(null);
   const [, navigate] = useLocation();
   const { toast } = useToast();
@@ -323,10 +708,11 @@ export default function AICareerOptimizerResults() {
   const readinessLevel = getReadinessLevel(analysisResults.overall || 82);
 
   const tabs = [
-    { id: 'strengths', label: 'Strengths', icon: CheckCircle },
-    { id: 'improvements', label: 'Improvements', icon: AlertTriangle },
-    { id: 'keywords', label: 'Keywords', icon: Star },
-    { id: 'recommendations', label: 'Recommendations', icon: Users }
+    { id: 'overview', label: 'Overview', icon: BarChart3 },
+    { id: 'detailed', label: 'Detailed Report', icon: FileText },
+    { id: 'preview', label: 'Resume Preview', icon: Eye },
+    { id: 'ats', label: 'ATS Match', icon: Target },
+    { id: 'recommendations', label: 'Recommendations', icon: Lightbulb }
   ];
 
   const handleShare = () => {
@@ -529,12 +915,40 @@ export default function AICareerOptimizerResults() {
               })}
             </div>
 
-              {/* Tab Content */}
+              {/* Enhanced Tab Content */}
               <div className="min-h-[300px]">
-                {activeTab === 'strengths' && <StrengthsTab strengths={analysisResults.strengths} />}
-                {activeTab === 'improvements' && <ImprovementsTab improvements={analysisResults.improvements} />}
-                {activeTab === 'keywords' && <KeywordsTab keywords={analysisResults.keywords} />}
-                {activeTab === 'recommendations' && <RecommendationsTab recommendations={analysisResults.recommendations} />}
+                {activeTab === 'overview' && (
+                  <OverviewTab
+                    breakdown={analysisResults.breakdown}
+                    overall={analysisResults.overall}
+                    atsScore={analysisResults.atsScore}
+                    recruiterReadability={analysisResults.recruiterReadability}
+                    careerInsights={analysisResults.careerInsights}
+                  />
+                )}
+                {activeTab === 'detailed' && (
+                  <DetailedReportTab
+                    bulletAnalysis={analysisResults.bulletAnalysis}
+                    microPenalties={analysisResults.microPenalties}
+                    topFixes={analysisResults.topFixes}
+                  />
+                )}
+                {activeTab === 'preview' && (
+                  <ResumePreviewTab
+                    oneClickRewrites={analysisResults.oneClickRewrites}
+                  />
+                )}
+                {activeTab === 'ats' && (
+                  <ATSMatchTab
+                    keywords={analysisResults.keywords}
+                    atsScore={analysisResults.atsScore}
+                    recruiterReadability={analysisResults.recruiterReadability}
+                    jobAlignment={analysisResults.jobAlignment}
+                  />
+                )}
+                {activeTab === 'recommendations' && (
+                  <RecommendationsTab recommendations={analysisResults.recommendations} />
+                )}
               </div>
             </motion.div>
           )}
