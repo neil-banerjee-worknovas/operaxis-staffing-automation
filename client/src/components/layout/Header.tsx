@@ -6,6 +6,7 @@ const nav = [
   { to: "/employers", label: "For Employers" },
   { to: "/candidates", label: "For Candidates" },
   { to: "/services", label: "Services" },
+  { to: "/ats-scanner", label: "ATS Scanner" },
   { to: "/case-studies", label: "Case Studies" },
   { to: "/jobs", label: "Jobs" },
   { to: "/about", label: "About" },
