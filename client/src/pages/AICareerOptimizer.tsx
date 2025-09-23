@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
-import { Upload, X, FileText, Sparkles, CheckCircle, Activity } from "lucide-react";
+import { Upload, X, FileText, Sparkles, CheckCircle, Activity, XCircle } from "lucide-react";
 import Button from "@/components/ui/button";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -276,7 +276,7 @@ const ProgressTopBar = ({ isVisible }: { isVisible: boolean }) => {
   );
 };
 
-// Analysis steps for step-by-step simulation (18 steps as specified)
+// Analysis steps for real-time progress tracking (17 steps as specified)
 const ANALYSIS_STEPS = [
   "Loading your resume...",
   "Parsing your resume...",
@@ -306,6 +306,10 @@ const StepByStepLoader = ({ currentStep, progress }: {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center"
+      role="alertdialog"
+      aria-live="polite"
+      aria-labelledby="analysis-title"
+      aria-describedby="analysis-progress"
     >
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
@@ -338,9 +342,19 @@ const StepByStepLoader = ({ currentStep, progress }: {
           />
         </div>
 
+        {/* Analysis Title */}
+        <h2 id="analysis-title" className="text-xl font-semibold text-gray-900 dark:text-white text-center mb-2">
+          Analyzing your resume
+        </h2>
+
         {/* Step Counter */}
-        <div className="text-center text-sm text-gray-500 mb-4">
+        <div id="analysis-progress" className="text-center text-sm text-gray-500 mb-4">
           Step {currentStep + 1} of {ANALYSIS_STEPS.length}
+        </div>
+
+        {/* Screen Reader Announcement */}
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          Step {currentStep + 1} of {ANALYSIS_STEPS.length}: {ANALYSIS_STEPS[currentStep] || 'Processing...'}
         </div>
 
         {/* Scrolling Steps List */}
@@ -392,11 +406,77 @@ const StepByStepLoader = ({ currentStep, progress }: {
   );
 };
 
+// Honest Error Screen (no retry gimmicks, just server truth)
+const AnalysisErrorScreen = ({ 
+  errorMessage, 
+  onClose, 
+  onTryAgain 
+}: { 
+  errorMessage: string; 
+  onClose: () => void; 
+  onTryAgain: () => void; 
+}) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center"
+      role="alertdialog"
+      aria-live="polite"
+      aria-labelledby="error-title"
+      aria-describedby="error-message"
+    >
+      <motion.div
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 max-w-lg w-full mx-4"
+      >
+        {/* Error Icon */}
+        <div className="w-16 h-16 mx-auto mb-6 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center">
+          <XCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
+        </div>
+
+        {/* Error Title */}
+        <h2 id="error-title" className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-4">
+          Analysis failed
+        </h2>
+
+        {/* Error Message */}
+        <p id="error-message" className="text-gray-600 dark:text-gray-300 text-center mb-8 leading-relaxed">
+          {errorMessage}
+        </p>
+
+        {/* Action Buttons */}
+        <div className="flex gap-3 justify-center">
+          <Button 
+            variant="outline" 
+            onClick={onClose}
+            data-testid="button-close-error"
+          >
+            Close
+          </Button>
+          <Button 
+            onClick={onTryAgain}
+            data-testid="button-try-again"
+            className="bg-wn-blue hover:bg-wn-blue/90"
+          >
+            Try again
+          </Button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
 export default function AICareerOptimizer() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [currentAnalysisStep, setCurrentAnalysisStep] = useState(0);
   const [analysisProgress, setAnalysisProgress] = useState(0);
+  const [errorState, setErrorState] = useState<{
+    hasError: boolean;
+    message: string;
+  }>({ hasError: false, message: '' });
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
@@ -408,33 +488,85 @@ export default function AICareerOptimizer() {
     setSelectedFile(null);
   };
 
-  // Simulate step-by-step analysis with realistic timing
-  const simulateAnalysisSteps = async (): Promise<void> => {
-    return new Promise((resolve) => {
-      let stepIndex = 0;
+  // Error screen handlers
+  const handleCloseError = () => {
+    setErrorState({ hasError: false, message: '' });
+    setIsLoading(false);
+    setCurrentAnalysisStep(0);
+    setAnalysisProgress(0);
+  };
+
+  const handleTryAgain = () => {
+    setErrorState({ hasError: false, message: '' });
+    setIsLoading(false);
+    setCurrentAnalysisStep(0);
+    setAnalysisProgress(0);
+    // Re-trigger analysis if file is selected
+    if (selectedFile) {
+      handleAnalyze();
+    }
+  };
+
+  // Real progress tracking via Server-Sent Events
+  const trackAnalysisProgress = async (rid: string): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      const eventSource = new EventSource(`/api/optimizer/stream?rid=${rid}`);
+      let completedSteps = 0;
+      const stepStates: { [key: number]: 'pending' | 'running' | 'done' | 'error' } = {};
       
-      const nextStep = () => {
-        if (stepIndex < ANALYSIS_STEPS.length) {
-          setCurrentAnalysisStep(stepIndex);
-          setAnalysisProgress((stepIndex / ANALYSIS_STEPS.length) * 100);
+      // Initialize all steps as pending
+      for (let i = 0; i < ANALYSIS_STEPS.length; i++) {
+        stepStates[i] = 'pending';
+      }
+
+      eventSource.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
           
-          // Variable timing: 1-2 seconds per step (consistent for all steps)
-          const stepDuration = Math.random() * 1000 + 1000; // 1000-2000ms range
+          if (data.type === 'connected') {
+            console.log('SSE connected for RID:', data.rid);
+            return;
+          }
+
+          const { index, status } = data;
           
-          setTimeout(() => {
-            stepIndex++;
-            if (stepIndex < ANALYSIS_STEPS.length) {
-              nextStep();
-            } else {
-              // Final step - complete
-              setAnalysisProgress(100);
-              setTimeout(resolve, 500);
+          if (index >= 0 && index < ANALYSIS_STEPS.length) {
+            stepStates[index] = status;
+            
+            if (status === 'running') {
+              setCurrentAnalysisStep(index);
+            } else if (status === 'done') {
+              completedSteps = Object.values(stepStates).filter(s => s === 'done').length;
+              setAnalysisProgress((completedSteps / ANALYSIS_STEPS.length) * 100);
+              
+              // If all steps are complete, resolve
+              if (completedSteps === ANALYSIS_STEPS.length) {
+                eventSource.close();
+                resolve();
+              }
+            } else if (status === 'error') {
+              eventSource.close();
+              reject(new Error(data.message || 'Analysis step failed'));
             }
-          }, stepDuration);
+          }
+        } catch (error) {
+          console.error('Error parsing SSE data:', error);
         }
       };
-      
-      nextStep();
+
+      eventSource.onerror = (error) => {
+        console.error('SSE connection error:', error);
+        eventSource.close();
+        reject(new Error('Connection to progress stream failed'));
+      };
+
+      // Timeout after 2 minutes if no progress
+      setTimeout(() => {
+        if (completedSteps < ANALYSIS_STEPS.length) {
+          eventSource.close();
+          reject(new Error('Analysis timeout - no progress received'));
+        }
+      }, 120000);
     });
   };
 
@@ -453,44 +585,55 @@ export default function AICareerOptimizer() {
     setAnalysisProgress(0);
 
     try {
-      // Start the step-by-step simulation
-      const simulationPromise = simulateAnalysisSteps();
-      
       // Start the actual API call
       const formData = new FormData();
       formData.append('file', selectedFile);
 
-      const apiPromise = fetch('/api/optimizer/analyze', {
+      const response = await fetch('/api/optimizer/analyze', {
         method: 'POST',
         body: formData,
       });
 
-      // Wait for both simulation and API call to complete
-      // Ensure simulation runs for at least the minimum time
-      const [, response] = await Promise.all([simulationPromise, apiPromise]);
-
       if (!response.ok) {
-        throw new Error('Analysis failed');
+        const errorData = await response.json().catch(() => ({ message: 'Analysis failed' }));
+        throw new Error(errorData.message || 'Analysis failed');
       }
 
       const result = await response.json();
       
-      // Store results in sessionStorage for the results page to access
-      sessionStorage.setItem(`optimizer_results_${result.rid}`, JSON.stringify(result));
-      
-      // Navigate to results page with the RID
-      navigate(`/optimizer/results?rid=${result.rid}`);
-    } catch (error) {
+      // Start real-time progress tracking if we got a valid RID
+      if (result.rid) {
+        // Run progress tracking concurrently with storing results
+        await trackAnalysisProgress(result.rid);
+        
+        // Store results in sessionStorage for the results page to access
+        sessionStorage.setItem(`optimizer_results_${result.rid}`, JSON.stringify(result));
+        
+        // Navigate to results page with the RID
+        navigate(`/optimizer/results?rid=${result.rid}`);
+      } else {
+        // Handle special cases like document rejection
+        if (result.documentType === "other") {
+          setErrorState({
+            hasError: true,
+            message: result.message || "Please upload a resume (PDF/DOCX/TXT)."
+          });
+          setIsLoading(false);
+        } else {
+          throw new Error('Invalid response: missing RID');
+        }
+      }
+    } catch (error: any) {
       console.error('Analysis error:', error);
-      toast({
-        title: "Analysis Failed",
-        description: "There was an error analyzing your resume. Please try again.",
-        variant: "destructive",
+      
+      // Show honest error screen with server message (no retry gimmicks)
+      const errorMessage = error.message || "There was an error analyzing your resume. Please try again.";
+      
+      setErrorState({
+        hasError: true,
+        message: errorMessage
       });
-    } finally {
       setIsLoading(false);
-      setCurrentAnalysisStep(0);
-      setAnalysisProgress(0);
     }
   };
 
@@ -501,10 +644,21 @@ export default function AICareerOptimizer() {
       
       {/* Step-by-Step Loading Animation */}
       <AnimatePresence>
-        {isLoading && (
+        {isLoading && !errorState.hasError && (
           <StepByStepLoader
             currentStep={currentAnalysisStep}
             progress={analysisProgress}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Honest Error Screen */}
+      <AnimatePresence>
+        {errorState.hasError && (
+          <AnalysisErrorScreen
+            errorMessage={errorState.message}
+            onClose={handleCloseError}
+            onTryAgain={handleTryAgain}
           />
         )}
       </AnimatePresence>
