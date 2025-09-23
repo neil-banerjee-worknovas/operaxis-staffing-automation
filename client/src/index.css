@@ -4,70 +4,70 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(220, 40%, 96%);
-  --foreground: hsl(220, 40%, 8%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(220, 40%, 8%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(220, 40%, 8%);
-  --primary: hsl(210, 100%, 15%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(175, 60%, 45%);
-  --secondary-foreground: hsl(0, 0%, 100%);
-  --muted: hsl(220, 20%, 95%);
-  --muted-foreground: hsl(220, 20%, 45%);
-  --accent: hsl(210, 100%, 15%);
-  --accent-foreground: hsl(0, 0%, 100%);
-  --destructive: hsl(0, 84%, 60%);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(220, 20%, 90%);
-  --input: hsl(220, 20%, 95%);
-  --ring: hsl(210, 100%, 15%);
-  --chart-1: hsl(210, 100%, 15%);
-  --chart-2: hsl(175, 60%, 45%);
-  --chart-3: hsl(43, 96%, 56%);
-  --chart-4: hsl(220, 20%, 45%);
-  --chart-5: hsl(220, 40%, 8%);
-  --sidebar: hsl(0, 0%, 100%);
-  --sidebar-foreground: hsl(220, 40%, 8%);
-  --sidebar-primary: hsl(210, 100%, 15%);
-  --sidebar-primary-foreground: hsl(0, 0%, 100%);
-  --sidebar-accent: hsl(220, 20%, 95%);
-  --sidebar-accent-foreground: hsl(210, 100%, 15%);
-  --sidebar-border: hsl(220, 20%, 90%);
-  --sidebar-ring: hsl(210, 100%, 15%);
+  --background: hsl(0, 0%, 100%);          /* Pure white */
+  --foreground: hsl(0, 0%, 0%);            /* Pure black */
+  --card: hsl(0, 0%, 100%);                /* Pure white cards */
+  --card-foreground: hsl(0, 0%, 0%);       /* Black text on cards */
+  --popover: hsl(0, 0%, 100%);             /* White popovers */
+  --popover-foreground: hsl(0, 0%, 0%);    /* Black text in popovers */
+  --primary: hsl(215, 87%, 35%);           /* Brand blue: #0D47A1 */
+  --primary-foreground: hsl(0, 0%, 100%);  /* White text on blue */
+  --secondary: hsl(0, 0%, 0%);             /* Black secondary */
+  --secondary-foreground: hsl(0, 0%, 100%); /* White text on black */
+  --muted: hsl(215, 87%, 97%);             /* Very light brand blue */
+  --muted-foreground: hsl(215, 87%, 35%);  /* Brand blue text */
+  --accent: hsl(215, 87%, 35%);            /* Brand blue accent */
+  --accent-foreground: hsl(0, 0%, 100%);   /* White text on accent */
+  --destructive: hsl(215, 87%, 35%);       /* Brand blue for destructive */
+  --destructive-foreground: hsl(0, 0%, 100%); /* White text */
+  --border: hsl(215, 87%, 90%);            /* Light brand blue border */
+  --input: hsl(215, 87%, 95%);             /* Very light brand blue input */
+  --ring: hsl(215, 87%, 35%);              /* Brand blue focus ring */
+  --chart-1: hsl(215, 87%, 35%);           /* Brand blue */
+  --chart-2: hsl(0, 0%, 0%);               /* Black */
+  --chart-3: hsl(0, 0%, 100%);             /* White */
+  --chart-4: hsl(215, 87%, 60%);           /* Lighter brand blue */
+  --chart-5: hsl(215, 87%, 20%);           /* Darker brand blue */
+  --sidebar: hsl(0, 0%, 100%);             /* White sidebar */
+  --sidebar-foreground: hsl(0, 0%, 0%);    /* Black sidebar text */
+  --sidebar-primary: hsl(215, 87%, 35%);   /* Brand blue sidebar primary */
+  --sidebar-primary-foreground: hsl(0, 0%, 100%); /* White text */
+  --sidebar-accent: hsl(215, 87%, 95%);    /* Light brand blue accent */
+  --sidebar-accent-foreground: hsl(215, 87%, 35%); /* Brand blue text */
+  --sidebar-border: hsl(215, 87%, 90%);    /* Light brand blue border */
+  --sidebar-ring: hsl(215, 87%, 35%);      /* Brand blue ring */
   --font-sans: 'Inter', sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
   --font-sora: 'Sora', sans-serif;
   --radius: 1.3rem;
-  --navy: hsl(210, 70%, 14%);
-  --teal: hsl(175, 82%, 45%);
-  --charcoal: hsl(220, 22%, 10%);
-  --porcelain: hsl(216, 33%, 97%);
-  --amber: hsl(43, 96%, 56%);
+  --navy: hsl(215, 87%, 35%);              /* FIXED: Brand blue */
+  --teal: hsl(215, 87%, 35%);              /* FIXED: Brand blue instead of teal */
+  --charcoal: hsl(0, 0%, 0%);              /* FIXED: Pure black */
+  --porcelain: hsl(0, 0%, 100%);           /* FIXED: Pure white */
+  --amber: hsl(215, 87%, 35%);             /* FIXED: Brand blue instead of amber */
 }
 
 .dark {
-  --background: hsl(0, 0%, 0%);
-  --foreground: hsl(200, 6.6667%, 91.1765%);
-  --card: hsl(228, 9.8039%, 10%);
-  --card-foreground: hsl(0, 0%, 85.0980%);
-  --popover: hsl(0, 0%, 0%);
-  --popover-foreground: hsl(200, 6.6667%, 91.1765%);
-  --primary: hsl(203.7736, 87.6033%, 52.5490%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(195, 15.3846%, 94.9020%);
-  --secondary-foreground: hsl(210, 25%, 7.8431%);
-  --muted: hsl(0, 0%, 9.4118%);
-  --muted-foreground: hsl(210, 3.3898%, 46.2745%);
-  --accent: hsl(205.7143, 70%, 7.8431%);
-  --accent-foreground: hsl(203.7736, 87.6033%, 52.5490%);
-  --destructive: hsl(356.3033, 90.5579%, 54.3137%);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(210, 5.2632%, 14.9020%);
-  --input: hsl(207.6923, 27.6596%, 18.4314%);
-  --ring: hsl(202.8169, 89.1213%, 53.1373%);
+  --background: hsl(0, 0%, 0%);            /* Black background in dark mode */
+  --foreground: hsl(0, 0%, 100%);          /* White text in dark mode */
+  --card: hsl(0, 0%, 5%);                  /* Very dark cards */
+  --card-foreground: hsl(0, 0%, 100%);     /* White text on dark cards */
+  --popover: hsl(0, 0%, 0%);               /* Black popovers */
+  --popover-foreground: hsl(0, 0%, 100%);  /* White text in popovers */
+  --primary: hsl(215, 87%, 35%);           /* Brand blue stays same */
+  --primary-foreground: hsl(0, 0%, 100%);  /* White text on blue */
+  --secondary: hsl(0, 0%, 10%);            /* Dark gray secondary */
+  --secondary-foreground: hsl(0, 0%, 100%); /* White text */
+  --muted: hsl(0, 0%, 10%);                /* Dark muted */
+  --muted-foreground: hsl(215, 87%, 70%);  /* Light brand blue text */
+  --accent: hsl(215, 87%, 40%);            /* Slightly lighter brand blue */
+  --accent-foreground: hsl(0, 0%, 100%);   /* White text */
+  --destructive: hsl(215, 87%, 35%);       /* Brand blue destructive */
+  --destructive-foreground: hsl(0, 0%, 100%); /* White text */
+  --border: hsl(0, 0%, 15%);               /* Dark border */
+  --input: hsl(0, 0%, 20%);                /* Dark input */
+  --ring: hsl(215, 87%, 50%);              /* Lighter brand blue ring */
 }
 
 @layer components {
@@ -92,14 +92,14 @@
 
 @layer utilities {
   .gradient-bg {
-    background: linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--teal)) 100%);
+    background: linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%); /* FIXED: Brand blue gradient */
   }
 
   .constellation-bg {
     background-image: 
-      radial-gradient(circle at 20% 50%, rgba(26, 198, 178, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(26, 198, 178, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 40% 80%, rgba(26, 198, 178, 0.1) 0%, transparent 50%);
+      radial-gradient(circle at 20% 50%, rgba(13, 71, 161, 0.1) 0%, transparent 50%),  /* FIXED: Brand blue */
+      radial-gradient(circle at 80% 20%, rgba(13, 71, 161, 0.1) 0%, transparent 50%),  /* FIXED: Brand blue */
+      radial-gradient(circle at 40% 80%, rgba(13, 71, 161, 0.1) 0%, transparent 50%);  /* FIXED: Brand blue */
   }
 
   .animate-float {

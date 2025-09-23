@@ -66,34 +66,37 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
+        // BRAND-COMPLIANT WORKNOVAS COLORS
         wn: {
-          blue: '#246BFD',
-          text: '#0B0F19',
-          subtle: '#4B5563',
-          surface: '#FFFFFF',
-          border: '#E5E7EB',
-          mute: '#F3F4F6',
-          green: '#22C55E',
+          blue: '#0D47A1',        // FIXED: Now matches brand
+          text: '#000000',     // FIXED: Pure black
+          subtle: 'rgba(13, 71, 161, 0.6)',           // Brand blue with opacity
+          surface: '#FFFFFF',           // FIXED: Pure white
+          border: 'rgba(13, 71, 161, 0.2)',           // Brand blue border
+          mute: 'rgba(13, 71, 161, 0.05)',            // Very light brand blue
+          green: '#0D47A1',       // FIXED: Use brand blue instead
         },
+        // BRAND-COMPLIANT COLOR SCALE
         brand: {
-          50: "#EAF2FE",
-          100: "#D6E4FD",
-          200: "#AFC8FB",
-          300: "#89ACF8",
-          400: "#5D8AF2",
-          500: "#2F6AEC",
-          600: "#0A5CD7",  // Primary Blue
-          700: "#0747AF",  // Deep Blue
-          800: "#053680",
-          900: "#032657"
+          50: "rgba(13, 71, 161, 0.05)",   // Very light blue
+          100: "rgba(13, 71, 161, 0.1)",   // Light blue
+          200: "rgba(13, 71, 161, 0.2)",   // Light blue
+          300: "rgba(13, 71, 161, 0.3)",   // Medium light blue
+          400: "rgba(13, 71, 161, 0.6)",   // Medium blue
+          500: "rgba(13, 71, 161, 0.8)",   // Strong blue
+          600: "#0D47A1",  // FIXED: Exact brand blue
+          700: "rgba(13, 71, 161, 1.2)",   // Darker blue (computed)
+          800: "rgba(10, 57, 129, 1)",     // Much darker blue
+          900: "rgba(8, 47, 107, 1)"       // Darkest blue
         },
-        ink: "#101318",        // Black / body text
-        white: "#FFFFFF",
-        surface: "#F5F7F9",    // section/card bg
-        line: "#E6EAF0",       // borders
-        success: "#1BAA5A",
-        warning: "#F59E0B",
-        danger: "#E11D48",
+        // SIMPLIFIED BRAND SYSTEM
+        ink: "#000000",     // FIXED: Pure black
+        white: "#FFFFFF",            // Pure white
+        surface: "#FFFFFF",          // FIXED: White surfaces
+        line: "rgba(13, 71, 161, 0.2)",            // Brand blue borders
+        success: "#0D47A1",    // FIXED: Use brand blue
+        warning: "rgba(13, 71, 161, 0.8)",         // Brand blue for warnings
+        danger: "#0D47A1",     // FIXED: Use brand blue
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
