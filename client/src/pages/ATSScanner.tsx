@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -59,7 +59,7 @@ export default function ATSScanner() {
   const [jobDescription, setJobDescription] = useState("");
   const [fileName, setFileName] = useState("");
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
-  const navigate = useNavigate();
+  const [, setLocation] = useLocation();
 
   const scanMutation = useMutation({
     mutationFn: async (data: { resumeText: string; jobDescription?: string; fileName?: string }) => {

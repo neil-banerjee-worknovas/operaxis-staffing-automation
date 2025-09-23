@@ -18,7 +18,7 @@ import {
   Share,
   AlertCircle
 } from "lucide-react";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 
 interface ATSAnalysis {
   overallScore: number;
@@ -57,7 +57,7 @@ export default function ATSReport() {
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const navigate = useNavigate();
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
     if (match && params?.slug) {
@@ -137,7 +137,7 @@ export default function ATSReport() {
           </AlertDescription>
         </Alert>
         <div className="mt-6 text-center">
-          <Button onClick={() => navigate("/ats-scanner")} variant="outline">
+          <Button onClick={() => setLocation("/ats-scanner")} variant="outline">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Try ATS Scanner
           </Button>
@@ -163,7 +163,7 @@ export default function ATSReport() {
               <Share className="w-4 h-4 mr-2" />
               Share Report
             </Button>
-            <Button onClick={() => navigate("/ats-scanner")} variant="outline" size="sm" data-testid="button-new-scan">
+            <Button onClick={() => setLocation("/ats-scanner")} variant="outline" size="sm" data-testid="button-new-scan">
               <FileText className="w-4 h-4 mr-2" />
               Scan New Resume
             </Button>
@@ -343,7 +343,7 @@ export default function ATSReport() {
             <p className="text-muted-foreground mb-4">
               Get AI-powered resume writing, cover letter generation, and LinkedIn optimization
             </p>
-            <Button onClick={() => navigate("/signup")} size="lg" data-testid="button-upgrade-cta">
+            <Button onClick={() => setLocation("/signup")} size="lg" data-testid="button-upgrade-cta">
               Upgrade with AI Career Tools
             </Button>
           </div>
