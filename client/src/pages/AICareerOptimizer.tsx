@@ -7,6 +7,21 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { useToast } from "@/hooks/use-toast";
 
+// Motion preferences utility
+const getReducedMotionVariants = () => {
+  const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  
+  if (isReducedMotion) {
+    return {
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      transition: { duration: 0.3 }
+    };
+  }
+  
+  return null; // Use default animation variants
+};
+
 const ParallaxHero = () => {
   return (
     <motion.div 
