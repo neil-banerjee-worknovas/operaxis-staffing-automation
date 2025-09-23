@@ -466,6 +466,15 @@ export const atsScans = pgTable("ats_scans", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// AI Career Optimizer scans (simplified version with fixed score)
+export const optimizerScans = pgTable("optimizer_scans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`), // This is the 'rid'
+  filename: text("filename").notNull(),
+  mimeType: text("mime_type").notNull(),
+  fileSize: integer("file_size").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // AI-generated documents (resumes, cover letters)
 export const aiDocuments = pgTable("ai_documents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -804,6 +813,11 @@ export const insertUsageLogSchema = createInsertSchema(usageLog).omit({
   createdAt: true,
 });
 
+export const insertOptimizerScanSchema = createInsertSchema(optimizerScans).omit({
+  id: true,
+  createdAt: true,
+});
+
 // AI Career OS Types
 export type InsertProfile = z.infer<typeof insertProfileSchema>;
 export type Profile = typeof profiles.$inferSelect;
@@ -837,3 +851,6 @@ export type Subscription = typeof subscriptions.$inferSelect;
 
 export type InsertUsageLog = z.infer<typeof insertUsageLogSchema>;
 export type UsageLog = typeof usageLog.$inferSelect;
+
+export type InsertOptimizerScan = z.infer<typeof insertOptimizerScanSchema>;
+export type OptimizerScan = typeof optimizerScans.$inferSelect;

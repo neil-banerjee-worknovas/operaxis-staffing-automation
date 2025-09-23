@@ -4,7 +4,7 @@ import {
   candidateStories, blogPosts,
   // AI Career OS Tables
   profiles, authTokens, sessions, resumes, atsScans, aiDocuments, linkedinOptimizations,
-  interviewSessions, skillAssessments, subscriptions, usageLog,
+  interviewSessions, skillAssessments, subscriptions, usageLog, optimizerScans,
   type User, type InsertUser, type Service, type InsertService,
   type Specialty, type InsertSpecialty, type Logo, type InsertLogo,
   type Testimonial, type InsertTestimonial, type CaseStudy, type InsertCaseStudy,
@@ -19,7 +19,8 @@ import {
   type AtsScan, type InsertAtsScan, type AiDocument, type InsertAiDocument,
   type LinkedinOptimization, type InsertLinkedinOptimization,
   type InterviewSession, type InsertInterviewSession, type SkillAssessment, type InsertSkillAssessment,
-  type Subscription, type InsertSubscription, type UsageLog, type InsertUsageLog
+  type Subscription, type InsertSubscription, type UsageLog, type InsertUsageLog,
+  type OptimizerScan, type InsertOptimizerScan
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, like, or, sql } from "drizzle-orm";
@@ -118,6 +119,10 @@ export interface IStorage {
   getAtsScan(id: string): Promise<AtsScan | undefined>;
   getAtsScansByProfile(profileId: string): Promise<AtsScan[]>;
   getAtsScanBySlug(slug: string): Promise<AtsScan | undefined>;
+  
+  // AI Career Optimizer Scan methods
+  createOptimizerScan(scan: InsertOptimizerScan): Promise<OptimizerScan>;
+  getOptimizerScan(id: string): Promise<OptimizerScan | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -470,6 +475,17 @@ export class DatabaseStorage implements IStorage {
   async getAtsScanBySlug(slug: string): Promise<AtsScan | undefined> {
     const [scan] = await db.select().from(atsScans)
       .where(eq(atsScans.shareableSlug, slug));
+    return scan || undefined;
+  }
+
+  // AI Career Optimizer Scan methods
+  async createOptimizerScan(insertScan: InsertOptimizerScan): Promise<OptimizerScan> {
+    const [scan] = await db.insert(optimizerScans).values(insertScan).returning();
+    return scan;
+  }
+
+  async getOptimizerScan(id: string): Promise<OptimizerScan | undefined> {
+    const [scan] = await db.select().from(optimizerScans).where(eq(optimizerScans.id, id));
     return scan || undefined;
   }
 }
