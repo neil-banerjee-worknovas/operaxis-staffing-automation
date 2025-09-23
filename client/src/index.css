@@ -70,6 +70,12 @@
   --ring: hsl(202.8169, 89.1213%, 53.1373%);
 }
 
+@layer components {
+  .btn-primary {
+    @apply bg-wn-blue text-white hover:opacity-90 active:opacity-80 focus:ring-2 focus:ring-wn-blue/40 rounded-xl px-5 py-3 font-medium transition-all duration-200;
+  }
+}
+
 @layer base {
   * {
     @apply border-border;

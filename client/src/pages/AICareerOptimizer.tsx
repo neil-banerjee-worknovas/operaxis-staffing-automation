@@ -166,17 +166,14 @@ const AnimatedDropzone = ({ onFileSelect, selectedFile, onRemoveFile }: {
     >
       <motion.div
         className={`
-          relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300
+          relative border-2 border-dashed rounded-2xl p-8 text-center transition-all duration-300
           ${isDragOver 
-            ? 'bg-blue-50 dark:bg-blue-900/20' 
+            ? 'border-wn-blue bg-wn-mute' 
             : selectedFile 
               ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
-              : 'hover:bg-white dark:bg-gray-800'
+              : 'border-wn-blue bg-white hover:bg-wn-mute/50'
           }
         `}
-        style={{
-          borderColor: isDragOver || selectedFile ? (selectedFile ? '#4ade80' : '#246BFD') : '#246BFD'
-        }}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
@@ -236,23 +233,20 @@ const AnimatedDropzone = ({ onFileSelect, selectedFile, onRemoveFile }: {
                 ease: "easeInOut"
               }}
             >
-              <Upload className="h-12 w-12 mx-auto" style={{ color: '#246BFD' }} />
+              <Upload className="h-12 w-12 mx-auto text-wn-blue" />
             </motion.div>
             
             <div>
-              <p className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              <p className="text-lg font-medium text-wn-text mb-2">
                 Drag & drop your resume here
               </p>
-              <p className="text-sm text-gray-500 mb-4">
+              <p className="text-sm text-wn-subtle mb-4">
                 Supports PDF, DOCX, and TXT files
               </p>
               
               <Button
                 onClick={() => fileInputRef.current?.click()}
-                className="text-white"
-                style={{ backgroundColor: '#246BFD' }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1E5AE8'}
-                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#246BFD'}
+                className="btn-primary"
                 data-testid="button-upload"
               >
                 <Upload className="h-4 w-4 mr-2" />
@@ -286,18 +280,7 @@ const AnalyzeButton = ({
         onClick={onClick}
         disabled={disabled || isLoading}
         size="lg"
-        className="text-white disabled:bg-gray-400 px-8 py-4 text-lg font-semibold"
-        style={{ backgroundColor: disabled || isLoading ? '#9CA3AF' : '#246BFD' }}
-        onMouseEnter={(e) => {
-          if (!disabled && !isLoading) {
-            e.currentTarget.style.backgroundColor = '#1E5AE8';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!disabled && !isLoading) {
-            e.currentTarget.style.backgroundColor = '#246BFD';
-          }
-        }}
+        className="btn-primary px-8 py-4 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
         data-testid="button-analyze"
       >
         {isLoading ? (
@@ -329,8 +312,7 @@ const ProgressTopBar = ({ isVisible }: { isVisible: boolean }) => {
     <motion.div
       initial={{ scaleX: 0 }}
       animate={{ scaleX: isVisible ? 1 : 0 }}
-      className="fixed top-0 left-0 right-0 h-1 z-50 origin-left"
-      style={{ backgroundColor: '#246BFD' }}
+      className="fixed top-0 left-0 right-0 h-1 bg-wn-blue z-50 origin-left"
       transition={{ duration: 2, ease: "easeInOut" }}
     />
   );
