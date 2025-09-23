@@ -47,13 +47,21 @@ const ParallaxHero = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
         >
           <motion.h1 
-            className="text-4xl md:text-6xl font-bold text-white mb-6 max-w-4xl mx-auto"
+            className="text-5xl md:text-7xl font-bold text-white mb-4 max-w-4xl mx-auto"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
           >
-            Ensure your resume passes Applicant Tracking Systems with dynamic AI evaluation
+            AI CareerOptimizer
           </motion.h1>
+          <motion.p 
+            className="text-xl md:text-2xl text-white/90 max-w-4xl mx-auto"
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+          >
+            Ensure your resume passes Applicant Tracking Systems with dynamic AI evaluation
+          </motion.p>
         </motion.div>
       </div>
     </motion.div>
