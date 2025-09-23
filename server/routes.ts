@@ -9,7 +9,7 @@ import {
 } from "@shared/schema";
 import { OpenAI } from 'openai';
 import multer from 'multer';
-import { enhanceResumeWithChatGPT } from './services/openai';
+import { enhanceResumeWithChatGPT, enhanceResumeComprehensive } from './services/openai';
 // Removed html-pdf-node - implementing simple text-based PDF approach
 
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -1284,29 +1284,57 @@ Rules:
         return res.status(404).json({ message: "Resume data not found. Please re-upload and analyze first." });
       }
 
-      // Use default values for analysis baseline
-      const currentScore = 75; // Use a reasonable default
-      const weaknesses = {
-        impact: "Need more quantified achievements",
-        brevity: "Some bullet points are too long",
-        style: "Inconsistent formatting and weak action verbs",
-        skills: "Missing relevant keywords for ATS optimization"
-      };
+      // Use comprehensive G-E-K enhancement system for evidence-based improvement
+      const comprehensiveResult = await enhanceResumeComprehensive(optimizerScan.extractedText);
 
-      // Generate enhanced resume using ChatGPT
-      const enhancedResult = await enhanceResumeWithChatGPT(
-        optimizerScan.extractedText,
-        currentScore,
-        weaknesses
-      );
-
-      res.json({
-        enhancedText: enhancedResult.enhancedText,
-        projectedScore: enhancedResult.projectedScore,
-        changes: enhancedResult.changes,
-        originalText: optimizerScan.extractedText,
-        improvements: enhancedResult.improvements
-      });
+      if (comprehensiveResult.success && comprehensiveResult.enhancedResume && comprehensiveResult.evaluation) {
+        // Success: Return enhanced resume with evaluation data
+        res.json({
+          success: true,
+          enhancedText: comprehensiveResult.finalText,
+          projectedScore: comprehensiveResult.evaluation.overall,
+          originalText: optimizerScan.extractedText,
+          subscores: comprehensiveResult.evaluation.subscores,
+          penalties: comprehensiveResult.evaluation.penalties,
+          evidenceFlags: comprehensiveResult.evaluation.evidenceFlags,
+          attempts: comprehensiveResult.attempts,
+          templateCompliant: true,
+          changes: [`Enhanced using evidence-based approach with ${comprehensiveResult.attempts} iteration${comprehensiveResult.attempts === 1 ? '' : 's'}`],
+          improvements: {
+            impact: comprehensiveResult.evaluation.penalties
+              .filter(p => p.type.includes('impact'))
+              .map(p => p.description),
+            brevity: comprehensiveResult.evaluation.penalties
+              .filter(p => p.type.includes('brevity') || p.type.includes('overlong'))
+              .map(p => p.description),
+            style: comprehensiveResult.evaluation.penalties
+              .filter(p => p.type.includes('style') || p.type.includes('weak_verb'))
+              .map(p => p.description),
+            skills: comprehensiveResult.evaluation.penalties
+              .filter(p => p.type.includes('keyword') || p.type.includes('skills'))
+              .map(p => p.description)
+          }
+        });
+      } else {
+        // Partial success or failure: Return best attempt with honest messaging
+        res.json({
+          success: false,
+          enhancedText: optimizerScan.extractedText, // Return original if enhancement failed
+          projectedScore: 75, // Conservative estimate
+          originalText: optimizerScan.extractedText,
+          attempts: comprehensiveResult.attempts,
+          issues: comprehensiveResult.issues,
+          templateCompliant: false,
+          message: "Optimization incomplete; add measurable outcomes to improve score.",
+          changes: ["Unable to enhance without fabricating data - original preserved"],
+          improvements: {
+            impact: ["Add quantified achievements with specific metrics"],
+            brevity: ["Shorten bullet points to 2 lines or less"],
+            style: ["Use stronger action verbs and professional language"],
+            skills: ["Include more relevant technical keywords"]
+          }
+        });
+      }
 
     } catch (error: any) {
       console.error("Enhanced resume generation error:", error);

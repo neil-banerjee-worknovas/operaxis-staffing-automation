@@ -315,8 +315,8 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [enhancedResume, setEnhancedResume] = useState<string | null>(null);
   const [enhancedScore, setEnhancedScore] = useState<number | null>(null);
-  const [highlightedChanges, setHighlightedChanges] = useState<string[]>([]);
   const [originalText, setOriginalText] = useState<string | null>(null);
+  const [comprehensiveResults, setComprehensiveResults] = useState<any>(null);
   const { toast } = useToast();
 
   // Function to generate AI-enhanced resume
@@ -346,13 +346,21 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
       const result = await response.json();
       setEnhancedResume(result.enhancedText);
       setEnhancedScore(result.projectedScore);
-      setHighlightedChanges(result.changes || []);
       setOriginalText(result.originalText);
+      setComprehensiveResults(result);
 
-      toast({
-        title: "Enhanced Resume Generated",
-        description: `Projected score: ${result.projectedScore}/100`,
-      });
+      if (result.success) {
+        toast({
+          title: "Enhanced Resume Generated",
+          description: `Score: ${result.projectedScore}/100 using evidence-based approach`,
+        });
+      } else {
+        toast({
+          title: "Enhancement Completed with Limitations",
+          description: result.message || "Unable to enhance without fabricating data",
+          variant: "default",
+        });
+      }
     } catch (error) {
       console.error('Enhancement error:', error);
       toast({
