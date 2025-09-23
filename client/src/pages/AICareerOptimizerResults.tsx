@@ -214,13 +214,12 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
   const bullets = bulletAnalysis && bulletAnalysis.length > 0 ? bulletAnalysis : defaultBulletAnalysis;
 
   const getStrengthColor = (strength: string) => {
-    if (strength === "strong") return "text-green-600 bg-green-50 border-green-200";   // Strong bullets
-    return "text-red-600 bg-red-50 border-red-200";                                   // Weak bullets
+    if (strength === "strong") return "text-green-600 bg-white border-green-200";   // Strong bullets - no background color
+    return "text-red-600 bg-white border-red-200";                                  // Weak bullets - no background color
   };
 
   const getStrengthIcon = (strength: string) => {
-    if (strength === "strong") return "🟢"; // Strong bullets
-    return "🔴";                            // Weak bullets  
+    return ""; // No emoji icons
   };
 
   return (
@@ -276,7 +275,6 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
               className={`p-4 rounded-lg border ${getStrengthColor(item.strength)}`}
             >
               <div className="flex items-start gap-3 mb-3">
-                <span className="text-xl">{getStrengthIcon(item.strength)}</span>
                 <div className="flex-1">
                   <div className="mb-3">
                     <span className="text-xs font-semibold text-gray-500 uppercase mb-1 block">Original:</span>
