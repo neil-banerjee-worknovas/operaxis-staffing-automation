@@ -68,7 +68,7 @@ Please respond with JSON in this exact format:
 }`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      model: "gpt-4o", // using latest available GPT-4o model
       messages: [
         {
           role: "system",
@@ -135,7 +135,7 @@ Respond with JSON in this format:
 }`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      model: "gpt-4o", // using latest available GPT-4o model
       messages: [
         {
           role: "system",
