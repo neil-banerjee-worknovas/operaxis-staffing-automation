@@ -516,7 +516,229 @@ Make sure the response is valid JSON only.`;
     }
   });
 
-  // AI Career Optimizer endpoint with file upload and fixed score of 88
+  // Document type detection functions
+  function detectResumeSignals(text: string): { signals: number; reasonCodes: string[] } {
+    const reasonCodes: string[] = [];
+    let signals = 0;
+    
+    // 1. Resume section headers (≥2 required)
+    const resumeHeaders = [
+      /\b(experience|work\s+history|employment)\b/i,
+      /\b(education)\b/i,
+      /\b(skills)\b/i,
+      /\b(projects)\b/i,
+      /\b(summary|profile)\b/i,
+      /\b(certifications?)\b/i
+    ];
+    
+    const foundHeaders = resumeHeaders.filter(regex => regex.test(text)).length;
+    if (foundHeaders >= 2) {
+      signals++;
+    } else {
+      reasonCodes.push('INSUFFICIENT_SECTIONS');
+    }
+    
+    // 2. Contact cues (≥2 required)
+    const contactPatterns = [
+      /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/, // email
+      /\b\(?\d{3}\)?[-.]?\d{3}[-.]?\d{4}\b/, // phone
+      /\b(linkedin\.com|github\.com|portfolio)\b/i, // professional links
+      /\b([A-Z][a-z]+,\s*[A-Z]{2}|[A-Z][a-z]+\s+[A-Z][a-z]+)\b/ // city, state or country
+    ];
+    
+    const foundContacts = contactPatterns.filter(regex => regex.test(text)).length;
+    if (foundContacts >= 2) {
+      signals++;
+    } else {
+      reasonCodes.push('INSUFFICIENT_CONTACT');
+    }
+    
+    // 3. Date patterns (≥2 required)
+    const datePatterns = [
+      /\b(20\d{2})\s*[-–—]\s*(20\d{2}|present)\b/i, // YYYY-YYYY or YYYY-Present
+      /\b(0?[1-9]|1[0-2])\/(20\d{2})\s*[-–—]\s*(present|0?[1-9]|1[0-2]\/(20\d{2}))\b/i // MM/YYYY-Present
+    ];
+    
+    const foundDates = datePatterns.filter(regex => regex.test(text)).length;
+    if (foundDates >= 2) {
+      signals++;
+    } else {
+      reasonCodes.push('INSUFFICIENT_DATES');
+    }
+    
+    // 4. Bullet lines OR quantified statements
+    const bulletLines = (text.match(/^\s*[•·*-]\s+/gm) || []).length;
+    const quantifiedStatements = (text.match(/\b\d+(%|\$|yrs?|months?|mo)\b/gi) || []).length;
+    
+    if (bulletLines >= 5 || quantifiedStatements >= 3) {
+      signals++;
+    } else {
+      reasonCodes.push('INSUFFICIENT_BULLETS');
+    }
+    
+    // 5. Check for non-resume indicators (any 2 → reject)
+    const formTerms = [
+      /\b(form|application|payment)\b/gi,
+      /\b(entity\s+file\s*#|type\s+of\s+document|date\s+of\s+receipt)\b/i,
+      /\b(submitter|applicant|office\s+use\s+only)\b/i,
+      /\b(check|money\s+order)\b/i
+    ];
+    
+    const foundFormTerms = formTerms.filter(regex => regex.test(text)).length;
+    if (foundFormTerms >= 2) {
+      reasonCodes.push('FORM_TERMS');
+      signals = 0; // Override - definitely not a resume
+    }
+    
+    // Check for person name/contact in first 20 lines
+    const firstLines = text.split('\n').slice(0, 20).join('\n');
+    const hasPersonalInfo = /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/.test(firstLines) ||
+                          /\b\(?\d{3}\)?[-.]?\d{3}[-.]?\d{4}\b/.test(firstLines);
+    
+    if (!hasPersonalInfo) {
+      reasonCodes.push('NO_PERSONAL_INFO');
+    }
+    
+    return { signals, reasonCodes };
+  }
+  
+  function analyzeResume(text: string): any {
+    // Dynamic scoring algorithms
+    const breakdown = {
+      formatting: calculateFormattingScore(text),
+      keywords: calculateKeywordScore(text),
+      experience: calculateExperienceScore(text),
+      education: calculateEducationScore(text),
+      skills: calculateSkillsScore(text),
+      contact: calculateContactScore(text)
+    };
+    
+    // Weighted overall score
+    const overall = Math.round(
+      breakdown.formatting * 0.2 +
+      breakdown.keywords * 0.2 +
+      breakdown.experience * 0.2 +
+      breakdown.education * 0.15 +
+      breakdown.skills * 0.15 +
+      breakdown.contact * 0.1
+    );
+    
+    return {
+      overall,
+      breakdown,
+      strengths: generateStrengths(text, breakdown),
+      improvements: generateImprovements(text, breakdown),
+      keywords: analyzeKeywords(text),
+      documentType: "resume"
+    };
+  }
+  
+  function calculateFormattingScore(text: string): number {
+    let score = 100;
+    
+    // Check for consistent headers
+    const headers = text.match(/^[A-Z][A-Z\s]+$/gm) || [];
+    if (headers.length < 3) score -= 15;
+    
+    // Check bullet point consistency
+    const bullets = text.match(/^\s*[•·*-]\s+/gm) || [];
+    const bulletRatio = bullets.length / text.split('\n').length;
+    if (bulletRatio < 0.3) score -= 20;
+    
+    // Length check (penalize if too long)
+    const wordCount = text.split(/\s+/).length;
+    if (wordCount > 800) score -= 15; // More than ~2 pages
+    
+    return Math.max(score, 0);
+  }
+  
+  function calculateKeywordScore(text: string): number {
+    const commonSkills = [
+      'javascript', 'python', 'react', 'node', 'aws', 'docker', 'kubernetes',
+      'typescript', 'sql', 'git', 'agile', 'scrum', 'leadership', 'management'
+    ];
+    
+    const textLower = text.toLowerCase();
+    const foundSkills = commonSkills.filter(skill => textLower.includes(skill));
+    
+    return Math.min(foundSkills.length * 8, 100); // Max 100
+  }
+  
+  function calculateExperienceScore(text: string): number {
+    let score = 0;
+    
+    // Look for job roles/companies
+    const jobTitles = text.match(/\b(engineer|developer|manager|analyst|consultant|director)\b/gi) || [];
+    score += Math.min(jobTitles.length * 15, 60);
+    
+    // Look for quantified achievements
+    const quantified = text.match(/\b\d+(%|\$|users?|million|thousand)\b/gi) || [];
+    score += Math.min(quantified.length * 10, 40);
+    
+    return Math.min(score, 100);
+  }
+  
+  function calculateEducationScore(text: string): number {
+    const educationTerms = [
+      /\b(bachelor|master|phd|degree|university|college)\b/i,
+      /\b(certification|certified|aws|google|microsoft)\b/i
+    ];
+    
+    const foundTerms = educationTerms.filter(regex => regex.test(text)).length;
+    return foundTerms > 0 ? Math.min(foundTerms * 40, 100) : 30;
+  }
+  
+  function calculateSkillsScore(text: string): number {
+    const skillSections = text.match(/skills?[\s\S]{0,200}/i);
+    if (!skillSections) return 40;
+    
+    const skills = skillSections[0].match(/\b[a-zA-Z]+\b/g) || [];
+    return Math.min(skills.length * 5, 100);
+  }
+  
+  function calculateContactScore(text: string): number {
+    let score = 0;
+    
+    if (/\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/.test(text)) score += 40;
+    if (/\b\(?\d{3}\)?[-.]?\d{3}[-.]?\d{4}\b/.test(text)) score += 30;
+    if (/\b(linkedin|github|portfolio)\b/i.test(text)) score += 30;
+    
+    return score;
+  }
+  
+  function generateStrengths(text: string, breakdown: any): string[] {
+    const strengths = [];
+    
+    if (breakdown.formatting > 80) strengths.push("Consistent professional formatting");
+    if (breakdown.contact > 80) strengths.push("Complete contact information");
+    if (breakdown.experience > 80) strengths.push("Strong experience presentation");
+    if (breakdown.keywords > 70) strengths.push("Good use of industry terminology");
+    
+    return strengths.length > 0 ? strengths : ["Professional document structure"];
+  }
+  
+  function generateImprovements(text: string, breakdown: any): string[] {
+    const improvements = [];
+    
+    if (breakdown.keywords < 60) improvements.push("Add more industry-specific keywords");
+    if (breakdown.formatting < 70) improvements.push("Improve formatting consistency");
+    if (breakdown.experience < 70) improvements.push("Add more quantified achievements");
+    if (breakdown.skills < 60) improvements.push("Expand skills section with relevant technologies");
+    
+    return improvements.length > 0 ? improvements : ["Consider adding trending technologies"];
+  }
+  
+  function analyzeKeywords(text: string): any {
+    const commonTechKeywords = ['JavaScript', 'Python', 'React', 'AWS', 'Docker', 'Kubernetes'];
+    const textUpper = text.toUpperCase();
+    
+    const present = commonTechKeywords.filter(keyword => textUpper.includes(keyword.toUpperCase()));
+    const missing = commonTechKeywords.filter(keyword => !textUpper.includes(keyword.toUpperCase()));
+    
+    return { present, missing };
+  }
+
+  // AI Career Optimizer endpoint with document type detection and dynamic scoring
   app.post("/api/optimizer/analyze", upload.single('file'), async (req, res) => {
     try {
       const file = req.file;
@@ -541,34 +763,34 @@ Make sure the response is valid JSON only.`;
 
       const optimizerScan = await storage.createOptimizerScan(optimizerScanData);
 
-      // Return fixed analysis with score 88 (as per requirements)
+      // Document type detection
+      const detection = detectResumeSignals(extractedText);
+      
+      // Check if document is a resume (≥3 signals required)
+      if (detection.signals < 3) {
+        // Not a resume - return rejection response
+        const analysisResult = {
+          rid: optimizerScan.id,
+          documentType: "other",
+          message: "We only score resumes. Please upload a resume (PDF/DOCX/TXT).",
+          reasonCodes: detection.reasonCodes
+        };
+        
+        console.log(`optimizer_not_resume: ${file.originalname} - signals: ${detection.signals}, reasons: ${detection.reasonCodes.join(', ')}`);
+        return res.json(analysisResult);
+      }
+      
+      // Analyze resume and compute dynamic scores
+      const analysis = analyzeResume(extractedText);
+      
       const analysisResult = {
         rid: optimizerScan.id,
-        overall: 88, // Always 88 as specified
-        breakdown: {
-          formatting: 90,
-          keywords: 80,
-          experience: 85,
-          education: 95,
-          skills: 80,
-          contact: 100
-        },
-        strengths: [
-          "Well-structured professional format",
-          "Strong experience presentation",
-          "Clear contact information",
-          "Good use of industry terminology"
-        ],
-        improvements: [
-          "Consider adding more quantified achievements",
-          "Include additional relevant keywords",
-          "Optimize for specific ATS compatibility",
-          "Enhance skills section with trending technologies"
-        ],
-        keywords: {
-          present: ["Experience", "Skills", "Education", "Professional"],
-          missing: ["Cloud Computing", "Agile", "Analytics", "Leadership"]
-        },
+        overall: analysis.overall,
+        breakdown: analysis.breakdown,
+        strengths: analysis.strengths,
+        improvements: analysis.improvements,
+        keywords: analysis.keywords,
+        documentType: analysis.documentType,
         recommendations: [
           {
             category: "Keywords",
@@ -590,8 +812,10 @@ Make sure the response is valid JSON only.`;
           }
         ]
       };
-
+      
+      console.log(`optimizer_scored: ${file.originalname} - overall: ${analysis.overall}`);
       res.json(analysisResult);
+      
     } catch (error: any) {
       console.error("Optimizer error:", error);
       res.status(500).json({ 
