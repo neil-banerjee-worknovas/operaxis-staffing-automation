@@ -558,19 +558,24 @@ Make sure the response is valid JSON only.`;
       // Truncate text for classification if too long
       const truncatedText = text.length > 4000 ? text.slice(0, 4000) : text;
       
-      const classificationPrompt = `Is this text a professional resume (YES/NO)? A resume must contain at least some combination of contact info, professional summary, skills, experience, or education.
+      const classificationPrompt = `You are a classifier.  
+Question: Is the following text a professional resume?  
+Rules:  
+- A resume usually includes some combination of: contact info (email, phone, LinkedIn), a summary, skills, education, work experience, or certifications.  
+- If at least 2 of these are present, classify as Resume.  
+- Otherwise classify as Not a Resume.  
 
-Text to analyze:
-"""${truncatedText}"""
+Respond only with:  
+{ "isResume": true } or { "isResume": false }  
 
-Respond with only "YES" or "NO".`;
+Text: ${truncatedText}`;
 
       const completion = await getOpenAI().chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: "You are a document classifier. Respond only with 'YES' if the text is a professional resume, or 'NO' if it is not."
+            content: "You are a document classifier. Respond only with valid JSON in the format { \"isResume\": true } or { \"isResume\": false }."
           },
           {
             role: "user",
@@ -578,11 +583,20 @@ Respond with only "YES" or "NO".`;
           }
         ],
         temperature: 0,
-        max_tokens: 10
+        max_tokens: 20
       });
 
-      const response = completion.choices[0].message.content?.trim().toUpperCase();
-      const isResume = response === 'YES';
+      const response = completion.choices[0].message.content?.trim();
+      let isResume = false;
+      
+      try {
+        const parsed = JSON.parse(response || '{}');
+        isResume = parsed.isResume === true;
+      } catch (parseError) {
+        console.error('Failed to parse JSON response:', response);
+        // Fallback to checking for "true" in response
+        isResume = response?.toLowerCase().includes('true') || false;
+      }
       
       const reasonCodes: string[] = [];
       if (!isResume) {
