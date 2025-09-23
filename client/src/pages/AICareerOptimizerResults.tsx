@@ -212,15 +212,19 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
   const bullets = bulletAnalysis || defaultBulletAnalysis;
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return "text-green-600 bg-green-50 border-green-200";
-    if (score >= 60) return "text-yellow-600 bg-yellow-50 border-yellow-200";
-    return "text-red-600 bg-red-50 border-red-200";
+    if (score >= 90) return "text-green-800 bg-green-100 border-green-300"; // Dark Green: Outstanding (90-100)
+    if (score >= 75) return "text-green-600 bg-green-50 border-green-200";   // Light Green: Strong (75-89)
+    if (score >= 60) return "text-yellow-600 bg-yellow-50 border-yellow-200"; // Yellow: Fair (60-74)
+    if (score >= 40) return "text-orange-600 bg-orange-50 border-orange-200"; // Orange: Below Average (40-59)
+    return "text-red-600 bg-red-50 border-red-200";                          // Red: Needs Major Improvement (0-39)
   };
 
   const getScoreIcon = (score: number) => {
-    if (score >= 80) return "🟢";
-    if (score >= 60) return "🟡";
-    return "🔴";
+    if (score >= 90) return "🟩"; // Dark Green: Outstanding (90-100)
+    if (score >= 75) return "🟢"; // Light Green: Strong (75-89)
+    if (score >= 60) return "🟡"; // Yellow: Fair (60-74)
+    if (score >= 40) return "🟠"; // Orange: Below Average (40-59)
+    return "🔴";                  // Red: Needs Major Improvement (0-39)
   };
 
   return (
@@ -697,12 +701,13 @@ export default function AICareerOptimizerResults() {
     skills: 16     // 20% weight - out of 20 points
   };
 
-  // Get readiness level based on score
+  // Get readiness level based on score (NO BLUE per specification)
   const getReadinessLevel = (score: number) => {
-    if (score >= 100) return { label: 'Perfect', color: 'text-green-600' };
-    if (score >= 90) return { label: 'Excellent', color: 'text-green-600' };
-    if (score >= 75) return { label: 'Job-Ready', color: 'text-blue-600' };
-    return { label: 'Needs Improvement', color: 'text-orange-600' };
+    if (score >= 90) return { label: 'Outstanding - Top 10%', color: 'text-green-800' };    // Dark Green (90-100)
+    if (score >= 75) return { label: 'Strong - Recruiter Ready', color: 'text-green-600' }; // Light Green (75-89)
+    if (score >= 60) return { label: 'Fair - Review Possible', color: 'text-yellow-600' };  // Yellow (60-74)
+    if (score >= 40) return { label: 'Below Average', color: 'text-orange-600' };           // Orange (40-59)
+    return { label: 'Needs Major Improvement', color: 'text-red-600' };                     // Red (0-39)
   };
 
   const readinessLevel = getReadinessLevel(analysisResults.overall || 82);
