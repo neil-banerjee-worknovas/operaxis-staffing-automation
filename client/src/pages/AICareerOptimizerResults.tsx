@@ -190,41 +190,37 @@ const OverviewTab = ({ breakdown, overall, atsScore, recruiterReadability, caree
 
 // Detailed Report Tab with bullet-point analysis and line-by-line feedback
 const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
-  bulletAnalysis?: Array<{ bullet: string; score: number; feedback: string; improvements: string[] }>;
+  bulletAnalysis?: Array<{ original: string; strength: string; issues: string[]; rewrite: string; explanation: string }>;
   microPenalties?: number;
   topFixes?: string[];
 }) => {
   const defaultBulletAnalysis = [
     {
-      bullet: "Managed team of 15 engineers",
-      score: 85,
-      feedback: "Strong action verb and quantification",
-      improvements: ["Consider adding specific outcomes achieved"]
+      original: "Managed team of 15 engineers",
+      strength: "strong",
+      issues: [],
+      rewrite: "Led cross-functional team of 15 engineers, delivering 3 major projects 25% ahead of schedule",
+      explanation: "Added leadership context and quantified outcomes"
     },
     {
-      bullet: "Worked on various projects",
-      score: 45,
-      feedback: "Weak verb and lacks specificity",
-      improvements: ["Use stronger action verbs", "Quantify projects and outcomes", "Specify technologies used"]
+      original: "Worked on various projects",
+      strength: "weak",
+      issues: ["Weak verb", "Lacks specificity", "No quantification"],
+      rewrite: "Developed and delivered 8 high-impact software projects, improving system performance by 40%",
+      explanation: "Stronger verb, specific count, and measurable impact"
     }
   ];
 
-  const bullets = bulletAnalysis || defaultBulletAnalysis;
+  const bullets = bulletAnalysis && bulletAnalysis.length > 0 ? bulletAnalysis : defaultBulletAnalysis;
 
-  const getScoreColor = (score: number) => {
-    if (score >= 90) return "text-green-800 bg-green-100 border-green-300"; // Dark Green: Outstanding (90-100)
-    if (score >= 75) return "text-green-600 bg-green-50 border-green-200";   // Light Green: Strong (75-89)
-    if (score >= 60) return "text-yellow-600 bg-yellow-50 border-yellow-200"; // Yellow: Fair (60-74)
-    if (score >= 40) return "text-orange-600 bg-orange-50 border-orange-200"; // Orange: Below Average (40-59)
-    return "text-red-600 bg-red-50 border-red-200";                          // Red: Needs Major Improvement (0-39)
+  const getStrengthColor = (strength: string) => {
+    if (strength === "strong") return "text-green-600 bg-green-50 border-green-200";   // Strong bullets
+    return "text-red-600 bg-red-50 border-red-200";                                   // Weak bullets
   };
 
-  const getScoreIcon = (score: number) => {
-    if (score >= 90) return "🟩"; // Dark Green: Outstanding (90-100)
-    if (score >= 75) return "🟢"; // Light Green: Strong (75-89)
-    if (score >= 60) return "🟡"; // Yellow: Fair (60-74)
-    if (score >= 40) return "🟠"; // Orange: Below Average (40-59)
-    return "🔴";                  // Red: Needs Major Improvement (0-39)
+  const getStrengthIcon = (strength: string) => {
+    if (strength === "strong") return "🟢"; // Strong bullets
+    return "🔴";                            // Weak bullets  
   };
 
   return (
@@ -277,28 +273,42 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className={`p-4 rounded-lg border ${getScoreColor(item.score)}`}
+              className={`p-4 rounded-lg border ${getStrengthColor(item.strength)}`}
             >
               <div className="flex items-start gap-3 mb-3">
-                <span className="text-xl">{getScoreIcon(item.score)}</span>
+                <span className="text-xl">{getStrengthIcon(item.strength)}</span>
                 <div className="flex-1">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-mono text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                      "{item.bullet}"
+                  <div className="mb-3">
+                    <span className="text-xs font-semibold text-gray-500 uppercase mb-1 block">Original:</span>
+                    <span className="font-mono text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded block">
+                      "{item.original}"
                     </span>
-                    <span className="font-bold text-lg">{item.score}%</span>
                   </div>
-                  <p className="text-sm mb-2">{item.feedback}</p>
-                  {item.improvements && item.improvements.length > 0 && (
-                    <div className="space-y-1">
-                      <span className="text-xs font-semibold text-gray-500 uppercase">Improvements:</span>
-                      {item.improvements.map((improvement, impIndex) => (
-                        <div key={impIndex} className="text-xs text-gray-600 dark:text-gray-400 ml-4">
-                          • {improvement}
-                        </div>
-                      ))}
+                  
+                  {item.issues && item.issues.length > 0 && (
+                    <div className="mb-3">
+                      <span className="text-xs font-semibold text-red-600 uppercase mb-1 block">Issues:</span>
+                      <div className="space-y-1">
+                        {item.issues.map((issue, issueIndex) => (
+                          <div key={issueIndex} className="text-xs text-red-600 ml-4">
+                            • {issue}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
+
+                  <div className="mb-3">
+                    <span className="text-xs font-semibold text-green-600 uppercase mb-1 block">AI Rewrite:</span>
+                    <span className="font-mono text-sm bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded block border-l-4 border-green-500">
+                      "{item.rewrite}"
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="text-xs font-semibold text-gray-500 uppercase mb-1 block">Explanation:</span>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{item.explanation}</p>
+                  </div>
                 </div>
               </div>
             </motion.div>
