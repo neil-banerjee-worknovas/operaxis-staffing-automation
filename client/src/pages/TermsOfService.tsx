@@ -26,77 +26,77 @@ export default function TermsOfService() {
 
             <div className="prose prose-lg max-w-none">
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">1. Acceptance</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Acceptance of Terms</h2>
                 <p className="mb-4">
-                  By using our website or services, you agree to these Terms of Service. If you do not agree, please discontinue use.
+                  By accessing or using the services of WorkNovas Technologies, you agree to these Terms of Service. If you do not agree with these terms, you should not use our services.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">2. Services</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Scope of Services</h2>
                 <p className="mb-4">
-                  WorkNovas provides IT staffing, recruitment, payroll, career advisory, and consulting services to employers and candidates.
+                  WorkNovas provides staffing, recruitment, payroll, career advisory, and consulting services. These Terms apply to all clients, candidates, and users of our website and services.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">3. User Responsibilities</h2>
-                <p className="mb-4">You agree to:</p>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">User Responsibilities</h2>
+                <p className="mb-4">By using our services, you agree to:</p>
                 <ul className="list-disc pl-6 mb-4 space-y-2">
-                  <li>Provide accurate and truthful information</li>
-                  <li>Use our services in compliance with applicable laws</li>
-                  <li>Avoid misuse, unlawful activity, or harmful conduct</li>
+                  <li>Provide accurate and complete information</li>
+                  <li>Comply with all applicable laws and regulations</li>
+                  <li>Avoid misuse, unlawful activity, or harmful behavior</li>
                 </ul>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">4. Intellectual Property</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Intellectual Property</h2>
                 <p className="mb-4">
-                  All materials, trademarks, and content are the property of WorkNovas. Unauthorized reproduction, modification, or distribution is prohibited.
+                  All content, trademarks, software, and materials on our website or through our services are owned by WorkNovas or licensed to us. You may not reproduce, distribute, or create derivative works without our written consent.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">5. Limitation of Liability</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Limitation of Liability</h2>
                 <p className="mb-4">
-                  To the fullest extent permitted by law, WorkNovas is not liable for indirect, incidental, or consequential damages, including lost profits or data.
+                  WorkNovas shall not be liable for indirect, incidental, or consequential damages arising out of your use of our services.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">6. Indemnification</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Indemnification</h2>
                 <p className="mb-4">
-                  You agree to indemnify and hold WorkNovas harmless from claims arising out of your misuse of services or violation of these Terms.
+                  You agree to indemnify and hold harmless WorkNovas, its employees, and affiliates from claims or liabilities arising from misuse of our services or violation of these Terms.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">7. Termination</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Termination</h2>
                 <p className="mb-4">
-                  We may suspend or terminate services if you violate these Terms. Certain provisions (intellectual property, indemnity, liability) will survive termination.
+                  We reserve the right to suspend or terminate services for violations of these Terms. Provisions relating to intellectual property, indemnification, and limitation of liability will survive termination.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">8. Governing Law</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Governing Law</h2>
                 <p className="mb-4">
-                  These Terms are governed by the laws of India and the United States (Texas jurisdiction). Disputes shall be resolved in the courts of Austin, TX.
+                  These Terms are governed by the laws of India and the State of Texas, USA. Any disputes shall be resolved under the exclusive jurisdiction of courts in Austin, Texas.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">9. Changes</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Changes to Terms</h2>
                 <p className="mb-4">
-                  We may update these Terms from time to time. Continued use constitutes acceptance of updated Terms.
+                  We may update these Terms from time to time. Continued use of our services after changes indicates your acceptance of the updated Terms.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">10. Contact</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Contact</h2>
                 <div className="space-y-2">
-                  <p>📍 WorkNovas Technologies<br />701, Tilery Street Unit 12, Austin, TX</p>
-                  <p>✉️ <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a> | <a href="mailto:hr@worknovas.com" className="text-primary hover:underline">hr@worknovas.com</a></p>
-                  <p>📞 <a href="tel:+14692488153" className="text-primary hover:underline">+1 (469) 248-8153</a> | <a href="tel:+16266549571" className="text-primary hover:underline">+1 (626) 654-9571</a></p>
+                  <p><strong>WorkNovas Technologies</strong><br />701 Tilery Street Unit 12, Austin, TX</p>
+                  <p><strong>Email:</strong> <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a> | <a href="mailto:hr@worknovas.com" className="text-primary hover:underline">hr@worknovas.com</a></p>
+                  <p><strong>Phone:</strong> <a href="tel:+14692488153" className="text-primary hover:underline">+1 (469) 248-8153</a> | <a href="tel:+16266549571" className="text-primary hover:underline">+1 (626) 654-9571</a></p>
                 </div>
               </section>
             </div>

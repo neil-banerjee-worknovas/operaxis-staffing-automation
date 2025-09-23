@@ -27,20 +27,20 @@ export default function EEOStatement() {
             <div className="prose prose-lg max-w-none">
               <section className="mb-8">
                 <p className="mb-6 text-lg">
-                  At WorkNovas Technologies, we are committed to fostering a workplace built on equality, diversity, and inclusion.
+                  At WorkNovas Technologies, we are committed to providing a workplace that values equality, diversity, and inclusion. We are an equal opportunity employer and ensure that all employment decisions are based on merit, qualifications, and business needs.
                 </p>
 
                 <p className="mb-6">
-                  We are an equal opportunity employer and do not discriminate on the basis of race, color, religion, gender, sexual orientation, gender identity or expression, marital status, age, disability, veteran status, national origin, or any characteristic protected by law.
+                  We do not discriminate on the basis of race, color, religion, gender, sexual orientation, gender identity or expression, marital status, age, disability, veteran status, national origin, or any legally protected characteristic.
                 </p>
 
                 <p className="mb-6">
-                  Employment decisions—including hiring, promotions, compensation, training, and terminations—are based on qualifications, merit, and business needs.
+                  Employment decisions regarding recruitment, promotion, compensation, training, and termination are guided by fairness and equal opportunity principles.
                 </p>
 
                 <div className="bg-muted p-6 rounded-lg">
                   <p className="mb-0">
-                    If you need accommodation during the hiring or interview process, please contact us at <a href="mailto:hr@worknovas.com" className="text-primary hover:underline">hr@worknovas.com</a>.
+                    If you require accommodation during the application or interview process due to a disability, please contact us at <a href="mailto:hr@worknovas.com" className="text-primary hover:underline">hr@worknovas.com</a>.
                   </p>
                 </div>
               </section>

@@ -28,37 +28,37 @@ export default function Accessibility() {
             <div className="prose prose-lg max-w-none">
               <section className="mb-8">
                 <p className="mb-6 text-lg">
-                  WorkNovas Technologies is committed to making our website and services accessible to all users, including those with disabilities.
+                  WorkNovas Technologies is committed to ensuring that our website and services are accessible to all users, including those with disabilities.
                 </p>
 
-                <h2 className="font-sora font-bold text-2xl text-navy mb-6">Our Accessibility Features</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-6">Accessibility Practices</h2>
                 
                 <div className="grid gap-4 mb-8">
                   <div className="flex items-start gap-3">
                     <CheckCircle className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                    <span>Alternative text for images</span>
+                    <span>Alternative text is provided for images</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <CheckCircle className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                    <span>Keyboard-navigable menus and elements</span>
+                    <span>Menus and functions are navigable by keyboard</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <CheckCircle className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                    <span>Clear fonts and accessible color contrast</span>
+                    <span>Text content follows standards for readability and contrast</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <CheckCircle className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                    <span>Transcripts or captions for audio/video content where applicable</span>
+                    <span>Audio and video content is supported with captions or transcripts where possible</span>
                   </div>
                 </div>
 
                 <p className="mb-6">
-                  We continually review our website against WCAG standards and strive for full compliance.
+                  We continuously review our digital platforms to align with recognized accessibility standards such as the Web Content Accessibility Guidelines (WCAG).
                 </p>
 
                 <div className="bg-muted p-6 rounded-lg">
                   <p className="mb-0">
-                    📩 If you face any accessibility barriers or require information in an alternative format, please email us at <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a>, and we will make reasonable efforts to assist.
+                    If you encounter accessibility barriers or require information in an alternative format, please contact us at <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a>. We will make reasonable efforts to provide access in line with your needs.
                   </p>
                 </div>
               </section>

@@ -30,109 +30,112 @@ export default function PrivacyPolicy() {
 
             <div className="prose prose-lg max-w-none">
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">1. Introduction</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Introduction</h2>
                 <p className="mb-4">
-                  WorkNovas Technologies Private Limited ("WorkNovas", "we", "us", or "our") values your privacy and is committed to protecting your personal data. This Privacy Policy explains how we collect, use, disclose, and safeguard your information in compliance with the Digital Personal Data Protection Act, 2023 (India) and other relevant regulations.
+                  WorkNovas Technologies Private Limited ("WorkNovas," "we," "us," "our") respects your privacy and is committed to safeguarding your personal information. This Privacy Policy describes the types of data we collect, how we use and share it, and the measures we take to protect it. It applies when you visit our website, use our services, or interact with us in any way. This policy complies with applicable laws, including the Digital Personal Data Protection Act, 2023.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">2. Information We Collect</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Information We Collect</h2>
+                <p className="mb-4">We may collect the following categories of information:</p>
                 <ul className="list-disc pl-6 mb-4 space-y-2">
-                  <li><strong>Identity Data:</strong> Name, date of birth, gender</li>
-                  <li><strong>Contact Data:</strong> Email, phone, postal address</li>
-                  <li><strong>Professional Data:</strong> Resumes, skills, employment and education history</li>
-                  <li><strong>Technical Data:</strong> IP address, browser type, device, usage logs, cookies</li>
-                  <li><strong>Financial Data (if applicable):</strong> Billing details, bank/payment information</li>
+                  <li><strong>Identity Information:</strong> Name, date of birth, gender</li>
+                  <li><strong>Contact Information:</strong> Email address, phone number, postal address</li>
+                  <li><strong>Professional Information:</strong> Employment history, education, resumes, skills</li>
+                  <li><strong>Technical and Usage Data:</strong> IP address, browser type, operating system, site usage patterns, cookies, analytics</li>
+                  <li><strong>Financial Information (if applicable):</strong> Billing details, payment information</li>
                 </ul>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">3. How We Collect Information</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">How We Collect Information</h2>
                 <ul className="list-disc pl-6 mb-4 space-y-2">
-                  <li>Directly from you (applications, forms, emails)</li>
-                  <li>Automatically (cookies, analytics, logs)</li>
-                  <li>From trusted third parties (recruitment platforms, partners), with your consent</li>
+                  <li>Directly from you through forms, applications, and communications</li>
+                  <li>Automatically through cookies, analytics, and server logs</li>
+                  <li>From third parties such as recruitment platforms and service partners, where permitted by law</li>
                 </ul>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">4. How We Use Information</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">How We Use Information</h2>
+                <p className="mb-4">Your data may be used for:</p>
                 <ul className="list-disc pl-6 mb-4 space-y-2">
-                  <li>Provide staffing, hiring, and consulting services</li>
-                  <li>Process applications and recruitment workflows</li>
-                  <li>Communicate updates, newsletters, and service information</li>
-                  <li>Improve our website, marketing, and operations</li>
-                  <li>Fulfill legal/regulatory requirements</li>
-                  <li>Detect and prevent fraud</li>
+                  <li>Delivering staffing, recruitment, and advisory services</li>
+                  <li>Processing job applications and managing hiring workflows</li>
+                  <li>Sending service-related communications and updates</li>
+                  <li>Enhancing website performance and service offerings</li>
+                  <li>Meeting regulatory and compliance requirements</li>
+                  <li>Preventing fraud and ensuring security</li>
                 </ul>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">5. Data Sharing</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Sharing of Data</h2>
                 <p className="mb-4">We may share data with:</p>
                 <ul className="list-disc pl-6 mb-4 space-y-2">
-                  <li>Service Providers/Partners (e.g., payroll, hosting, recruitment platforms)</li>
-                  <li>Legal Authorities (where required)</li>
-                  <li>Business Transactions (mergers, acquisitions, restructuring)</li>
+                  <li>Service providers and partners supporting our operations</li>
+                  <li>Regulatory and legal authorities, where required by law</li>
+                  <li>Successors or affiliates in the event of mergers, acquisitions, or restructuring</li>
                 </ul>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">6. Your Rights</h2>
-                <p className="mb-4">You may request to:</p>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Your Rights</h2>
+                <p className="mb-4">You have the right to:</p>
                 <ul className="list-disc pl-6 mb-4 space-y-2">
-                  <li>Access, correct, or update your personal data</li>
-                  <li>Request deletion (subject to legal retention)</li>
-                  <li>Restrict or object to processing</li>
-                  <li>Request data portability</li>
+                  <li>Access, review, and update your personal information</li>
+                  <li>Request correction or deletion (subject to retention requirements)</li>
+                  <li>Restrict or object to certain processing activities</li>
+                  <li>Request a copy of your data in a portable format</li>
                 </ul>
                 <p className="mb-4">
-                  Contact us at <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a> or <a href="mailto:hr@worknovas.com" className="text-primary hover:underline">hr@worknovas.com</a> to exercise these rights.
+                  To exercise these rights, contact us at <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a>.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">7. Data Security & Retention</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Data Security and Retention</h2>
                 <p className="mb-4">
-                  We use industry-standard safeguards to protect your data. Personal data is retained only as long as necessary or as legally required.
+                  We employ appropriate technical and organizational measures to secure your data. Personal data is retained only for as long as necessary for the purposes outlined above or as legally required.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">8. International Transfers</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">International Transfers</h2>
                 <p className="mb-4">
-                  Where data is transferred across borders, we ensure proper safeguards are in place.
+                  Where data is transferred across jurisdictions, we ensure adequate safeguards are applied to protect your rights.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">9. Cookies</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Cookies</h2>
                 <p className="mb-4">
-                  We use cookies to improve your experience. You can manage preferences via your browser.
+                  Our website uses cookies and similar technologies for analytics and user experience improvement. You may control cookies via your browser settings.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">10. Children</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Children</h2>
                 <p className="mb-4">
-                  Our services are not intended for children below the age permitted by law. If inadvertently collected, such data will be deleted.
+                  Our services are not intended for individuals under the legal age of consent. We do not knowingly collect data from children.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">11. Policy Updates</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Updates to This Policy</h2>
                 <p className="mb-4">
-                  We may revise this policy. Updates will be posted with an updated effective date.
+                  We may revise this Privacy Policy periodically. Updates will be posted with a new effective date.
                 </p>
               </section>
 
               <section className="mb-8">
-                <h2 className="font-sora font-bold text-2xl text-navy mb-4">12. Contact</h2>
+                <h2 className="font-sora font-bold text-2xl text-navy mb-4">Contact</h2>
+                <p className="mb-4">For any inquiries, please reach out to:</p>
                 <div className="space-y-2">
-                  <p>📍 Austin, TX (Headquarters) | California (Regional Office) | New Delhi (Development Center)</p>
-                  <p>✉️ <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a> | <a href="mailto:hr@worknovas.com" className="text-primary hover:underline">hr@worknovas.com</a></p>
-                  <p>📞 <a href="tel:+14692488153" className="text-primary hover:underline">+1 (469) 248-8153</a> | <a href="tel:+16266549571" className="text-primary hover:underline">+1 (626) 654-9571</a></p>
+                  <p><strong>WorkNovas Technologies</strong><br />701 Tilery Street Unit 12, Austin, TX</p>
+                  <p><strong>Email:</strong> <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a> | <a href="mailto:hr@worknovas.com" className="text-primary hover:underline">hr@worknovas.com</a></p>
+                  <p><strong>Phone:</strong> <a href="tel:+14692488153" className="text-primary hover:underline">+1 (469) 248-8153</a> | <a href="tel:+16266549571" className="text-primary hover:underline">+1 (626) 654-9571</a></p>
                 </div>
               </section>
             </div>
