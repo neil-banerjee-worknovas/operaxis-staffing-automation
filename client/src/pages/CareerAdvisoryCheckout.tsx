@@ -614,9 +614,9 @@ export default function CareerAdvisoryCheckout() {
                       </div>
                       
                       {/* Order Summary and Payment Information Side by Side */}
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                      <div className="flex flex-col lg:flex-row gap-8 items-start">
                         {/* Order Summary */}
-                        <Card>
+                        <Card className="w-full lg:w-1/2 h-fit">
                           <CardHeader>
                             <CardTitle>Order Summary</CardTitle>
                           </CardHeader>
@@ -646,7 +646,7 @@ export default function CareerAdvisoryCheckout() {
                         </Card>
 
                         {/* Payment Form */}
-                        <Card>
+                        <Card className="w-full lg:w-1/2 h-fit">
                           <CardHeader>
                             <CardTitle>Payment Information</CardTitle>
                             <CardDescription>
