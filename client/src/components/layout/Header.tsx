@@ -1,77 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import clsx from "clsx";
 import logoSrc from "@assets/worknovas-logo_1758639732999.png";
-
-const employersMenu = [
-  { to: "/employers", label: "Overview" },
-  { to: "/services", label: "Employer Services" },
-  { to: "/case-studies", label: "Case Studies" },
-];
-
-const candidatesMenu = [
-  { to: "/candidates", label: "Overview" },
-  { to: "/jobs", label: "Find Jobs" },
-  { to: "/optimizer", label: "AI Career Optimizer" },
-  { to: "/career-advisory", label: "Career Advisory" },
-];
-
-function useOutsideClick(ref: React.RefObject<HTMLDivElement>, onClose: () => void) {
-  useEffect(() => {
-    function handler(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        onClose();
-      }
-    }
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [ref, onClose]);
-}
-
-function Dropdown({ label, items, activePath }: {
-  label: string;
-  items: Array<{ to: string; label: string }>;
-  activePath: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useOutsideClick(ref, () => setOpen(false));
-
-  return (
-    <div
-      ref={ref}
-      className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
-      <button
-        className={clsx(
-          "inline-flex items-center gap-1 px-2 py-1.5 text-slate-700 hover:text-slate-900",
-          activePath && "font-semibold text-slate-900"
-        )}
-      >
-        {label}
-        <svg width="14" height="14" viewBox="0 0 20 20">
-          <path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        </svg>
-      </button>
-      {open && (
-        <div className="absolute left-0 mt-2 min-w-[200px] rounded-lg border border-slate-200 bg-white shadow-lg p-1 z-50">
-          {items.map((item) => (
-            <Link
-              key={item.to}
-              href={item.to}
-              className="block rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
-              onClick={() => setOpen(false)}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function Header() {
   const [location] = useLocation();
@@ -91,10 +21,20 @@ export default function Header() {
 
         {/* Nav (centered) */}
         <nav className="justify-self-center hidden lg:flex items-center gap-8 text-[15px] font-medium">
-          <Dropdown label="For Employers" items={employersMenu} activePath={location?.startsWith("/employers") || false} />
-          <Dropdown label="For Candidates" items={candidatesMenu} activePath={location?.startsWith("/candidates") || false} />
+          <Link href="/employers" className="hover:text-slate-900">
+            For Employers
+          </Link>
+          <Link href="/candidates" className="hover:text-slate-900">
+            For Candidates
+          </Link>
+          <Link href="/services" className="hover:text-slate-900">
+            Services
+          </Link>
           <Link href="/optimizer" className="hover:text-slate-900">
             AI Career Optimizer
+          </Link>
+          <Link href="/jobs" className="hover:text-slate-900">
+            Jobs
           </Link>
           <Link href="/about" className="hover:text-slate-900">
             About
@@ -135,20 +75,20 @@ export default function Header() {
       {mobileOpen && (
         <div className="lg:hidden border-t border-slate-200 bg-white pb-4">
           <nav className="px-4 py-3 flex flex-col gap-2 text-slate-700">
-            <span className="font-semibold">For Employers</span>
-            {employersMenu.map((item) => (
-              <Link key={item.to} href={item.to} onClick={() => setMobileOpen(false)}>
-                {item.label}
-              </Link>
-            ))}
-            <span className="font-semibold mt-2">For Candidates</span>
-            {candidatesMenu.map((item) => (
-              <Link key={item.to} href={item.to} onClick={() => setMobileOpen(false)}>
-                {item.label}
-              </Link>
-            ))}
+            <Link href="/employers" onClick={() => setMobileOpen(false)}>
+              For Employers
+            </Link>
+            <Link href="/candidates" onClick={() => setMobileOpen(false)}>
+              For Candidates
+            </Link>
+            <Link href="/services" onClick={() => setMobileOpen(false)}>
+              Services
+            </Link>
             <Link href="/optimizer" onClick={() => setMobileOpen(false)}>
               AI Career Optimizer
+            </Link>
+            <Link href="/jobs" onClick={() => setMobileOpen(false)}>
+              Jobs
             </Link>
             <Link href="/about" onClick={() => setMobileOpen(false)}>
               About
