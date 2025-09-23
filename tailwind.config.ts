@@ -74,7 +74,7 @@ export default {
           surface: '#FFFFFF',           // FIXED: Pure white
           border: 'rgba(13, 71, 161, 0.2)',           // Brand blue border
           mute: 'rgba(13, 71, 161, 0.05)',            // Very light brand blue
-          green: '#0D47A1',       // FIXED: Use brand blue instead
+          green: '#22c55e',       // FIXED: Use proper green color for strengths
         },
         // BRAND-COMPLIANT COLOR SCALE
         brand: {
