@@ -395,7 +395,8 @@ Make sure the response is valid JSON only.`;
       }
 
       // Create resume record first
-      const resumeDataInput: any = {
+      const resumeData = insertResumeSchema.parse({
+        profileId: profileId || undefined,
         name: fileName || "Uploaded Resume",
         fileName: fileName || "resume.txt",
         fileSize: resumeText.length,
@@ -404,19 +405,13 @@ Make sure the response is valid JSON only.`;
         sections: {},
         skills: [],
         metadata: { wordCount: resumeText.split(' ').length }
-      };
-      
-      // Only add profileId if it exists
-      if (profileId) {
-        resumeDataInput.profileId = profileId;
-      }
-      
-      const resumeData = insertResumeSchema.parse(resumeDataInput);
+      });
 
       const resume = await storage.createResume(resumeData);
 
       // Store ATS scan results  
-      const scanDataInput: any = {
+      const scanData = insertAtsScanSchema.parse({
+        profileId: profileId || undefined,
         resumeId: resume.id,
         jobDescription: jobDescription || null,
         atsScore: analysisResult.overallScore || 0,
@@ -436,14 +431,7 @@ Make sure the response is valid JSON only.`;
         reportUrl: null,
         emailCaptured: false,
         shareableSlug
-      };
-      
-      // Only add profileId if it exists
-      if (profileId) {
-        scanDataInput.profileId = profileId;
-      }
-      
-      const scanData = insertAtsScanSchema.parse(scanDataInput);
+      });
 
       const atsScan = await storage.createAtsScan(scanData);
 

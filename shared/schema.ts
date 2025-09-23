@@ -759,13 +759,15 @@ export const insertResumeSchema = createInsertSchema(resumes).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
-}).extend({
-  profileId: z.string().optional().nullable(),
+}).partial({
+  profileId: true,
 });
 
 export const insertAtsScanSchema = createInsertSchema(atsScans).omit({
   id: true,
   createdAt: true,
+}).partial({
+  profileId: true,
 });
 
 export const insertAiDocumentSchema = createInsertSchema(aiDocuments).omit({
