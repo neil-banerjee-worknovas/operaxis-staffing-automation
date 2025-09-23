@@ -276,25 +276,49 @@ const ProgressTopBar = ({ isVisible }: { isVisible: boolean }) => {
   );
 };
 
-// Simple Loading Modal (original iteration)
-const SimpleLoader = () => {
+// Analysis steps with overlaying effect
+const ANALYSIS_STEPS = [
+  "Loading your resume...",
+  "Parsing your resume...",
+  "Identifying core sections...",
+  "Identifying your work experiences...",
+  "Identifying other experiences...",
+  "Evaluating resume length...",
+  "Identifying bullet points...",
+  "Analyzing resume depth...",
+  "Evaluating impact...",
+  "Analyzing writing style...",
+  "Identifying weak verbs...",
+  "Identifying fillers...",
+  "Generating suggested lines...",
+  "Generating relevant metrics...",
+  "Calculating scores...",
+  "Personalising recommendations...",
+  "Preparing report..."
+];
+
+const StepByStepLoader = ({ currentStep, progress }: { 
+  currentStep: number; 
+  progress: number; 
+}) => {
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
       className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center"
       role="alertdialog"
       aria-live="polite"
       aria-labelledby="analysis-title"
+      aria-describedby="analysis-progress"
     >
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4"
+        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 max-w-lg w-full mx-4 max-h-[80vh]"
       >
         {/* AI Brain Icon */}
         <motion.div
-          className="w-16 h-16 mx-auto mb-6 bg-wn-blue/10 rounded-full flex items-center justify-center"
+          className="w-12 h-12 mx-auto mb-4 bg-wn-blue/10 rounded-full flex items-center justify-center"
           animate={{
             scale: [1, 1.1, 1],
             rotate: [0, 180, 360]
@@ -305,26 +329,84 @@ const SimpleLoader = () => {
             ease: "easeInOut"
           }}
         >
-          <Activity className="w-8 h-8 text-wn-blue" />
+          <Activity className="w-6 h-6 text-wn-blue" />
         </motion.div>
 
+        {/* Progress Bar */}
+        <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
+          <motion.div
+            className="bg-wn-blue h-2 rounded-full"
+            initial={{ width: 0 }}
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          />
+        </div>
+
         {/* Analysis Title */}
-        <h2 id="analysis-title" className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-4">
+        <h2 id="analysis-title" className="text-xl font-semibold text-gray-900 dark:text-white text-center mb-2">
           Analyzing your resume
         </h2>
 
-        {/* Loading Message */}
-        <p className="text-gray-600 dark:text-gray-300 text-center mb-6">
-          Our AI is carefully reviewing your resume. This usually takes 10-20 seconds.
-        </p>
+        {/* Step Counter */}
+        <div id="analysis-progress" className="text-center text-sm text-gray-500 mb-4">
+          Step {currentStep + 1} of {ANALYSIS_STEPS.length}
+        </div>
 
-        {/* Simple Spinner */}
-        <div className="flex justify-center">
-          <motion.div
-            className="w-8 h-8 border-4 border-wn-blue/20 border-t-wn-blue rounded-full"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          />
+        {/* Screen Reader Announcement */}
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          Step {currentStep + 1} of {ANALYSIS_STEPS.length}: {ANALYSIS_STEPS[currentStep] || 'Processing...'}
+        </div>
+
+        {/* Scrolling Steps List */}
+        <div className="h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+          <div className="space-y-3 pr-2">
+            {ANALYSIS_STEPS.map((step, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20, x: -20 }}
+                animate={{ 
+                  opacity: index <= currentStep ? 1 : 0.3, 
+                  y: 0, 
+                  x: 0 
+                }}
+                transition={{ 
+                  delay: index <= currentStep ? index * 0.08 : 0,
+                  duration: 0.6,
+                  ease: "easeInOut"
+                }}
+                className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-500 ease-in-out ${
+                  index <= currentStep 
+                    ? 'bg-wn-blue/5 border border-wn-blue/20' 
+                    : 'bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600'
+                }`}
+              >
+                {index < currentStep ? (
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.4, ease: "backOut" }}
+                  >
+                    <CheckCircle className="w-5 h-5 text-wn-green flex-shrink-0" />
+                  </motion.div>
+                ) : index === currentStep ? (
+                  <motion.div
+                    className="w-5 h-5 border-2 border-wn-blue border-t-transparent rounded-full flex-shrink-0"
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
+                  />
+                ) : (
+                  <div className="w-5 h-5 border-2 border-gray-300 dark:border-gray-500 rounded-full flex-shrink-0" />
+                )}
+                <span className={`text-sm font-medium ${
+                  index <= currentStep 
+                    ? 'text-gray-900 dark:text-white' 
+                    : 'text-gray-400 dark:text-gray-500'
+                }`}>
+                  {step}
+                </span>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </motion.div>
     </motion.div>
@@ -396,6 +478,8 @@ const AnalysisErrorScreen = ({
 export default function AICareerOptimizer() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [currentAnalysisStep, setCurrentAnalysisStep] = useState(0);
+  const [analysisProgress, setAnalysisProgress] = useState(0);
   const [errorState, setErrorState] = useState<{
     hasError: boolean;
     message: string;
@@ -415,15 +499,37 @@ export default function AICareerOptimizer() {
   const handleCloseError = () => {
     setErrorState({ hasError: false, message: '' });
     setIsLoading(false);
+    setCurrentAnalysisStep(0);
+    setAnalysisProgress(0);
   };
 
   const handleTryAgain = () => {
     setErrorState({ hasError: false, message: '' });
     setIsLoading(false);
+    setCurrentAnalysisStep(0);
+    setAnalysisProgress(0);
     // Re-trigger analysis if file is selected
     if (selectedFile) {
       handleAnalyze();
     }
+  };
+
+  // Timed progress simulation
+  const simulateProgress = () => {
+    const stepDuration = 800; // Average time per step in ms (about 13.6 seconds total)
+    let stepIndex = 0;
+    
+    const progressInterval = setInterval(() => {
+      if (stepIndex < ANALYSIS_STEPS.length) {
+        setCurrentAnalysisStep(stepIndex);
+        setAnalysisProgress(((stepIndex + 1) / ANALYSIS_STEPS.length) * 100);
+        stepIndex++;
+      } else {
+        clearInterval(progressInterval);
+      }
+    }, stepDuration);
+
+    return () => clearInterval(progressInterval);
   };
 
   const handleAnalyze = async () => {
@@ -437,6 +543,11 @@ export default function AICareerOptimizer() {
     }
 
     setIsLoading(true);
+    setCurrentAnalysisStep(0);
+    setAnalysisProgress(0);
+
+    // Start progress simulation
+    const clearProgress = simulateProgress();
 
     try {
       // Phase 1: Upload file to get RID
@@ -478,24 +589,38 @@ export default function AICareerOptimizer() {
 
       const analysisResult = await analysisResponse.json();
 
-      if (analysisResult.rid) {
-        // Store results in sessionStorage for the results page to access
-        sessionStorage.setItem(`optimizer_results_${analysisResult.rid}`, JSON.stringify(analysisResult));
-        
-        // Navigate to results page with the RID
-        navigate(`/optimizer/results?rid=${analysisResult.rid}`);
-      } else if (analysisResult.documentType === "other") {
-        // Handle document rejection
-        setErrorState({
-          hasError: true,
-          message: analysisResult.message || "Please upload a resume (PDF/DOCX/TXT)."
-        });
-        setIsLoading(false);
-      } else {
-        throw new Error('Invalid response from analysis');
-      }
+      // Clear progress simulation
+      clearProgress();
+
+      // Ensure all steps are completed before navigation
+      setCurrentAnalysisStep(ANALYSIS_STEPS.length - 1);
+      setAnalysisProgress(100);
+
+      // Small delay to show completion
+      setTimeout(() => {
+        if (analysisResult.rid) {
+          // Store results in sessionStorage for the results page to access
+          sessionStorage.setItem(`optimizer_results_${analysisResult.rid}`, JSON.stringify(analysisResult));
+          
+          // Navigate to results page with the RID
+          navigate(`/optimizer/results?rid=${analysisResult.rid}`);
+        } else if (analysisResult.documentType === "other") {
+          // Handle document rejection
+          setErrorState({
+            hasError: true,
+            message: analysisResult.message || "Please upload a resume (PDF/DOCX/TXT)."
+          });
+          setIsLoading(false);
+        } else {
+          throw new Error('Invalid response from analysis');
+        }
+      }, 500);
+      
     } catch (error: any) {
       console.error('Analysis error:', error);
+      
+      // Clear progress simulation
+      clearProgress();
       
       // Show error screen with server message
       const errorMessage = error.message || "There was an error analyzing your resume. Please try again.";
@@ -513,10 +638,10 @@ export default function AICareerOptimizer() {
       <Header />
       <ProgressTopBar isVisible={isLoading} />
       
-      {/* Simple loading overlay */}
+      {/* Step-by-Step Loading Animation */}
       <AnimatePresence>
         {isLoading && !errorState.hasError && (
-          <SimpleLoader />
+          <StepByStepLoader currentStep={currentAnalysisStep} progress={analysisProgress} />
         )}
       </AnimatePresence>
 
