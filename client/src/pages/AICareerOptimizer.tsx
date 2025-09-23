@@ -24,51 +24,19 @@ const useReducedMotion = () => {
 };
 
 const ParallaxHero = () => {
-  const reducedMotion = useReducedMotion();
-  
   return (
     <motion.div 
-      className="relative min-h-[50vh] bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 overflow-hidden"
+      className="relative min-h-[50vh] bg-brand-900 overflow-hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: reducedMotion ? 0.3 : 1 }}
+      transition={{ duration: 0.8 }}
     >
-      {/* Animated background particles - disabled for reduced motion */}
-      {!reducedMotion && (
-        <div className="absolute inset-0">
-          {[...Array(50)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute w-1 h-1 bg-white/20 rounded-full"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-              }}
-              animate={{
-                y: [0, -20, 0],
-                opacity: [0.2, 0.8, 0.2],
-              }}
-              transition={{
-                duration: 3 + Math.random() * 2,
-                repeat: Infinity,
-                delay: Math.random() * 2,
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Gradient overlay - simplified for reduced motion */}
-      <motion.div 
-        className="absolute inset-0 bg-wn-blue/10"
-        animate={!reducedMotion ? {
-          background: [
-            "radial-gradient(circle, rgba(36, 107, 253, 0.1), transparent)",
-            "radial-gradient(circle, rgba(36, 107, 253, 0.15), transparent)",
-            "radial-gradient(circle, rgba(36, 107, 253, 0.1), transparent)"
-          ]
-        } : {}}
-        transition={!reducedMotion ? { duration: 8, repeat: Infinity } : {}}
+      {/* Static subtle blue radial background */}
+      <div 
+        className="absolute inset-0 opacity-20"
+        style={{
+          background: "radial-gradient(circle at center, rgba(36, 107, 253, 0.15), transparent 70%)"
+        }}
       />
 
       {/* Hero content */}
@@ -170,7 +138,7 @@ const AnimatedDropzone = ({ onFileSelect, selectedFile, onRemoveFile }: {
           ${isDragOver 
             ? 'border-wn-blue bg-wn-mute' 
             : selectedFile 
-              ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
+              ? 'border-wn-blue bg-white'
               : 'border-wn-blue bg-white hover:bg-wn-mute/50'
           }
         `}
@@ -196,7 +164,7 @@ const AnimatedDropzone = ({ onFileSelect, selectedFile, onRemoveFile }: {
             className="space-y-4"
           >
             <div className="flex items-center justify-center gap-3">
-              <FileText className="h-8 w-8 text-green-500" />
+              <FileText className="h-8 w-8 text-wn-green" />
               <div className="text-left">
                 <p className="font-medium text-gray-900 dark:text-white">
                   {selectedFile.name}
@@ -407,9 +375,9 @@ export default function AICareerOptimizer() {
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
-                className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800"
+                className="mt-6 p-4 bg-wn-green/10 rounded-lg border border-wn-green/20"
               >
-                <p className="text-sm text-green-700 dark:text-green-300 text-center">
+                <p className="text-sm text-wn-green text-center">
                   ✅ File ready for analysis
                 </p>
               </motion.div>

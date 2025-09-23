@@ -109,10 +109,10 @@ const StrengthsTab = ({ strengths }: { strengths?: string[] }) => {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: index * 0.1 }}
-          className="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800"
+          className="flex items-start gap-3 p-3 bg-wn-green/10 rounded-lg border border-wn-green/20"
         >
-          <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-          <span className="text-green-700 dark:text-green-300">{strength}</span>
+          <CheckCircle className="h-5 w-5 text-wn-green mt-0.5 flex-shrink-0" />
+          <span className="text-wn-green">{strength}</span>
         </motion.div>
       ))}
     </motion.div>
@@ -177,7 +177,7 @@ const KeywordsTab = ({ keywords }: { keywords?: { present?: string[]; missing?: 
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: index * 0.1 }}
-              className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm font-medium"
+              className="px-3 py-1 bg-wn-green/20 text-wn-green rounded-full text-sm font-medium"
             >
               {keyword}
             </motion.span>
@@ -282,11 +282,6 @@ export default function AICareerOptimizerResults() {
       const results = JSON.parse(storedResults);
       setAnalysisResults(results);
       
-      // Trigger confetti animation after score animation (disabled for reduced motion and non-resumes)
-      if (!reducedMotion && results.documentType === 'resume') {
-        const timer = setTimeout(() => setShowConfetti(true), 2500);
-        return () => clearTimeout(timer);
-      }
     } else {
       // Redirect back to optimizer if no results found
       navigate('/optimizer');
