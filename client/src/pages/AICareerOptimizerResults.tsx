@@ -304,15 +304,23 @@ export default function AICareerOptimizerResults() {
     );
   }
 
-  // Use dynamic breakdown if available, fallback to demo values
+  // Use dynamic breakdown if available, fallback to demo values using new framework
   const breakdown = analysisResults.breakdown || {
-    formatting: 90,
-    keywords: 80,
-    experience: 85,
-    education: 95,
-    skills: 80,
-    contact: 100
+    impact: 32,    // 40% weight - out of 40 points
+    brevity: 16,   // 20% weight - out of 20 points
+    style: 18,     // 20% weight - out of 20 points
+    skills: 16     // 20% weight - out of 20 points
   };
+
+  // Get readiness level based on score
+  const getReadinessLevel = (score: number) => {
+    if (score >= 100) return { label: 'Perfect', color: 'text-green-600' };
+    if (score >= 90) return { label: 'Excellent', color: 'text-green-600' };
+    if (score >= 75) return { label: 'Job-Ready', color: 'text-blue-600' };
+    return { label: 'Needs Improvement', color: 'text-orange-600' };
+  };
+
+  const readinessLevel = getReadinessLevel(analysisResults.overall || 82);
 
   const tabs = [
     { id: 'strengths', label: 'Strengths', icon: CheckCircle },
@@ -415,7 +423,7 @@ export default function AICareerOptimizerResults() {
                   className="inline-flex items-center gap-2 px-4 py-2 bg-wn-green text-white rounded-full font-semibold"
                 >
                   <CheckCircle className="h-5 w-5" />
-                  {analysisResults.overall >= 80 ? 'Excellent' : analysisResults.overall >= 60 ? 'Good' : 'Needs Work'}
+                  {readinessLevel.label}
                 </motion.div>
               </motion.div>
             )}
@@ -431,19 +439,56 @@ export default function AICareerOptimizerResults() {
               className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 mb-8"
             >
               <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-                Detailed Breakdown
+                Weighted Score Breakdown
               </h2>
+              <p className="text-gray-600 dark:text-gray-400 mb-8">
+                Based on the Resume Worded scoring framework: Impact (40%), Brevity (20%), Style (20%), Skills & Keywords (20%)
+              </p>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <ProgressBar percentage={breakdown.formatting} label="Formatting" delay={0.1} />
-                  <ProgressBar percentage={breakdown.keywords} label="Keywords" delay={0.2} />
-                  <ProgressBar percentage={breakdown.experience} label="Experience" delay={0.3} />
+                <div className="space-y-6">
+                  <div>
+                    <ProgressBar 
+                      percentage={Math.round((breakdown.impact / 40) * 100)} 
+                      label="Impact (40%)" 
+                      delay={0.1} 
+                    />
+                    <p className="text-xs text-gray-500 mt-1 ml-1">
+                      {breakdown.impact}/40 pts - Quantified achievements, strong action verbs
+                    </p>
+                  </div>
+                  <div>
+                    <ProgressBar 
+                      percentage={Math.round((breakdown.brevity / 20) * 100)} 
+                      label="Brevity (20%)" 
+                      delay={0.2} 
+                    />
+                    <p className="text-xs text-gray-500 mt-1 ml-1">
+                      {breakdown.brevity}/20 pts - Concise bullets, optimal length
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-4">
-                  <ProgressBar percentage={breakdown.education} label="Education" delay={0.4} />
-                  <ProgressBar percentage={breakdown.skills} label="Skills" delay={0.5} />
-                  <ProgressBar percentage={breakdown.contact} label="Contact" delay={0.6} />
+                <div className="space-y-6">
+                  <div>
+                    <ProgressBar 
+                      percentage={Math.round((breakdown.style / 20) * 100)} 
+                      label="Style (20%)" 
+                      delay={0.3} 
+                    />
+                    <p className="text-xs text-gray-500 mt-1 ml-1">
+                      {breakdown.style}/20 pts - Professional language, consistency
+                    </p>
+                  </div>
+                  <div>
+                    <ProgressBar 
+                      percentage={Math.round((breakdown.skills / 20) * 100)} 
+                      label="Skills & Keywords (20%)" 
+                      delay={0.4} 
+                    />
+                    <p className="text-xs text-gray-500 mt-1 ml-1">
+                      {breakdown.skills}/20 pts - ATS optimization, relevant skills
+                    </p>
+                  </div>
                 </div>
               </div>
             </motion.div>

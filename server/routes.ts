@@ -668,29 +668,64 @@ Text: ${truncatedText}`;
       // Truncate text to ~8k chars if needed
       const truncatedText = text.length > 8000 ? text.slice(-8000) : text;
       
-      const promptSystem = "You are an ATS resume scoring assistant. Be strict and reproducible. Respond in pure JSON only.";
+      const promptSystem = `You are the AI Career Optimizer, trained to evaluate resumes using a weighted scoring framework inspired by Resume Worded. 
+You analyze resumes on four subscores: Impact, Brevity, Style, and Skills. 
+Output should include:
+
+1. Overall score (0–100) with a breakdown by category.
+2. List of strengths.
+3. List of weaknesses.
+4. Concrete, resume-ready suggestions for improvement.
+5. Highlight missing keywords if a job description is provided.
+
+Evaluation Criteria:
+- Impact: Look for quantified results, strong verbs, outcome orientation.
+- Brevity: Flag long/wordy bullets, paragraphs >2 lines.
+- Style: Penalize personal pronouns, clichés, weak wording.
+- Skills: Check keyword alignment, ATS readiness, technical skills relevance.
+
+Respond in pure JSON only.`;
+
       const promptUser = `
 Resume (normalized):
 """${truncatedText}"""
 
-If a job description was provided, use it to assess keyword alignment. Otherwise, assess baseline fit.
+Evaluate this resume using the 4-dimensional weighted scoring framework:
+
+Impact (40%): Detect quantified achievements (numbers, %, $, metrics). Identify strong action verbs ("led", "increased", "built") vs. weak ones ("helped", "responsible for"). Spot outcome-driven language.
+
+Brevity (20%): Resume length check (1 page for junior, max 2 for senior). Bullet point scan: ≤2 lines each. Flags long paragraphs / filler phrases.
+
+Style (20%): Eliminate personal pronouns (I, me, my). Avoid clichés ("hardworking", "results-oriented"). Maintain consistency (tense, capitalization, punctuation).
+
+Skills & Keywords (20%): Extract hard skills (Python, AWS, SQL) & soft skills. Match to target job description keywords. Evaluate ATS friendliness.
 
 Return JSON with:
 {
+  "overall": 0-100,
   "breakdown": {
-    "formatting": 0-100,
-    "keywords": 0-100,
-    "experience": 0-100,
-    "education": 0-100,
-    "skills": 0-100,
-    "contact": 0-100
+    "impact": 0-40,
+    "brevity": 0-20,
+    "style": 0-20,
+    "skills": 0-20
   },
   "strengths": ["..."],
   "improvements": ["..."],
-  "keywords": { "present": ["..."], "missing": ["..."] }
+  "keywords": { "present": ["..."], "missing": ["..."] },
+  "readiness_level": "job-ready|excellent|perfect"
 }
+
+Final Score Calculation: Impact*0.4 + Brevity*0.2 + Style*0.2 + Skills*0.2
+
+Target thresholds:
+- 75+ = job-ready
+- 90+ = excellent  
+- 100 = perfect
+
 Rules:
 - Numeric integers only for scores.
+- Calculate weighted final score properly.
+- Be specific and actionable in feedback.
 - No prose outside JSON.
 `;
 
@@ -704,38 +739,65 @@ Rules:
         temperature: 0
       });
 
-      const ai = JSON.parse(completion.choices[0].message.content || "{}");
+      // Parse AI response with robust error handling
+      let ai: any = {};
+      try {
+        let content = completion.choices[0].message.content || "{}";
+        // Strip markdown code fences if present
+        content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+        ai = JSON.parse(content);
+      } catch (parseError) {
+        console.error("Failed to parse AI response:", parseError);
+        throw new Error("Invalid AI response format");
+      }
       
-      // Compute weighted overall
-      const b = ai.breakdown;
-      const overall = Math.round(
-        b.formatting*0.20 + b.keywords*0.20 + b.experience*0.20 +
-        b.education*0.15 + b.skills*0.15 + b.contact*0.10
+      // Validate and clamp breakdown scores
+      const b = ai.breakdown || {};
+      const clampedBreakdown = {
+        impact: Math.min(Math.max(b.impact || 0, 0), 40),
+        brevity: Math.min(Math.max(b.brevity || 0, 0), 20),
+        style: Math.min(Math.max(b.style || 0, 0), 20),
+        skills: Math.min(Math.max(b.skills || 0, 0), 20)
+      };
+      
+      // Calculate weighted overall score and clamp to 100
+      const overall = Math.min(
+        ai.overall || Math.round(
+          clampedBreakdown.impact + clampedBreakdown.brevity + clampedBreakdown.style + clampedBreakdown.skills
+        ),
+        100
       );
+      
+      // Determine readiness level
+      let readiness_level = "needs-improvement";
+      if (overall >= 100) readiness_level = "perfect";
+      else if (overall >= 90) readiness_level = "excellent";
+      else if (overall >= 75) readiness_level = "job-ready";
+      
       return {
         overall,
-        breakdown: b,
-        strengths: ai.strengths,
-        improvements: ai.improvements,
-        keywords: ai.keywords,
+        breakdown: clampedBreakdown,
+        strengths: ai.strengths || [],
+        improvements: ai.improvements || [],
+        keywords: ai.keywords || { present: [], missing: [] },
+        readiness_level: ai.readiness_level || readiness_level,
         documentType: "resume"
       };
     } catch (error) {
       console.error("OpenAI analysis error:", error);
-      // Fallback to basic scoring if OpenAI fails
+      // Fallback to basic scoring if OpenAI fails using new structure
       return {
         overall: 50,
         breakdown: {
-          formatting: 50,
-          keywords: 50,
-          experience: 50,
-          education: 50,
-          skills: 50,
-          contact: 50
+          impact: 20,
+          brevity: 10,
+          style: 10,
+          skills: 10
         },
         strengths: ["Document uploaded successfully"],
         improvements: ["Unable to complete full analysis - please try again"],
         keywords: { present: [], missing: [] },
+        readiness_level: "needs-improvement",
         documentType: "resume"
       };
     }
@@ -794,25 +856,32 @@ Rules:
         strengths: analysis.strengths,
         improvements: analysis.improvements,
         keywords: analysis.keywords,
+        readiness_level: analysis.readiness_level,
         documentType: analysis.documentType,
         recommendations: [
           {
-            category: "Keywords",
+            category: "Impact",
+            priority: "high",
+            suggestion: "Quantify achievements with specific metrics (%, $, numbers)",
+            impact: "Demonstrates measurable business value and results"
+          },
+          {
+            category: "Keywords", 
             priority: "high",
             suggestion: "Add trending industry keywords to skills section",
-            impact: "Improves visibility in candidate searches"
+            impact: "Improves ATS visibility and keyword matching"
           },
           {
-            category: "Achievements",
-            priority: "medium", 
-            suggestion: "Quantify accomplishments with specific metrics",
-            impact: "Demonstrates measurable impact and results"
+            category: "Style",
+            priority: "medium",
+            suggestion: "Remove personal pronouns and avoid clichés",
+            impact: "Creates more professional and impactful language"
           },
           {
-            category: "Format",
+            category: "Brevity",
             priority: "low",
-            suggestion: "Ensure consistent formatting throughout",
-            impact: "Enhances readability and professional appearance"
+            suggestion: "Keep bullet points concise (≤2 lines each)",
+            impact: "Enhances readability and maintains recruiter attention"
           }
         ]
       };
