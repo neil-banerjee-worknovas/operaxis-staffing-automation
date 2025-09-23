@@ -9,6 +9,11 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        xl: '1rem',
+        '2xl': '1.25rem',
+      },
+      boxShadow: {
+        card: '0 6px 24px rgba(2, 6, 23, 0.06)',
       },
       colors: {
         background: "var(--background)",
@@ -60,6 +65,15 @@ export default {
           "accent-foreground": "var(--sidebar-accent-foreground)",
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
+        },
+        wn: {
+          blue: '#246BFD',
+          text: '#0B0F19',
+          subtle: '#4B5563',
+          surface: '#FFFFFF',
+          border: '#E5E7EB',
+          mute: '#F3F4F6',
+          green: '#22C55E',
         },
         brand: {
           50: "#EAF2FE",
