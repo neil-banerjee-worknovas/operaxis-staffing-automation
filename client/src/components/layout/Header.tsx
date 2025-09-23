@@ -22,7 +22,7 @@ const nav = [
       { to: "/optimizer", label: "AI Career Optimizer" }
     ]
   },
-  { to: "/optimizer", label: "AI Career OS", strong: true },
+  { to: "/optimizer", label: "AI CareerOptimizer", strong: true },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
@@ -50,14 +50,14 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-slate-200">
       {/* GRID: auto | 1fr | auto -> guarantees true centering */}
-      <div className="mx-auto max-w-7xl px-4 lg:px-6 h-[64px] lg:h-[72px] grid grid-cols-[auto_1fr_auto] items-center">
+      <div className="mx-auto max-w-7xl px-4 lg:px-6 h-[120px] lg:h-[140px] grid grid-cols-[auto_1fr_auto] items-center">
         
         {/* LEFT: Logo (from /public, no spaces) */}
         <Link href="/" aria-label="WorkNovas Home" className="shrink-0 flex items-center gap-3 select-none">
           <img
             src={logoSrc}
             alt="WorkNovas"
-            className="h-12 md:h-14 lg:h-16 w-auto object-contain"
+            className="h-36 md:h-42 lg:h-48 w-auto object-contain"
             loading="eager"
             decoding="async"
           />
@@ -79,42 +79,39 @@ export default function Header() {
                 onMouseLeave={() => hasDropdown && setActiveDropdown(null)}
               >
                 {hasDropdown ? (
-                  <button
-                    role="button"
-                    aria-expanded={activeDropdown === item.label}
-                    aria-controls={`dropdown-${item.label}`}
-                    aria-haspopup="true"
-                    className={clsx(
-                      "flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors rounded-sm",
-                      "text-slate-600 hover:text-slate-900 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#246BFD]",
-                      item.strong && "font-semibold text-[#246BFD] hover:text-[#1E56D1]",
-                      active && !item.strong && "text-slate-900 bg-slate-100",
-                      active && item.strong && "text-[#1E56D1] bg-blue-50"
-                    )}
-                    onClick={() => setActiveDropdown(activeDropdown === item.label ? null : item.label)}
-                    onKeyDown={(e) => handleKeyDown(e, item.label, hasDropdown)}
-                    onBlur={(e) => {
-                      // Close dropdown if focus moves outside the dropdown container
-                      setTimeout(() => {
-                        if (!e.currentTarget.parentElement?.contains(document.activeElement)) {
-                          closeDropdown();
-                        }
-                      }, 100);
-                    }}
-                  >
-                    {item.label}
-                    <svg 
+                  <div className="relative">
+                    <button
+                      type="button"
+                      aria-expanded={activeDropdown === item.label}
+                      aria-controls={`dropdown-${item.label.replace(/\s+/g, '-').toLowerCase()}`}
+                      aria-haspopup="true"
                       className={clsx(
-                        "w-4 h-4 transition-transform duration-200",
-                        activeDropdown === item.label && "rotate-180"
-                      )} 
-                      fill="none" 
-                      stroke="currentColor" 
-                      viewBox="0 0 24 24"
+                        "flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors rounded-sm",
+                        "text-slate-600 hover:text-slate-900 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#246BFD]",
+                        item.strong && "font-semibold text-[#246BFD] hover:text-[#1E56D1]",
+                        active && !item.strong && "text-slate-900 bg-slate-100",
+                        active && item.strong && "text-[#1E56D1] bg-blue-50"
+                      )}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveDropdown(activeDropdown === item.label ? null : item.label);
+                      }}
+                      onKeyDown={(e) => handleKeyDown(e, item.label, hasDropdown)}
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
+                      {item.label}
+                      <svg 
+                        className={clsx(
+                          "w-4 h-4 transition-transform duration-200",
+                          activeDropdown === item.label && "rotate-180"
+                        )} 
+                        fill="none" 
+                        stroke="currentColor" 
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                  </div>
                 ) : (
                   <Link
                     href={item.to}
@@ -133,7 +130,7 @@ export default function Header() {
                 {/* Dropdown Menu */}
                 {hasDropdown && activeDropdown === item.label && (
                   <div 
-                    id={`dropdown-${item.label}`}
+                    id={`dropdown-${item.label.replace(/\s+/g, '-').toLowerCase()}`}
                     role="menu"
                     className={clsx(
                       "absolute top-full left-0 mt-1 w-56 bg-white border border-slate-200 rounded-md shadow-lg py-2 z-50",
@@ -152,7 +149,9 @@ export default function Header() {
                         role="menuitem"
                         tabIndex={0}
                         className="block px-4 py-2 text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#246BFD]"
-                        onClick={() => setActiveDropdown(null)}
+                        onClick={(e) => {
+                          setActiveDropdown(null);
+                        }}
                         onKeyDown={(e) => {
                           if (e.key === 'ArrowDown') {
                             e.preventDefault();
