@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 export default function CandidateCTA() {
   return (
-    <section className="py-20 bg-gradient-to-br from-[#1E64FF] to-[#004AAD]">
+    <section className="py-20 bg-gradient-to-br from-[#0D47A1] to-[#0D47A1]">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
           <motion.h2 
@@ -35,7 +35,7 @@ export default function CandidateCTA() {
           >
             <a
               href="/career-advisory"
-              className="rounded-full bg-white px-8 py-4 text-lg font-bold text-[#004AAD] shadow-lg hover:bg-white/90 transition-colors duration-200 inline-flex items-center gap-2"
+              className="rounded-full bg-white px-8 py-4 text-lg font-bold text-[#0D47A1] shadow-lg hover:bg-white/90 transition-colors duration-200 inline-flex items-center gap-2"
               data-testid="button-get-started-candidate"
             >
               Get Started Today

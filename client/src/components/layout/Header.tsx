@@ -54,7 +54,7 @@ export default function Header() {
           </Link>
           <Link
             href="/career-advisory"
-            className="inline-flex items-center rounded-full bg-[#1E64FF] px-5 py-2 text-sm font-semibold text-white hover:opacity-95"
+            className="inline-flex items-center rounded-full bg-[#0D47A1] px-5 py-2 text-sm font-semibold text-white hover:opacity-95"
           >
             Career Advisory
           </Link>

@@ -6,15 +6,15 @@
 @import "@fontsource/inter/600.css";
 
 :root{
-  --brand-600:#0A5CD7;
-  --brand-700:#0747AF;
-  --ink:#101318;
+  --brand-600:#0D47A1;
+  --brand-700:#0D47A1;
+  --ink:#000000;
   --white:#FFFFFF;
-  --surface:#F5F7F9;
-  --line:#E6EAF0;
-  --success:#1BAA5A;
-  --warning:#F59E0B;
-  --danger:#E11D48;
+  --surface:#FFFFFF;
+  --line:#FFFFFF;
+  --success:#0D47A1;
+  --warning:#FFFFFF;
+  --danger:#0D47A1;
 
   --font-heading:"Sora",system-ui,-apple-system,Segoe UI,Inter,Roboto,sans-serif;
   --font-body:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
@@ -30,7 +30,7 @@ a{ text-underline-offset:3px }
   color: #ffffff !important;
 }
 .text-ink\/70, .text-ink\/80, .text-ink\/90 {
-  color: #101318 !important;
+  color: #000000 !important;
 }
 .opacity-50, .opacity-60, .opacity-70 {
   opacity: 1 !important;

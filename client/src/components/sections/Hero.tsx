@@ -1,6 +1,6 @@
 export default function Hero() {
   return (
-    <section className="relative bg-gradient-to-b from-[#1E64FF] to-[#004AAD] text-white py-28">
+    <section className="relative bg-gradient-to-b from-[#0D47A1] to-[#0D47A1] text-white py-28">
       <div className="mx-auto max-w-7xl px-6 text-center">
 
         {/* MAIN BRAND NAME */}
@@ -29,14 +29,14 @@ export default function Hero() {
         <div className="mt-10 flex justify-center gap-4">
           <a
             href="/contact"
-            className="rounded-full border border-white bg-white px-6 py-3 text-base font-semibold text-[#004AAD] shadow-sm hover:bg-white/90"
+            className="rounded-full border border-white bg-white px-6 py-3 text-base font-semibold text-[#0D47A1] shadow-sm hover:bg-white/90"
             data-testid="button-strategy-call"
           >
             Book a Strategy Call
           </a>
           <a
             href="/career-advisory"
-            className="rounded-full bg-[#1E64FF] px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-[#1155EE]"
+            className="rounded-full bg-[#0D47A1] px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-[#0D47A1]/90"
             data-testid="button-career-advisory"
           >
             Career Advisory
