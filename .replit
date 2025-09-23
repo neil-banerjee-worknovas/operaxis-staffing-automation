@@ -4,6 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
+packages = ["chromium", "glib", "nss", "nspr", "atk", "at-spi2-atk", "libdrm", "xorg.libxcb", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXrandr", "mesa", "gtk3", "pango", "cairo", "gdk-pixbuf", "harfbuzz"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -13,6 +14,10 @@ run = ["npm", "run", "start"]
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[[ports]]
+localPort = 35371
+externalPort = 3003
 
 [[ports]]
 localPort = 37573
@@ -25,10 +30,6 @@ externalPort = 4200
 [[ports]]
 localPort = 43899
 externalPort = 3000
-
-[[ports]]
-localPort = 44759
-externalPort = 3003
 
 [[ports]]
 localPort = 45531
