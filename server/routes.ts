@@ -309,20 +309,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Resume text is required" });
       }
 
-      // Create resume record if profile provided
-      let resumeId = null;
-      if (profileId) {
-        const resumeData = insertResumeSchema.parse({
-          profileId,
-          fileName: fileName || 'uploaded-resume.txt',
-          fileType: 'text/plain',
-          fileSize: resumeText.length,
-          originalText: resumeText,
-          parsedData: { content: resumeText }
-        });
-        const resume = await storage.createResume(resumeData);
-        resumeId = resume.id;
-      }
 
       // Generate shareable slug
       const shareableSlug = generateSlug();
@@ -408,19 +394,43 @@ Make sure the response is valid JSON only.`;
         throw new Error("Failed to parse AI analysis results");
       }
 
-      // Store ATS scan results
+      // Create resume record first
+      const resumeData = insertResumeSchema.parse({
+        profileId: profileId || null,
+        name: fileName || "Uploaded Resume",
+        fileName: fileName || "resume.txt",
+        fileSize: resumeText.length,
+        mimeType: "text/plain",
+        extractedText: resumeText,
+        sections: {},
+        skills: [],
+        metadata: { wordCount: resumeText.split(' ').length }
+      });
+
+      const resume = await storage.createResume(resumeData);
+
+      // Store ATS scan results  
       const scanData = insertAtsScanSchema.parse({
         profileId: profileId || null,
-        resumeId: resumeId,
-        shareableSlug,
-        overallScore: analysisResult.overallScore || 0,
-        scores: analysisResult.scores || {},
-        strengths: analysisResult.strengths || [],
-        improvements: analysisResult.improvements || [],
-        keywords: analysisResult.keywords || {},
-        recommendations: analysisResult.recommendations || [],
+        resumeId: resume.id,
         jobDescription: jobDescription || null,
-        status: 'completed'
+        atsScore: analysisResult.overallScore || 0,
+        fitScore: null,
+        issues: (analysisResult.improvements || []).map((improvement: string) => ({
+          type: "improvement",
+          severity: "medium" as const,
+          title: "Improvement Needed",
+          description: improvement,
+          suggestion: improvement
+        })),
+        keywordMatches: {
+          matched: analysisResult.keywords?.found || [],
+          missing: analysisResult.keywords?.missing || [],
+          density: 0
+        },
+        reportUrl: null,
+        emailCaptured: false,
+        shareableSlug
       });
 
       const atsScan = await storage.createAtsScan(scanData);
@@ -430,12 +440,12 @@ Make sure the response is valid JSON only.`;
         scanId: atsScan.id,
         shareableSlug: atsScan.shareableSlug,
         analysis: {
-          overallScore: atsScan.overallScore,
-          scores: atsScan.scores,
-          strengths: atsScan.strengths,
-          improvements: atsScan.improvements,
-          keywords: atsScan.keywords,
-          recommendations: atsScan.recommendations
+          overallScore: analysisResult.overallScore || 0,
+          scores: analysisResult.scores || {},
+          strengths: analysisResult.strengths || [],
+          improvements: analysisResult.improvements || [],
+          keywords: analysisResult.keywords || {},
+          recommendations: analysisResult.recommendations || []
         }
       });
 
