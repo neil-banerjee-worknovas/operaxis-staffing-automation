@@ -1,0 +1,176 @@
+Strict AI Resume Identification and Scoring
+
+Role: Senior full-stack engineer.
+Goal: Update the WorkNovas AI Career Optimizer so the backend first identifies whether the uploaded file is a resume. If not a resume, do not score; instead return a clear message on the results page. If it is a resume, compute dynamic scores (no hard-coded 88).
+
+1) UX Contract (unchanged shell, strict behavior)
+
+Submission route: /optimizer (file upload only; accept .pdf, .docx, .txt).
+
+Results route: /optimizer/results?rid=...
+
+Results page header (exact text): ATS Resume Analysis Results
+
+If NOT a resume (strict block to show):
+
+Document Type: Not a resume
+
+Message: We only score resumes. Please upload a resume (PDF/DOCX/TXT)
+
+No scoring components (overall number, bars) are rendered when documentType !== "resume".
+
+2) Backend API
+
+Endpoint: POST /api/optimizer/analyze (multipart upload)
+
+2.1 Parse (file → text)
+
+PDF: pdf-parse (or server-side pdfjs-dist)
+
+DOCX: mammoth
+
+TXT: UTF-8 read (BOM safe)
+
+Normalize: collapse whitespace, keep bullets (-, •), detect headings.
+
+2.2 Type Guard (resume vs not-resume) — STRICT
+
+Determine documentType before any AI calls. Return not-resume if conditions fail.
+
+A file is a resume if it meets ≥ 3 of:
+
+Section headers present (case/variant tolerant): Experience|Work History|Employment, Education, Skills, Projects, Summary|Profile, Certifications.
+
+Contact cues present: email, phone, at least one professional link (LinkedIn/GitHub/portfolio), or location string.
+
+≥ 2 date ranges like 2019–2023, 06/2020–Present, etc.
+
+Structure evidence: ≥ 5 bullet lines OR ≥ 3 quantified statements (numbers with %|$|yrs|mo).
+
+A file is not a resume if any 2 of the following are found:
+
+Government/office/form/payment terminology: Form, Application, Payment, Office use only, Entity File #, Type of Document, Date of Receipt, Remit, Check/Money Order.
+
+Dense field/table layout typical of forms.
+
+No person/contact cues near the top 20 lines.
+
+Behavior:
+
+If not-resume → do not call OpenAI. Return:
+
+{ "rid":"uuid", "documentType":"other", "reasonCodes":["FORM_TERMS","NO_SECTIONS"] }
+
+
+If resume → proceed to Scoring.
+
+(Use the uploaded resume oben_agborResume_2023.docx as a positive test for the resume path.) 
+
+oben_agborResume_2023
+
+2.3 Scoring (resume only) — Dynamic, no constants
+
+Remove any hard-coded overall = 88.
+
+Ask OpenAI for category sub-scores (0–100) + short bullet strengths/improvements with JSON output.
+
+Compute Overall (0–100) as weighted blend:
+
+Formatting 20%, Keywords 20%, Experience 20%, Education 15%, Skills 15%, Contact 10%.
+
+OpenAI call (Node/Express pseudo):
+
+import OpenAI from "openai";
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+const promptSystem = "You are an ATS resume scoring assistant. Be strict and reproducible. Respond in pure JSON only.";
+const promptUser = `
+Resume (normalized):
+"""{{RESUME_TEXT}}"""
+
+If a job description was provided, use it to assess keyword alignment. Otherwise, assess baseline fit.
+
+Return JSON with:
+{
+  "breakdown": {
+    "formatting": 0-100,
+    "keywords": 0-100,
+    "experience": 0-100,
+    "education": 0-100,
+    "skills": 0-100,
+    "contact": 0-100
+  },
+  "strengths": ["..."],
+  "improvements": ["..."],
+  "keywords": { "present": ["..."], "missing": ["..."] }
+}
+Rules:
+- Numeric integers only for scores.
+- No prose outside JSON.
+`;
+
+const completion = await client.chat.completions.create({
+  model: "gpt-4o-mini",
+  response_format: { type: "json_object" },
+  messages: [
+    { role: "system", content: promptSystem },
+    { role: "user", content: promptUser.replace("{{RESUME_TEXT}}", truncatedText) }
+  ],
+  temperature: 0
+});
+
+const ai = JSON.parse(completion.choices[0].message.content);
+// Compute weighted overall
+const b = ai.breakdown;
+const overall = Math.round(
+  b.formatting*0.20 + b.keywords*0.20 + b.experience*0.20 +
+  b.education*0.15 + b.skills*0.15 + b.contact*0.10
+);
+
+return res.json({
+  rid, documentType: "resume",
+  overall, breakdown: b,
+  strengths: ai.strengths, improvements: ai.improvements, keywords: ai.keywords
+});
+
+
+Safety:
+
+Key from env only: OPENAI_API_KEY (do not hard-code).
+
+Truncate RESUME_TEXT to last ~8k chars if needed.
+
+Timeout 20s; 1 retry with backoff.
+
+3) Frontend Rendering Rules
+If documentType:"other"
+
+Results page still shows header: ATS Resume Analysis Results
+
+Show:
+
+Document Type: Not a resume
+
+Message: We only score resumes. Please upload a resume (PDF/DOCX/TXT)
+
+Hide score & bars. Show New Scan button.
+
+If documentType:"resume"
+
+Show dynamic overall (no 88 constant).
+
+Show category bars with the same blue styling you use (values = returned percentages).
+
+Keep existing green accents (e.g., strengths checkmarks) intact.
+
+New Scan button: blue background, white text.
+
+4) Acceptance Tests
+
+Non-resume (e.g., payment/form PDF) → type guard triggers “Not a resume” block; no OpenAI call.
+
+Resume (e.g., oben_agborResume_2023.docx) → OpenAI called; non-88 dynamic scores rendered; strengths/improvements populated. 
+
+oben_agborResume_2023
+
+API key required via env; removing it should yield a clear server error without crashing UI.

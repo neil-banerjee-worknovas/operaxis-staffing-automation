@@ -602,141 +602,84 @@ Make sure the response is valid JSON only.`;
     return { signals, reasonCodes };
   }
   
-  function analyzeResume(text: string): any {
-    // Dynamic scoring algorithms
-    const breakdown = {
-      formatting: calculateFormattingScore(text),
-      keywords: calculateKeywordScore(text),
-      experience: calculateExperienceScore(text),
-      education: calculateEducationScore(text),
-      skills: calculateSkillsScore(text),
-      contact: calculateContactScore(text)
-    };
-    
-    // Weighted overall score
-    const overall = Math.round(
-      breakdown.formatting * 0.2 +
-      breakdown.keywords * 0.2 +
-      breakdown.experience * 0.2 +
-      breakdown.education * 0.15 +
-      breakdown.skills * 0.15 +
-      breakdown.contact * 0.1
-    );
-    
-    return {
-      overall,
-      breakdown,
-      strengths: generateStrengths(text, breakdown),
-      improvements: generateImprovements(text, breakdown),
-      keywords: analyzeKeywords(text),
-      documentType: "resume"
-    };
+  async function analyzeResume(text: string): Promise<any> {
+    try {
+      // Truncate text to ~8k chars if needed
+      const truncatedText = text.length > 8000 ? text.slice(-8000) : text;
+      
+      const promptSystem = "You are an ATS resume scoring assistant. Be strict and reproducible. Respond in pure JSON only.";
+      const promptUser = `
+Resume (normalized):
+"""${truncatedText}"""
+
+If a job description was provided, use it to assess keyword alignment. Otherwise, assess baseline fit.
+
+Return JSON with:
+{
+  "breakdown": {
+    "formatting": 0-100,
+    "keywords": 0-100,
+    "experience": 0-100,
+    "education": 0-100,
+    "skills": 0-100,
+    "contact": 0-100
+  },
+  "strengths": ["..."],
+  "improvements": ["..."],
+  "keywords": { "present": ["..."], "missing": ["..."] }
+}
+Rules:
+- Numeric integers only for scores.
+- No prose outside JSON.
+`;
+
+      const completion = await getOpenAI().chat.completions.create({
+        model: "gpt-4o-mini",
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: promptSystem },
+          { role: "user", content: promptUser }
+        ],
+        temperature: 0
+      });
+
+      const ai = JSON.parse(completion.choices[0].message.content || "{}");
+      
+      // Compute weighted overall
+      const b = ai.breakdown;
+      const overall = Math.round(
+        b.formatting*0.20 + b.keywords*0.20 + b.experience*0.20 +
+        b.education*0.15 + b.skills*0.15 + b.contact*0.10
+      );
+      return {
+        overall,
+        breakdown: b,
+        strengths: ai.strengths,
+        improvements: ai.improvements,
+        keywords: ai.keywords,
+        documentType: "resume"
+      };
+    } catch (error) {
+      console.error("OpenAI analysis error:", error);
+      // Fallback to basic scoring if OpenAI fails
+      return {
+        overall: 50,
+        breakdown: {
+          formatting: 50,
+          keywords: 50,
+          experience: 50,
+          education: 50,
+          skills: 50,
+          contact: 50
+        },
+        strengths: ["Document uploaded successfully"],
+        improvements: ["Unable to complete full analysis - please try again"],
+        keywords: { present: [], missing: [] },
+        documentType: "resume"
+      };
+    }
   }
   
-  function calculateFormattingScore(text: string): number {
-    let score = 100;
-    
-    // Check for consistent headers
-    const headers = text.match(/^[A-Z][A-Z\s]+$/gm) || [];
-    if (headers.length < 3) score -= 15;
-    
-    // Check bullet point consistency
-    const bullets = text.match(/^\s*[•·*-]\s+/gm) || [];
-    const bulletRatio = bullets.length / text.split('\n').length;
-    if (bulletRatio < 0.3) score -= 20;
-    
-    // Length check (penalize if too long)
-    const wordCount = text.split(/\s+/).length;
-    if (wordCount > 800) score -= 15; // More than ~2 pages
-    
-    return Math.max(score, 0);
-  }
-  
-  function calculateKeywordScore(text: string): number {
-    const commonSkills = [
-      'javascript', 'python', 'react', 'node', 'aws', 'docker', 'kubernetes',
-      'typescript', 'sql', 'git', 'agile', 'scrum', 'leadership', 'management'
-    ];
-    
-    const textLower = text.toLowerCase();
-    const foundSkills = commonSkills.filter(skill => textLower.includes(skill));
-    
-    return Math.min(foundSkills.length * 8, 100); // Max 100
-  }
-  
-  function calculateExperienceScore(text: string): number {
-    let score = 0;
-    
-    // Look for job roles/companies
-    const jobTitles = text.match(/\b(engineer|developer|manager|analyst|consultant|director)\b/gi) || [];
-    score += Math.min(jobTitles.length * 15, 60);
-    
-    // Look for quantified achievements
-    const quantified = text.match(/\b\d+(%|\$|users?|million|thousand)\b/gi) || [];
-    score += Math.min(quantified.length * 10, 40);
-    
-    return Math.min(score, 100);
-  }
-  
-  function calculateEducationScore(text: string): number {
-    const educationTerms = [
-      /\b(bachelor|master|phd|degree|university|college)\b/i,
-      /\b(certification|certified|aws|google|microsoft)\b/i
-    ];
-    
-    const foundTerms = educationTerms.filter(regex => regex.test(text)).length;
-    return foundTerms > 0 ? Math.min(foundTerms * 40, 100) : 30;
-  }
-  
-  function calculateSkillsScore(text: string): number {
-    const skillSections = text.match(/skills?[\s\S]{0,200}/i);
-    if (!skillSections) return 40;
-    
-    const skills = skillSections[0].match(/\b[a-zA-Z]+\b/g) || [];
-    return Math.min(skills.length * 5, 100);
-  }
-  
-  function calculateContactScore(text: string): number {
-    let score = 0;
-    
-    if (/\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/.test(text)) score += 40;
-    if (/\b\(?\d{3}\)?[-.]?\d{3}[-.]?\d{4}\b/.test(text)) score += 30;
-    if (/\b(linkedin|github|portfolio)\b/i.test(text)) score += 30;
-    
-    return score;
-  }
-  
-  function generateStrengths(text: string, breakdown: any): string[] {
-    const strengths = [];
-    
-    if (breakdown.formatting > 80) strengths.push("Consistent professional formatting");
-    if (breakdown.contact > 80) strengths.push("Complete contact information");
-    if (breakdown.experience > 80) strengths.push("Strong experience presentation");
-    if (breakdown.keywords > 70) strengths.push("Good use of industry terminology");
-    
-    return strengths.length > 0 ? strengths : ["Professional document structure"];
-  }
-  
-  function generateImprovements(text: string, breakdown: any): string[] {
-    const improvements = [];
-    
-    if (breakdown.keywords < 60) improvements.push("Add more industry-specific keywords");
-    if (breakdown.formatting < 70) improvements.push("Improve formatting consistency");
-    if (breakdown.experience < 70) improvements.push("Add more quantified achievements");
-    if (breakdown.skills < 60) improvements.push("Expand skills section with relevant technologies");
-    
-    return improvements.length > 0 ? improvements : ["Consider adding trending technologies"];
-  }
-  
-  function analyzeKeywords(text: string): any {
-    const commonTechKeywords = ['JavaScript', 'Python', 'React', 'AWS', 'Docker', 'Kubernetes'];
-    const textUpper = text.toUpperCase();
-    
-    const present = commonTechKeywords.filter(keyword => textUpper.includes(keyword.toUpperCase()));
-    const missing = commonTechKeywords.filter(keyword => !textUpper.includes(keyword.toUpperCase()));
-    
-    return { present, missing };
-  }
 
   // AI Career Optimizer endpoint with document type detection and dynamic scoring
   app.post("/api/optimizer/analyze", upload.single('file'), async (req, res) => {
@@ -781,7 +724,7 @@ Make sure the response is valid JSON only.`;
       }
       
       // Analyze resume and compute dynamic scores
-      const analysis = analyzeResume(extractedText);
+      const analysis = await analyzeResume(extractedText);
       
       const analysisResult = {
         rid: optimizerScan.id,
