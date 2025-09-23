@@ -119,13 +119,15 @@ const Confetti = ({ reducedMotion = false }: { reducedMotion?: boolean }) => {
 };
 
 // Tab content components
-const StrengthsTab = () => {
-  const strengths = [
+const StrengthsTab = ({ strengths }: { strengths?: string[] }) => {
+  const defaultStrengths = [
     "Well-structured professional format",
     "Strong experience presentation", 
     "Clear contact information",
     "Good use of industry terminology"
   ];
+  
+  const displayStrengths = strengths || defaultStrengths;
 
   return (
     <motion.div
@@ -133,7 +135,7 @@ const StrengthsTab = () => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-3"
     >
-      {strengths.map((strength, index) => (
+      {displayStrengths.map((strength, index) => (
         <motion.div
           key={index}
           initial={{ opacity: 0, x: -20 }}
@@ -149,13 +151,15 @@ const StrengthsTab = () => {
   );
 };
 
-const ImprovementsTab = () => {
-  const improvements = [
+const ImprovementsTab = ({ improvements }: { improvements?: string[] }) => {
+  const defaultImprovements = [
     "Consider adding more quantified achievements",
     "Include additional relevant keywords",
     "Optimize for specific ATS compatibility",
     "Enhance skills section with trending technologies"
   ];
+  
+  const displayImprovements = improvements || defaultImprovements;
 
   return (
     <motion.div
@@ -163,7 +167,7 @@ const ImprovementsTab = () => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-3"
     >
-      {improvements.map((improvement, index) => (
+      {displayImprovements.map((improvement, index) => (
         <motion.div
           key={index}
           initial={{ opacity: 0, x: -20 }}
@@ -179,10 +183,15 @@ const ImprovementsTab = () => {
   );
 };
 
-const KeywordsTab = () => {
-  const keywords = {
+const KeywordsTab = ({ keywords }: { keywords?: { present?: string[]; missing?: string[] } }) => {
+  const defaultKeywords = {
     present: ["Experience", "Skills", "Education", "Professional"],
     missing: ["Cloud Computing", "Agile", "Analytics", "Leadership"]
+  };
+  
+  const displayKeywords = {
+    present: keywords?.present || defaultKeywords.present,
+    missing: keywords?.missing || defaultKeywords.missing
   };
 
   return (
@@ -194,7 +203,7 @@ const KeywordsTab = () => {
       <div>
         <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Found Keywords</h4>
         <div className="flex flex-wrap gap-2">
-          {keywords.present.map((keyword, index) => (
+          {displayKeywords.present.map((keyword, index) => (
             <motion.span
               key={index}
               initial={{ opacity: 0, scale: 0.8 }}
@@ -211,7 +220,7 @@ const KeywordsTab = () => {
       <div>
         <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Missing Keywords</h4>
         <div className="flex flex-wrap gap-2">
-          {keywords.missing.map((keyword, index) => (
+          {displayKeywords.missing.map((keyword, index) => (
             <motion.span
               key={index}
               initial={{ opacity: 0, scale: 0.8 }}
@@ -228,8 +237,8 @@ const KeywordsTab = () => {
   );
 };
 
-const RecommendationsTab = () => {
-  const recommendations = [
+const RecommendationsTab = ({ recommendations }: { recommendations?: Array<{ category: string; priority: string; suggestion: string; impact: string }> }) => {
+  const defaultRecommendations = [
     {
       category: "Keywords",
       priority: "high",
@@ -249,6 +258,8 @@ const RecommendationsTab = () => {
       impact: "Enhances readability and professional appearance"
     }
   ];
+  
+  const displayRecommendations = recommendations || defaultRecommendations;
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -265,7 +276,7 @@ const RecommendationsTab = () => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-4"
     >
-      {recommendations.map((rec, index) => (
+      {displayRecommendations.map((rec, index) => (
         <motion.div
           key={index}
           initial={{ opacity: 0, y: 20 }}
@@ -288,6 +299,7 @@ const RecommendationsTab = () => {
 export default function AICareerOptimizerResults() {
   const [activeTab, setActiveTab] = useState('strengths');
   const [showConfetti, setShowConfetti] = useState(false);
+  const [analysisResults, setAnalysisResults] = useState<any>(null);
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const reducedMotion = useReducedMotion();
@@ -297,14 +309,41 @@ export default function AICareerOptimizerResults() {
   const rid = urlParams.get('rid');
 
   useEffect(() => {
-    // Trigger confetti animation after score animation (disabled for reduced motion)
-    if (!reducedMotion) {
-      const timer = setTimeout(() => setShowConfetti(true), 2500);
-      return () => clearTimeout(timer);
+    // Get results from sessionStorage
+    const storedResults = sessionStorage.getItem(`optimizer_results_${rid}`);
+    if (storedResults) {
+      const results = JSON.parse(storedResults);
+      setAnalysisResults(results);
+      
+      // Trigger confetti animation after score animation (disabled for reduced motion and non-resumes)
+      if (!reducedMotion && results.documentType === 'resume') {
+        const timer = setTimeout(() => setShowConfetti(true), 2500);
+        return () => clearTimeout(timer);
+      }
+    } else {
+      // Redirect back to optimizer if no results found
+      navigate('/optimizer');
     }
-  }, [reducedMotion]);
+  }, [rid, reducedMotion, navigate]);
 
-  const breakdown = {
+  // Return loading state while results are being loaded
+  if (!analysisResults) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="container mx-auto px-4 py-8">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+            <p className="mt-4 text-gray-600">Loading your results...</p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  // Use dynamic breakdown if available, fallback to demo values
+  const breakdown = analysisResults.breakdown || {
     formatting: 90,
     keywords: 80,
     experience: 85,
@@ -362,26 +401,63 @@ export default function AICareerOptimizerResults() {
               ATS Resume Analysis Results
             </h1>
             
-            {/* Overall Score */}
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className="relative inline-block"
-            >
-              <div className="text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-2">
-                <ScoreCounter value={88} reducedMotion={reducedMotion} />
-              </div>
+            {/* Conditional Content Based on Document Type */}
+            {analysisResults.documentType === 'other' ? (
+              // Not a Resume Case
               <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 0.5, delay: 2 }}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full font-semibold"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 1, delay: 0.5 }}
+                className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-2xl p-8 max-w-2xl mx-auto"
               >
-                <CheckCircle className="h-5 w-5" />
-                Excellent
+                <div className="text-center">
+                  <AlertTriangle className="h-16 w-16 text-orange-500 mx-auto mb-4" />
+                  <h2 className="text-2xl font-bold text-orange-800 dark:text-orange-200 mb-4">
+                    Document Type: Not a resume
+                  </h2>
+                  <p className="text-lg text-orange-700 dark:text-orange-300 mb-6">
+                    {analysisResults.message}
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                    <Button 
+                      onClick={handleNewScan}
+                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                      data-testid="button-new-upload"
+                    >
+                      New Upload
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      onClick={() => navigate('/optimizer')}
+                      data-testid="button-back-optimizer"
+                    >
+                      Back to Optimizer
+                    </Button>
+                  </div>
+                </div>
               </motion.div>
-            </motion.div>
+            ) : (
+              // Valid Resume Case - Overall Score
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 1, delay: 0.5 }}
+                className="relative inline-block"
+              >
+                <div className="text-8xl font-bold text-blue-600 mb-2">
+                  <ScoreCounter value={analysisResults.overall || 88} reducedMotion={reducedMotion} />
+                </div>
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: 0.5, delay: 2 }}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full font-semibold"
+                >
+                  <CheckCircle className="h-5 w-5" />
+                  {analysisResults.overall >= 80 ? 'Excellent' : analysisResults.overall >= 60 ? 'Good' : 'Needs Work'}
+                </motion.div>
+              </motion.div>
+            )}
 
             {/* Radial gauge background effect */}
             <motion.div
@@ -394,38 +470,41 @@ export default function AICareerOptimizerResults() {
             </motion.div>
           </motion.div>
 
-          {/* Detailed Breakdown */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 mb-8"
-          >
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-              Detailed Breakdown
-            </h2>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                <ProgressBar percentage={breakdown.formatting} label="Formatting" delay={0.1} />
-                <ProgressBar percentage={breakdown.keywords} label="Keywords" delay={0.2} />
-                <ProgressBar percentage={breakdown.experience} label="Experience" delay={0.3} />
+          {/* Detailed Breakdown - Only show for valid resumes */}
+          {analysisResults.documentType === 'resume' && (
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 mb-8"
+            >
+              <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
+                Detailed Breakdown
+              </h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <ProgressBar percentage={breakdown.formatting} label="Formatting" delay={0.1} />
+                  <ProgressBar percentage={breakdown.keywords} label="Keywords" delay={0.2} />
+                  <ProgressBar percentage={breakdown.experience} label="Experience" delay={0.3} />
+                </div>
+                <div className="space-y-4">
+                  <ProgressBar percentage={breakdown.education} label="Education" delay={0.4} />
+                  <ProgressBar percentage={breakdown.skills} label="Skills" delay={0.5} />
+                  <ProgressBar percentage={breakdown.contact} label="Contact" delay={0.6} />
+                </div>
               </div>
-              <div className="space-y-4">
-                <ProgressBar percentage={breakdown.education} label="Education" delay={0.4} />
-                <ProgressBar percentage={breakdown.skills} label="Skills" delay={0.5} />
-                <ProgressBar percentage={breakdown.contact} label="Contact" delay={0.6} />
-              </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          )}
 
-          {/* Tabs Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 mb-8"
-          >
+          {/* Tabs Section - Only show for valid resumes */}
+          {analysisResults.documentType === 'resume' && (
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+              className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 mb-8"
+            >
             {/* Tab Navigation */}
             <div className="flex flex-wrap gap-2 mb-8 border-b border-gray-200 dark:border-gray-700">
               {tabs.map((tab) => {
@@ -448,16 +527,17 @@ export default function AICareerOptimizerResults() {
               })}
             </div>
 
-            {/* Tab Content */}
-            <div className="min-h-[300px]">
-              {activeTab === 'strengths' && <StrengthsTab />}
-              {activeTab === 'improvements' && <ImprovementsTab />}
-              {activeTab === 'keywords' && <KeywordsTab />}
-              {activeTab === 'recommendations' && <RecommendationsTab />}
-            </div>
-          </motion.div>
+              {/* Tab Content */}
+              <div className="min-h-[300px]">
+                {activeTab === 'strengths' && <StrengthsTab strengths={analysisResults.strengths} />}
+                {activeTab === 'improvements' && <ImprovementsTab improvements={analysisResults.improvements} />}
+                {activeTab === 'keywords' && <KeywordsTab keywords={analysisResults.keywords} />}
+                {activeTab === 'recommendations' && <RecommendationsTab recommendations={analysisResults.recommendations} />}
+              </div>
+            </motion.div>
+          )}
 
-          {/* Action Buttons */}
+          {/* Action Buttons - Show for both cases but different for non-resumes */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -465,25 +545,27 @@ export default function AICareerOptimizerResults() {
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
             <Button
-              onClick={handleShare}
-              variant="outline"
-              size="lg"
-              className="flex items-center gap-2"
-              data-testid="button-share"
-            >
-              <Share2 className="h-5 w-5" />
-              Share Report
-            </Button>
-            
-            <Button
               onClick={handleNewScan}
               size="lg"
-              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 flex items-center gap-2"
+              className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
               data-testid="button-new-scan"
             >
               <RotateCcw className="h-5 w-5" />
-              New Scan
+              {analysisResults.documentType === 'resume' ? 'New Scan' : 'Upload Resume'}
             </Button>
+            
+            {analysisResults.documentType === 'resume' && (
+              <Button
+                onClick={handleShare}
+                variant="outline"
+                size="lg"
+                className="flex items-center gap-2"
+                data-testid="button-share"
+              >
+                <Share2 className="h-5 w-5" />
+                Share Results
+              </Button>
+            )}
           </motion.div>
         </motion.div>
       </main>

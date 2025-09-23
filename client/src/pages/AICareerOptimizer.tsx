@@ -359,6 +359,9 @@ export default function AICareerOptimizer() {
 
       const result = await response.json();
       
+      // Store results in sessionStorage for the results page to access
+      sessionStorage.setItem(`optimizer_results_${result.rid}`, JSON.stringify(result));
+      
       // Navigate to results page with the RID
       navigate(`/optimizer/results?rid=${result.rid}`);
     } catch (error) {

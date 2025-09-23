@@ -825,6 +825,35 @@ Make sure the response is valid JSON only.`;
     }
   });
 
+  // Get optimizer scan results by RID
+  app.get("/api/optimizer/results/:rid", async (req, res) => {
+    try {
+      const { rid } = req.params;
+      
+      const optimizerScan = await storage.getOptimizerScan(rid);
+      
+      if (!optimizerScan) {
+        return res.status(404).json({ message: "Optimizer scan not found" });
+      }
+      
+      // Since we don't store analysis results, we need to re-parse and analyze
+      // For now, return a success indicator that the scan exists
+      res.json({
+        rid: optimizerScan.id,
+        filename: optimizerScan.filename,
+        createdAt: optimizerScan.createdAt,
+        exists: true
+      });
+      
+    } catch (error: any) {
+      console.error("Get optimizer scan error:", error);
+      res.status(500).json({ 
+        message: "Error retrieving optimizer results",
+        error: error.message 
+      });
+    }
+  });
+
   // Get ATS scan results
   app.get("/api/ats/scan/:identifier", async (req, res) => {
     try {
