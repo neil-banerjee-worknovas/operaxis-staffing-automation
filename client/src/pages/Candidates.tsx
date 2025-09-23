@@ -255,27 +255,29 @@ export default function Candidates() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600">
+        <section className="py-20 bg-background">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="max-w-4xl mx-auto text-center">
-              <h2 className="text-4xl md:text-6xl font-bold text-white mb-6">
+              <h2 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
                 Ready to Transform Your Career?
               </h2>
-              <p className="mt-4 max-w-2xl text-white mb-8 mx-auto">
+              <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
                 Join the WorkNovas community and take the next step in your professional journey.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/career-advisory/checkout">
-                  <Button size="lg" className="bg-white text-navy hover:bg-white/90">
-                    Get Started Today
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </Link>
-                <Link href="/case-studies">
-                  <Button variant="secondary" size="lg" className="border-white text-white hover:bg-white/10">
-                    View Success Stories
-                  </Button>
-                </Link>
+                <a
+                  href="/career-advisory"
+                  className="rounded-full bg-[#1E64FF] px-8 py-4 text-lg font-bold text-white hover:bg-[#004AAD] transition-colors duration-200 inline-flex items-center justify-center gap-2"
+                >
+                  Get Started Today
+                  <ArrowRight className="w-5 h-5" />
+                </a>
+                <a
+                  href="/book-call"
+                  className="rounded-full border border-slate-300 bg-white px-8 py-4 text-lg font-bold text-slate-900 hover:border-slate-400 transition-colors duration-200 inline-flex items-center justify-center"
+                >
+                  Schedule Consultation
+                </a>
               </div>
             </div>
           </div>
