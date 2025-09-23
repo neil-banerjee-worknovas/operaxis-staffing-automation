@@ -30,7 +30,7 @@ export default function Header() {
           <Link href="/services" className="hover:text-slate-900">
             Services
           </Link>
-          <Link href="/optimizer" className="hover:text-slate-900">
+          <Link href="/optimizer" className="text-[#0D47A1] hover:text-[#0D47A1]/80">
             AI Career Optimizer
           </Link>
           <Link href="/jobs" className="hover:text-slate-900">
@@ -84,7 +84,7 @@ export default function Header() {
             <Link href="/services" onClick={() => setMobileOpen(false)}>
               Services
             </Link>
-            <Link href="/optimizer" onClick={() => setMobileOpen(false)}>
+            <Link href="/optimizer" onClick={() => setMobileOpen(false)} className="text-[#0D47A1]">
               AI Career Optimizer
             </Link>
             <Link href="/jobs" onClick={() => setMobileOpen(false)}>

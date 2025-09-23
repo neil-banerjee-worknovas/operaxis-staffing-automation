@@ -54,7 +54,7 @@ const ParallaxHero = () => {
           >
             AI Career 
             <motion.span 
-              className="text-wn-blue ml-4"
+              className="text-white ml-4"
               animate={{ 
                 backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] 
               }}
