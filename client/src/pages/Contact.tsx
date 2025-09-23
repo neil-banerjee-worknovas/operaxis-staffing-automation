@@ -123,7 +123,7 @@ export default function Contact() {
     {
       location: "New Delhi, India",
       type: "Development Center",
-      address: "2nd floor, WeWork Eldeco Centre, Block A, Shivalik Colony, Malviya Nagar, New Delhi, Delhi 110017",
+      address: "WeWork Eldeco Centre, Block A, Malviya Nagar, South Delhi.",
       phone: "+91 8853-702380",
       email: "info@worknovas.com"
     }
