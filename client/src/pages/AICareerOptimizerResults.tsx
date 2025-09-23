@@ -711,13 +711,38 @@ export default function AICareerOptimizerResults() {
     skills: 16     // 20% weight - out of 20 points
   };
 
-  // Get readiness level and main score color based on exact specification
+  // Get readiness level with badge colors following exact 5-tier specification
   const getReadinessLevel = (score: number) => {
-    if (score >= 90) return { label: 'Outstanding - Top 10%', color: 'text-green-800' };    // Dark Green (90-100)
-    if (score >= 75) return { label: 'Strong - Recruiter Ready', color: 'text-green-600' }; // Light Green (75-89)
-    if (score >= 60) return { label: 'Fair - Review Possible', color: 'text-yellow-600' };  // Yellow (60-74)
-    if (score >= 40) return { label: 'Below Average', color: 'text-orange-600' };           // Orange (40-59)
-    return { label: 'Needs Major Improvement', color: 'text-red-600' };                     // Red (0-39)
+    if (score >= 90) return { 
+      label: 'Outstanding - Top 10%', 
+      textColor: 'text-white', 
+      bgColor: 'bg-green-800',
+      borderColor: 'border-green-800'
+    }; // 🟩 Dark Green (90-100)
+    if (score >= 75) return { 
+      label: 'Strong - Recruiter Ready', 
+      textColor: 'text-white', 
+      bgColor: 'bg-green-600',
+      borderColor: 'border-green-600'
+    }; // 🟢 Light Green (75-89)
+    if (score >= 60) return { 
+      label: 'Fair - Review Possible', 
+      textColor: 'text-white', 
+      bgColor: 'bg-yellow-600',
+      borderColor: 'border-yellow-600'
+    }; // 🟡 Yellow (60-74)
+    if (score >= 40) return { 
+      label: 'Below Average', 
+      textColor: 'text-white', 
+      bgColor: 'bg-orange-600',
+      borderColor: 'border-orange-600'
+    }; // 🟠 Orange (40-59)
+    return { 
+      label: 'Needs Major Improvement', 
+      textColor: 'text-white', 
+      bgColor: 'bg-red-600',
+      borderColor: 'border-red-600'
+    }; // 🔴 Red (0-39)
   };
 
   // Get main score color following exact 5-tier specification
@@ -830,7 +855,7 @@ export default function AICareerOptimizerResults() {
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ duration: 0.5, delay: 2 }}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-wn-green text-white rounded-full font-semibold"
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full font-semibold ${readinessLevel.bgColor} ${readinessLevel.textColor} ${readinessLevel.borderColor} border`}
                 >
                   <CheckCircle className="h-5 w-5" />
                   {readinessLevel.label}
