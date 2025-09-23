@@ -545,52 +545,55 @@ export default function CareerAdvisoryCheckout() {
                         </p>
                       </div>
                       
-                      {/* Order Summary */}
-                      <Card>
-                        <CardHeader>
-                          <CardTitle>Order Summary</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                          <div className="flex justify-between">
-                            <span>Career Advisory Program</span>
-                            <span className="font-semibold">$1,500</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span>Payment Plan</span>
-                            <span>{selectedPlan.title}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span>First Payment</span>
-                            <span className="font-semibold">${selectedPlan.amount}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span>Success Fee</span>
-                            <span>{successFee}% (post-placement)</span>
-                          </div>
-                          <hr />
-                          <div className="flex justify-between text-lg font-bold">
-                            <span>Total Due Now</span>
-                            <span>${selectedPlan.amount}</span>
-                          </div>
-                        </CardContent>
-                      </Card>
+                      {/* Order Summary and Payment Information Side by Side */}
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        {/* Order Summary */}
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>Order Summary</CardTitle>
+                          </CardHeader>
+                          <CardContent className="space-y-4">
+                            <div className="flex justify-between">
+                              <span>Career Advisory Program</span>
+                              <span className="font-semibold">$1,500</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Payment Plan</span>
+                              <span>{selectedPlan.title}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>First Payment</span>
+                              <span className="font-semibold">${selectedPlan.amount}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Success Fee</span>
+                              <span>{successFee}% (post-placement)</span>
+                            </div>
+                            <hr />
+                            <div className="flex justify-between text-lg font-bold">
+                              <span>Total Due Now</span>
+                              <span>${selectedPlan.amount}</span>
+                            </div>
+                          </CardContent>
+                        </Card>
 
-                      {/* Payment Form */}
-                      <Card className="mb-8">
-                        <CardHeader>
-                          <CardTitle>Payment Information</CardTitle>
-                          <CardDescription>
-                            Secure payment processing powered by Stripe
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent className="pb-8">
-                          <StripeCheckoutWrapper 
-                            plan={selectedPlan} 
-                            successFee={successFee}
-                            onSuccess={(paymentIntentId: string) => handlePaymentSuccess(paymentIntentId)}
-                          />
-                        </CardContent>
-                      </Card>
+                        {/* Payment Form */}
+                        <Card className="mb-8">
+                          <CardHeader>
+                            <CardTitle>Payment Information</CardTitle>
+                            <CardDescription>
+                              Secure payment processing powered by Stripe
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent className="pb-8">
+                            <StripeCheckoutWrapper 
+                              plan={selectedPlan} 
+                              successFee={successFee}
+                              onSuccess={(paymentIntentId: string) => handlePaymentSuccess(paymentIntentId)}
+                            />
+                          </CardContent>
+                        </Card>
+                      </div>
                       
                       <div className="flex justify-center">
                         <Button 
