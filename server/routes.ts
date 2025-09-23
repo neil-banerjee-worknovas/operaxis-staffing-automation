@@ -395,8 +395,7 @@ Make sure the response is valid JSON only.`;
       }
 
       // Create resume record first
-      const resumeData = insertResumeSchema.parse({
-        profileId: profileId || null,
+      const resumeDataInput: any = {
         name: fileName || "Uploaded Resume",
         fileName: fileName || "resume.txt",
         fileSize: resumeText.length,
@@ -405,7 +404,14 @@ Make sure the response is valid JSON only.`;
         sections: {},
         skills: [],
         metadata: { wordCount: resumeText.split(' ').length }
-      });
+      };
+      
+      // Only add profileId if it exists
+      if (profileId) {
+        resumeDataInput.profileId = profileId;
+      }
+      
+      const resumeData = insertResumeSchema.parse(resumeDataInput);
 
       const resume = await storage.createResume(resumeData);
 
