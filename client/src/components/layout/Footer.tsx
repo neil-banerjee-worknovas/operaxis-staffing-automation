@@ -30,11 +30,9 @@ export default function Footer() {
           {/* Company Info */}
           <div>
             <Link href="/">
-              <div className="mb-6 cursor-pointer">
-                <span className="font-sora font-bold text-xl">WorkNovas Technologies</span>
-              </div>
+              <span className="font-sora font-bold text-xl cursor-pointer">WorkNovas Technologies</span>
             </Link>
-            <p className="text-white mb-4">
+            <p className="text-white mb-4 mt-2">
               Streamlining technology, driving results. Your trusted partner for elite tech talent.
             </p>
             <div className="flex space-x-4">
