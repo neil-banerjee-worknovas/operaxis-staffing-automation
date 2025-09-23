@@ -1013,11 +1013,10 @@ Rules:
     "Preparing report..."
   ];
 
-  // AI Career Optimizer endpoint with comprehensive analysis and job description support
-  app.post("/api/optimizer/analyze", upload.single('file'), async (req, res) => {
+  // Upload endpoint - creates RID and returns it immediately
+  app.post("/api/optimizer/upload", upload.single('file'), async (req, res) => {
     try {
       const file = req.file;
-      const { jobDescription } = req.body; // Accept job description from request body
 
       if (!file) {
         return res.status(400).json({ message: "File is required" });
@@ -1031,7 +1030,34 @@ Rules:
       });
 
       const optimizerScan = await storage.createOptimizerScan(optimizerScanData);
-      const rid = optimizerScan.id;
+      
+      // Store file data for later analysis
+      global.uploadedFiles = global.uploadedFiles || new Map();
+      global.uploadedFiles.set(optimizerScan.id, {
+        file,
+        extractedText: null // Will be populated during analysis
+      });
+
+      res.json({ rid: optimizerScan.id, filename: file.originalname });
+    } catch (error) {
+      console.error("Upload error:", error);
+      res.status(500).json({ message: "Error uploading file" });
+    }
+  });
+
+  // Analysis endpoint - starts analysis using existing RID
+  app.post("/api/optimizer/analyze/:rid", async (req, res) => {
+    try {
+      const { rid } = req.params;
+      const { jobDescription } = req.body;
+
+      // Get uploaded file data
+      const uploadData = global.uploadedFiles?.get(rid);
+      if (!uploadData) {
+        return res.status(404).json({ message: "Upload not found. Please upload file first." });
+      }
+
+      const { file } = uploadData;
 
       // Step 1: Loading your resume...
       emitProgress(rid, 0, "loading", "running");
@@ -1043,6 +1069,9 @@ Rules:
         emitProgress(rid, 1, "parsing", "error", "Could not extract text from file");
         return res.status(400).json({ message: "Could not extract text from file" });
       }
+
+      // Store extracted text for potential reuse
+      uploadData.extractedText = extractedText;
 
       // Step 1 complete (loading finished), Step 2: Parsing your resume...
       emitProgress(rid, 0, "loading", "done");
@@ -1056,7 +1085,7 @@ Rules:
         emitProgress(rid, 1, "parsing", "error", "Document is not a resume");
         // Not a resume - return rejection response
         const analysisResult = {
-          rid: optimizerScan.id,
+          rid: rid,
           documentType: "other",
           message: "We only score resumes. Please upload a resume (PDF/DOCX/TXT).",
           reasonCodes: classification.reasonCodes
@@ -1073,7 +1102,7 @@ Rules:
       const analysis = await analyzeResume(extractedText, jobDescription, rid, emitProgress);
       
       const analysisResult = {
-        rid: optimizerScan.id,
+        rid: rid,
         overall: analysis.overall,
         breakdown: analysis.breakdown,
         microPenalties: analysis.microPenalties,
@@ -1120,6 +1149,9 @@ Rules:
 
       // Final step - Step 17: Preparing report...
       emitProgress(rid, 16, "preparing_report", "done");
+      
+      // Clean up file data
+      global.uploadedFiles?.delete(rid);
       
       console.log(`optimizer_scored: ${file.originalname} - overall: ${analysis.overall}`);
       res.json(analysisResult);

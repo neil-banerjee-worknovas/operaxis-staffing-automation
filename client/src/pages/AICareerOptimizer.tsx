@@ -585,43 +585,66 @@ export default function AICareerOptimizer() {
     setAnalysisProgress(0);
 
     try {
-      // Start the actual API call
+      // Phase 1: Upload file to get RID
       const formData = new FormData();
       formData.append('file', selectedFile);
 
-      const response = await fetch('/api/optimizer/analyze', {
+      const uploadResponse = await fetch('/api/optimizer/upload', {
         method: 'POST',
         body: formData,
       });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ message: 'Analysis failed' }));
+      if (!uploadResponse.ok) {
+        const errorData = await uploadResponse.json().catch(() => ({ message: 'Upload failed' }));
+        throw new Error(errorData.message || 'Upload failed');
+      }
+
+      const uploadResult = await uploadResponse.json();
+      const rid = uploadResult.rid;
+
+      if (!rid) {
+        throw new Error('Upload failed: no RID returned');
+      }
+
+      // Phase 2: Start progress tracking via SSE
+      const progressPromise = trackAnalysisProgress(rid);
+
+      // Phase 3: Start analysis (this will send progress events)
+      const analysisResponse = await fetch(`/api/optimizer/analyze/${rid}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          jobDescription: undefined // Add job description support later
+        }),
+      });
+
+      if (!analysisResponse.ok) {
+        const errorData = await analysisResponse.json().catch(() => ({ message: 'Analysis failed' }));
         throw new Error(errorData.message || 'Analysis failed');
       }
 
-      const result = await response.json();
+      const analysisResult = await analysisResponse.json();
       
-      // Start real-time progress tracking if we got a valid RID
-      if (result.rid) {
-        // Run progress tracking concurrently with storing results
-        await trackAnalysisProgress(result.rid);
-        
+      // Wait for progress tracking to complete
+      await progressPromise;
+
+      if (analysisResult.rid) {
         // Store results in sessionStorage for the results page to access
-        sessionStorage.setItem(`optimizer_results_${result.rid}`, JSON.stringify(result));
+        sessionStorage.setItem(`optimizer_results_${analysisResult.rid}`, JSON.stringify(analysisResult));
         
         // Navigate to results page with the RID
-        navigate(`/optimizer/results?rid=${result.rid}`);
+        navigate(`/optimizer/results?rid=${analysisResult.rid}`);
+      } else if (analysisResult.documentType === "other") {
+        // Handle document rejection
+        setErrorState({
+          hasError: true,
+          message: analysisResult.message || "Please upload a resume (PDF/DOCX/TXT)."
+        });
+        setIsLoading(false);
       } else {
-        // Handle special cases like document rejection
-        if (result.documentType === "other") {
-          setErrorState({
-            hasError: true,
-            message: result.message || "Please upload a resume (PDF/DOCX/TXT)."
-          });
-          setIsLoading(false);
-        } else {
-          throw new Error('Invalid response: missing RID');
-        }
+        throw new Error('Invalid response from analysis');
       }
     } catch (error: any) {
       console.error('Analysis error:', error);
