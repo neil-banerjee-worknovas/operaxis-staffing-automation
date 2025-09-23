@@ -759,6 +759,8 @@ export const insertResumeSchema = createInsertSchema(resumes).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  profileId: z.string().optional().nullable(),
 });
 
 export const insertAtsScanSchema = createInsertSchema(atsScans).omit({
