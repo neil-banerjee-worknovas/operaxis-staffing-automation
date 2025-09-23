@@ -472,6 +472,7 @@ export const optimizerScans = pgTable("optimizer_scans", {
   filename: text("filename").notNull(),
   mimeType: text("mime_type").notNull(),
   fileSize: integer("file_size").notNull(),
+  extractedText: text("extracted_text"), // Store parsed resume content for enhanced generation
   createdAt: timestamp("created_at").defaultNow(),
 });
 

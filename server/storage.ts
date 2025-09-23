@@ -488,6 +488,14 @@ export class DatabaseStorage implements IStorage {
     const [scan] = await db.select().from(optimizerScans).where(eq(optimizerScans.id, id));
     return scan || undefined;
   }
+
+  async updateOptimizerScan(id: string, updates: Partial<OptimizerScan>): Promise<OptimizerScan | undefined> {
+    const [scan] = await db.update(optimizerScans)
+      .set(updates)
+      .where(eq(optimizerScans.id, id))
+      .returning();
+    return scan || undefined;
+  }
 }
 
 export const storage = new DatabaseStorage();

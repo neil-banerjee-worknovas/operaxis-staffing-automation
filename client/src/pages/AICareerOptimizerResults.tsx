@@ -312,6 +312,103 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
 
 // Resume Preview Tab (placeholder for now)
 const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [enhancedResume, setEnhancedResume] = useState<string | null>(null);
+  const [enhancedScore, setEnhancedScore] = useState<number | null>(null);
+  const [highlightedChanges, setHighlightedChanges] = useState<string[]>([]);
+  const [originalText, setOriginalText] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  // Function to generate AI-enhanced resume
+  const generateEnhancedResume = async () => {
+    setIsGenerating(true);
+    try {
+      // Get the rid from URL params for context
+      const urlParams = new URLSearchParams(window.location.search);
+      const rid = urlParams.get('rid');
+      
+      if (!rid) {
+        throw new Error('No resume ID found');
+      }
+
+      const response = await fetch('/api/optimizer/enhance-resume', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ rid }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate enhanced resume');
+      }
+
+      const result = await response.json();
+      setEnhancedResume(result.enhancedText);
+      setEnhancedScore(result.projectedScore);
+      setHighlightedChanges(result.changes || []);
+      setOriginalText(result.originalText);
+
+      toast({
+        title: "Enhanced Resume Generated",
+        description: `Projected score: ${result.projectedScore}/100`,
+      });
+    } catch (error) {
+      console.error('Enhancement error:', error);
+      toast({
+        title: "Generation Failed",
+        description: "Unable to generate enhanced resume. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  // Function to download PDF
+  const downloadPDF = async () => {
+    if (!enhancedResume) return;
+
+    try {
+      const response = await fetch('/api/optimizer/generate-pdf', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          resumeText: enhancedResume,
+          fileName: 'enhanced-resume'
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate PDF');
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'enhanced-resume.pdf';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: "PDF Downloaded",
+        description: "Your enhanced resume has been downloaded successfully.",
+      });
+    } catch (error) {
+      console.error('PDF generation error:', error);
+      toast({
+        title: "Download Failed",
+        description: "Unable to generate PDF. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -346,16 +443,140 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
         </div>
       )}
 
-      {/* Resume Preview - moved below AI-Enhanced Suggestions */}
-      <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl">
-        <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Resume Preview</h3>
-        <p className="text-gray-600 dark:text-gray-400 mb-4">
-          Side-by-side comparison of original vs AI-enhanced version
-        </p>
-        <div className="bg-wn-blue/10 border border-wn-blue/20 rounded-lg p-4 max-w-md mx-auto">
-          <p className="text-sm text-wn-blue">Coming Soon: Interactive resume preview with highlighted improvements</p>
+      {/* Enhanced Resume Generation Section */}
+      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+              <Target className="h-5 w-5 text-wn-green" />
+              AI-Enhanced Resume Generator
+            </h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              Generate an optimized version targeting 90+ score with ChatGPT recommendations
+            </p>
+          </div>
+          <Button
+            onClick={generateEnhancedResume}
+            disabled={isGenerating}
+            className="bg-wn-green hover:bg-wn-green/90 text-white"
+            data-testid="button-generate-enhanced"
+          >
+            {isGenerating ? (
+              <>
+                <motion.div
+                  className="w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                />
+                Generating...
+              </>
+            ) : (
+              <>
+                <TrendingUp className="h-4 w-4 mr-2" />
+                Generate Enhanced Resume
+              </>
+            )}
+          </Button>
         </div>
+
+        {/* Side-by-side comparison */}
+        {enhancedResume && originalText ? (
+          <div className="space-y-6">
+            {/* Score Improvement Banner */}
+            {enhancedScore && (
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="bg-gradient-to-r from-wn-green/10 to-wn-blue/10 border border-wn-green/20 rounded-lg p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <CheckCircle className="h-6 w-6 text-wn-green" />
+                    <div>
+                      <p className="font-semibold text-gray-900 dark:text-white">
+                        Projected Score: {enhancedScore}/100
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        Enhanced with AI recommendations for maximum impact
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={downloadPDF}
+                    variant="secondary"
+                    className="border-wn-green text-wn-green hover:bg-wn-green hover:text-white"
+                    data-testid="button-download-pdf"
+                  >
+                    <FileText className="h-4 w-4 mr-2" />
+                    Download PDF
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Side-by-side comparison view */}
+            <div className="grid lg:grid-cols-2 gap-6">
+              {/* Original Resume */}
+              <div className="space-y-3">
+                <h4 className="text-md font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-gray-500" />
+                  Original Resume
+                </h4>
+                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 max-h-96 overflow-y-auto border border-gray-200 dark:border-gray-600">
+                  <pre className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono">
+                    {originalText}
+                  </pre>
+                </div>
+              </div>
+
+              {/* Enhanced Resume */}
+              <div className="space-y-3">
+                <h4 className="text-md font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                  <Star className="h-4 w-4 text-wn-green" />
+                  AI-Enhanced Resume
+                </h4>
+                <div className="bg-wn-green/5 border border-wn-green/20 rounded-lg p-4 max-h-96 overflow-y-auto">
+                  <pre className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono">
+                    {enhancedResume}
+                  </pre>
+                </div>
+              </div>
+            </div>
+
+            {/* Highlighted Changes */}
+            {highlightedChanges.length > 0 && (
+              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                <h4 className="text-md font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                  <Lightbulb className="h-4 w-4 text-wn-blue" />
+                  Key Improvements Made
+                </h4>
+                <div className="space-y-2">
+                  {highlightedChanges.map((change, index) => (
+                    <div
+                      key={index}
+                      className="flex items-start gap-3 p-3 bg-wn-blue/5 border border-wn-blue/20 rounded-lg"
+                    >
+                      <CheckCircle className="h-4 w-4 text-wn-blue mt-0.5 flex-shrink-0" />
+                      <p className="text-sm text-gray-700 dark:text-gray-300">{change}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Initial state - no enhanced resume generated yet */
+          <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl">
+            <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Generate Enhanced Resume</h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-4">
+              Click "Generate Enhanced Resume" to create an AI-optimized version targeting 90+ score
+            </p>
+            <div className="bg-wn-blue/10 border border-wn-blue/20 rounded-lg p-4 max-w-md mx-auto">
+              <p className="text-sm text-wn-blue">Uses ChatGPT recommendations for maximum impact</p>
+            </div>
+          </div>
+        )}
       </div>
     </motion.div>
   );
