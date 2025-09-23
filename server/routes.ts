@@ -1049,8 +1049,8 @@ Rules:
 
   // Analysis endpoint - starts analysis using existing RID
   app.post("/api/optimizer/analyze/:rid", async (req, res) => {
+    const { rid } = req.params; // Move rid declaration outside try block for error handling access
     try {
-      const { rid } = req.params;
       const { jobDescription } = req.body;
 
       // Get uploaded file data
