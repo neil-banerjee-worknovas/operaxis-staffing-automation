@@ -70,13 +70,12 @@ const ProgressBar = ({ percentage, label, delay = 0 }: { percentage: number; lab
       className="mb-4"
     >
       <div className="flex justify-between items-center mb-2">
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</span>
-        <span className="text-sm font-semibold text-gray-900 dark:text-white">{percentage}%</span>
+        <span className="text-sm font-medium text-wn-text">{label}</span>
+        <span className="text-sm font-semibold text-wn-text">{percentage}%</span>
       </div>
-      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+      <div className="w-full bg-wn-mute rounded-full h-3">
         <motion.div
-          className="h-3 rounded-full bg-blue-500"
-          style={{ backgroundColor: '#246BFD' }}
+          className="h-3 rounded-full bg-wn-blue"
           initial={{ width: 0 }}
           animate={{ width: `${percentage}%` }}
           transition={{ duration: 1.5, delay: delay + 0.3, ease: "easeOut" }}
@@ -395,10 +394,7 @@ export default function AICareerOptimizerResults() {
                   <div className="flex flex-col sm:flex-row gap-4 justify-center">
                     <Button 
                       onClick={handleNewScan}
-                      className="text-white"
-                      style={{ backgroundColor: '#246BFD' }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1E5AE8'}
-                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#246BFD'}
+                      className="btn-primary"
                       data-testid="button-new-upload"
                     >
                       New Upload
@@ -421,14 +417,14 @@ export default function AICareerOptimizerResults() {
                 transition={{ duration: 1, delay: 0.5 }}
                 className="relative inline-block"
               >
-                <div className="text-8xl font-bold mb-2" style={{ color: '#246BFD' }}>
+                <div className="text-8xl font-bold text-wn-blue mb-2">
                   <ScoreCounter value={analysisResults.overall || 88} reducedMotion={reducedMotion} />
                 </div>
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ duration: 0.5, delay: 2 }}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full font-semibold"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-wn-green text-white rounded-full font-semibold"
                 >
                   <CheckCircle className="h-5 w-5" />
                   {analysisResults.overall >= 80 ? 'Excellent' : analysisResults.overall >= 60 ? 'Good' : 'Needs Work'}
@@ -436,15 +432,6 @@ export default function AICareerOptimizerResults() {
               </motion.div>
             )}
 
-            {/* Radial gauge background effect */}
-            <motion.div
-              className="absolute inset-0 flex items-center justify-center pointer-events-none"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.1 }}
-              transition={{ duration: 1, delay: 1.5 }}
-            >
-              <div className="w-64 h-64 border-8 border-purple-200 rounded-full" />
-            </motion.div>
           </motion.div>
 
           {/* Detailed Breakdown - Only show for valid resumes */}
@@ -483,22 +470,27 @@ export default function AICareerOptimizerResults() {
               className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 mb-8"
             >
             {/* Tab Navigation */}
-            <div className="flex flex-wrap gap-2 mb-8 border-b border-gray-200 dark:border-gray-700">
+            <div className="flex gap-6 border-b border-wn-border mb-8">
               {tabs.map((tab) => {
                 const IconComponent = tab.icon;
                 return (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2 px-4 py-3 rounded-t-lg font-medium transition-all duration-200 ${
+                    className={`py-3 font-medium transition-colors duration-200 relative ${
                       activeTab === tab.id
-                        ? 'text-gray-900 dark:text-white border-b-2 border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800'
-                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
+                        ? 'text-wn-text'
+                        : 'text-wn-text/80 hover:text-wn-text'
                     }`}
                     data-testid={`tab-${tab.id}`}
                   >
-                    <IconComponent className="h-4 w-4" />
-                    {tab.label}
+                    <div className="flex items-center gap-2">
+                      <IconComponent className="h-4 w-4" />
+                      {tab.label}
+                    </div>
+                    {activeTab === tab.id && (
+                      <span className="absolute left-0 -bottom-[1px] h-[2px] w-full bg-wn-border"></span>
+                    )}
                   </button>
                 );
               })}
@@ -524,10 +516,7 @@ export default function AICareerOptimizerResults() {
             <Button
               onClick={handleNewScan}
               size="lg"
-              className="text-white flex items-center gap-2"
-              style={{ backgroundColor: '#246BFD' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1E5AE8'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#246BFD'}
+              className="btn-primary flex items-center gap-2"
               data-testid="button-new-scan"
             >
               <RotateCcw className="h-5 w-5" />
@@ -539,7 +528,7 @@ export default function AICareerOptimizerResults() {
                 onClick={handleShare}
                 variant="secondary"
                 size="lg"
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 border-wn-border text-wn-text hover:bg-wn-mute"
                 data-testid="button-share"
               >
                 <Share2 className="h-5 w-5" />
