@@ -365,7 +365,7 @@ export default function CareerAdvisoryCheckout() {
             <ProgressTracker steps={steps} />
 
             {/* Step Content */}
-            <div className="relative min-h-[600px] overflow-hidden">
+            <div className="relative min-h-[800px] pb-16">
               <AnimatePresence mode="wait" custom={currentStep}>
                 <motion.div
                   key={currentStep}
@@ -470,7 +470,7 @@ export default function CareerAdvisoryCheckout() {
                       </Card>
 
                       {/* Success Fee Input */}
-                      <Card className="relative">
+                      <Card className="relative mb-8">
                         <CardHeader className={resumeFile && successFee ? "pr-28" : ""}>
                           <CardTitle>Success Fee Agreement</CardTitle>
                           <CardDescription>
@@ -488,8 +488,8 @@ export default function CareerAdvisoryCheckout() {
                             </Button>
                           )}
                         </CardHeader>
-                        <CardContent>
-                          <div className="space-y-4">
+                        <CardContent className="pb-8">
+                          <div className="space-y-6">
                             <Label htmlFor="successFee">Success Fee Percentage</Label>
                             <div className="flex items-center space-x-2">
                               <Input
@@ -537,7 +537,7 @@ export default function CareerAdvisoryCheckout() {
 
                   {/* Step 3: Checkout */}
                   {currentStep === 2 && selectedPlan && (
-                    <div className="space-y-8 max-w-2xl mx-auto">
+                    <div className="space-y-8 max-w-2xl mx-auto pb-16">
                       <div className="text-center">
                         <h2 className="text-2xl font-bold text-ink mb-4">Complete Your Payment</h2>
                         <p className="text-muted-foreground">
@@ -576,14 +576,14 @@ export default function CareerAdvisoryCheckout() {
                       </Card>
 
                       {/* Payment Form */}
-                      <Card>
+                      <Card className="mb-8">
                         <CardHeader>
                           <CardTitle>Payment Information</CardTitle>
                           <CardDescription>
                             Secure payment processing powered by Stripe
                           </CardDescription>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="pb-8">
                           <StripeCheckoutWrapper 
                             plan={selectedPlan} 
                             successFee={successFee}
