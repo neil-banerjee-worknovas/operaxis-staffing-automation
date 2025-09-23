@@ -47,31 +47,13 @@ const ParallaxHero = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
         >
           <motion.h1 
-            className="text-4xl md:text-6xl font-bold text-white mb-6"
+            className="text-4xl md:text-6xl font-bold text-white mb-6 max-w-4xl mx-auto"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
           >
-            AI Career 
-            <motion.span 
-              className="text-white ml-4"
-              animate={{ 
-                backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] 
-              }}
-              transition={{ duration: 3, repeat: Infinity }}
-            >
-              Optimizer
-            </motion.span>
+            Ensure your resume passes Applicant Tracking Systems with dynamic AI evaluation
           </motion.h1>
-          
-          <motion.p 
-            className="text-xl text-white/90 max-w-2xl mx-auto"
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-          >
-            Upload your resume to get an animated, AI-powered readiness check.
-          </motion.p>
         </motion.div>
       </div>
     </motion.div>
