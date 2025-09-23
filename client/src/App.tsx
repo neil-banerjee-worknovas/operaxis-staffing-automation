@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Suspense, lazy } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotFound from "@/pages/not-found";
-import EVerifyBadge from "@/components/ui/EVerifyBadge";
 
 // Lazy load pages for better performance
 const Home = lazy(() => import("@/pages/Home"));
@@ -79,7 +78,6 @@ function App() {
       <TooltipProvider>
         <Toaster />
         <Router />
-        <EVerifyBadge />
       </TooltipProvider>
     </QueryClientProvider>
   );

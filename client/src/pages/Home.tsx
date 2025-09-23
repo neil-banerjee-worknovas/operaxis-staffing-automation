@@ -12,6 +12,7 @@ import ClientTestimonials from "@/components/sections/ClientTestimonials";
 import CaseStudySpotlight from "@/components/sections/CaseStudySpotlight";
 import AboutAndMap from "@/components/sections/AboutAndMap";
 import FinalCTA from "@/components/sections/FinalCTA";
+import EVerifyBadge from "@/components/ui/EVerifyBadge";
 
 export default function Home() {
   return (
@@ -37,6 +38,7 @@ export default function Home() {
         <FinalCTA />
       </main>
       <Footer />
+      <EVerifyBadge />
     </motion.div>
   );
 }
