@@ -4,12 +4,25 @@ import clsx from "clsx";
 import logoSrc from "@assets/worknovas-logo_1758639732999.png";
 
 const nav = [
-  { to: "/employers", label: "For Employers" },
-  { to: "/candidates", label: "For Candidates" },
-  { to: "/services", label: "Services" },
-  { to: "/optimizer", label: "AI Career Optimizer", strong: true },
-  { to: "/case-studies", label: "Case Studies" },
-  { to: "/jobs", label: "Jobs" },
+  { 
+    to: "/employers", 
+    label: "For business",
+    dropdown: [
+      { to: "/employers", label: "For Employers" },
+      { to: "/services", label: "Services" },
+      { to: "/case-studies", label: "Case Studies" }
+    ]
+  },
+  { 
+    to: "/candidates", 
+    label: "For candidates",
+    dropdown: [
+      { to: "/candidates", label: "For Candidates" },
+      { to: "/jobs", label: "Browse Jobs" },
+      { to: "/optimizer", label: "AI Career Optimizer" }
+    ]
+  },
+  { to: "/optimizer", label: "AI Career OS", strong: true },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
@@ -17,6 +30,7 @@ const nav = [
 export default function Header() {
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-slate-200">
@@ -37,37 +51,85 @@ export default function Header() {
         </Link>
 
         {/* CENTER: Nav (stays centered regardless of left/right widths) */}
-        <nav aria-label="Primary" className="justify-self-center hidden lg:flex items-center gap-8">
-          {nav.map(({ to, label, strong }) => {
-            const active = location === to || (to !== "/" && location?.startsWith(to));
+        <nav aria-label="Primary" className="justify-self-center hidden lg:flex items-center gap-1">
+          {nav.map((item) => {
+            const active = location === item.to || (item.to !== "/" && location?.startsWith(item.to));
+            const hasDropdown = item.dropdown && item.dropdown.length > 0;
+            
             return (
-              <Link
-                key={to}
-                href={to}
-                className={clsx(
-                  "text-slate-700 hover:text-slate-900 transition-colors",
-                  strong && "font-semibold",
-                  active &&
-                    "text-slate-900 after:block after:h-0.5 after:bg-[#1E64FF] after:mt-1 after:rounded"
-                )}
+              <div
+                key={item.to}
+                className="relative"
+                onMouseEnter={() => hasDropdown && setActiveDropdown(item.label)}
+                onMouseLeave={() => hasDropdown && setActiveDropdown(null)}
               >
-                {label}
-              </Link>
+                <Link
+                  href={item.to}
+                  className={clsx(
+                    "flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors rounded-sm",
+                    "text-slate-600 hover:text-slate-900 hover:bg-slate-50",
+                    item.strong && "font-semibold text-[#246BFD] hover:text-[#1E56D1]",
+                    active && !item.strong && "text-slate-900 bg-slate-100",
+                    active && item.strong && "text-[#1E56D1] bg-blue-50"
+                  )}
+                >
+                  {item.label}
+                  {hasDropdown && (
+                    <svg 
+                      className={clsx(
+                        "w-4 h-4 transition-transform",
+                        activeDropdown === item.label && "rotate-180"
+                      )} 
+                      fill="none" 
+                      stroke="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  )}
+                </Link>
+                
+                {/* Dropdown Menu */}
+                {hasDropdown && activeDropdown === item.label && (
+                  <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-slate-200 rounded-md shadow-lg py-2 z-50">
+                    {item.dropdown!.map((dropdownItem) => (
+                      <Link
+                        key={dropdownItem.to}
+                        href={dropdownItem.to}
+                        className="block px-4 py-2 text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+                        onClick={() => setActiveDropdown(null)}
+                      >
+                        {dropdownItem.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
             );
           })}
         </nav>
 
         {/* RIGHT: CTAs + mobile toggle */}
         <div className="justify-self-end flex items-center gap-3">
+          {/* Search Icon */}
+          <button
+            className="hidden md:inline-flex items-center justify-center w-8 h-8 text-slate-600 hover:text-slate-900 transition-colors"
+            aria-label="Search"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          
           <Link
             href="/book-call"
-            className="hidden sm:inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:border-slate-400"
+            className="hidden sm:inline-flex items-center px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900 transition-colors"
           >
             Book Strategy Call
           </Link>
           <Link
             href="/career-advisory"
-            className="inline-flex items-center rounded-full bg-[#1E64FF] px-5 py-2 text-sm font-semibold text-white hover:opacity-95"
+            className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-[#246BFD] hover:bg-[#1E56D1] transition-colors rounded-sm"
           >
             Career Advisory
           </Link>
@@ -90,34 +152,52 @@ export default function Header() {
       {open && (
         <div className="lg:hidden border-t border-slate-200 pb-4">
           <nav className="mx-auto max-w-7xl px-4 lg:px-6 flex flex-col gap-1 pt-2" aria-label="Mobile">
-            {nav.map(({ to, label, strong }) => {
-              const active = location === to || (to !== "/" && location?.startsWith(to));
+            {nav.map((item) => {
+              const active = location === item.to || (item.to !== "/" && location?.startsWith(item.to));
               return (
-                <Link
-                  key={to}
-                  href={to}
-                  className={clsx(
-                    "px-2 py-2 rounded-md text-slate-700 hover:bg-slate-100",
-                    strong && "font-semibold",
-                    active && "bg-slate-100 text-slate-900"
+                <div key={item.to}>
+                  <Link
+                    href={item.to}
+                    className={clsx(
+                      "block px-3 py-2 text-sm font-medium rounded-sm transition-colors",
+                      "text-slate-700 hover:text-slate-900 hover:bg-slate-50",
+                      item.strong && "font-semibold text-[#246BFD]",
+                      active && !item.strong && "text-slate-900 bg-slate-100",
+                      active && item.strong && "text-[#1E56D1] bg-blue-50"
+                    )}
+                    onClick={() => setOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                  {/* Mobile Dropdown Items */}
+                  {item.dropdown && (
+                    <div className="ml-4 mt-1 space-y-1">
+                      {item.dropdown.map((dropdownItem) => (
+                        <Link
+                          key={dropdownItem.to}
+                          href={dropdownItem.to}
+                          className="block px-3 py-1 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-sm transition-colors"
+                          onClick={() => setOpen(false)}
+                        >
+                          {dropdownItem.label}
+                        </Link>
+                      ))}
+                    </div>
                   )}
-                  onClick={() => setOpen(false)}
-                >
-                  {label}
-                </Link>
+                </div>
               );
             })}
-            <div className="mt-2 flex flex-col gap-2">
+            <div className="mt-4 pt-4 border-t border-slate-200 flex flex-col gap-2">
               <Link
                 href="/book-call"
-                className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900"
+                className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900 transition-colors"
                 onClick={() => setOpen(false)}
               >
                 Book Strategy Call
               </Link>
               <Link
                 href="/career-advisory"
-                className="inline-flex items-center justify-center rounded-full bg-[#1E64FF] px-4 py-2 text-sm font-semibold text-white"
+                className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-[#246BFD] hover:bg-[#1E56D1] transition-colors rounded-sm"
                 onClick={() => setOpen(false)}
               >
                 Career Advisory
