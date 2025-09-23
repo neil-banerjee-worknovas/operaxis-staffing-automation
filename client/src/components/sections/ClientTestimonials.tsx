@@ -5,6 +5,11 @@ import nttDataLogo from "@assets/NTT Data - Edited_1758443270202.png";
 import microsoftLogo from "@assets/Microsoft_1758442645760.png";
 import ibmLogo from "@assets/905dd25934b7a05516389863f7cb9417-ibm-logo_1758443483180.png";
 import oracleLogo from "@assets/Oracle_1758442659714.png";
+import centeneLogo from "@assets/Centene - Edited_1758443388385.png";
+import attLogo from "@assets/AT&T_1758441914861.png";
+import unitedAirlinesLogo from "@assets/United Airlines_1758441914861.png";
+import jbHuntLogo from "@assets/JB Hunt_1758441914861.png";
+import dellLogo from "@assets/dell_logo_1758442618767.png";
 
 interface ClientTestimonial {
   id: string;
@@ -61,6 +66,11 @@ export default function ClientTestimonials() {
     'Microsoft': microsoftLogo,
     'IBM': ibmLogo,
     'Oracle': oracleLogo,
+    'Centene Corporation': centeneLogo,
+    'AT&T': attLogo,
+    'United Airlines': unitedAirlinesLogo,
+    'JB Hunt': jbHuntLogo,
+    'Dell Technologies': dellLogo,
   };
 
   const displayTestimonials = testimonials.length > 0 ? testimonials : fallbackTestimonials;
