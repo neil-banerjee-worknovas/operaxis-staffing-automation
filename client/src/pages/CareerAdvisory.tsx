@@ -73,9 +73,6 @@ export default function CareerAdvisory(){
             <h1 className="mt-4 text-4xl md:text-6xl font-bold text-white">
               180 days to interviews & onboarding
             </h1>
-            <p className="mt-4 max-w-2xl text-white">
-              $1,500 program • Installments available (2×$750 or 3×$500)
-            </p>
             <div className="mt-8 flex gap-3">
               <Link href="/career-advisory/checkout">
                 <Button variant="secondary" data-testid="button-start-enrollment">
