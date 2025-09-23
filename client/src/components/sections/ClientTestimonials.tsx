@@ -10,7 +10,7 @@ import attLogo from "@assets/AT&T_1758441914861.png";
 import unitedAirlinesLogo from "@assets/United Airlines_1758441914861.png";
 import jbHuntLogo from "@assets/JB Hunt_1758441914861.png";
 import dellLogo from "@assets/dell_logo_1758442618767.png";
-import mizuhoLogo from "@assets/mizuho-international-mizuho-bank-logo-1156406317322brl03i7m_1758650673317.png";
+import alignmentHealthcareLogo from "@assets/Alignment Healthcare_1758441914860.png";
 
 interface ClientTestimonial {
   id: string;
@@ -72,7 +72,7 @@ export default function ClientTestimonials() {
     'United Airlines': unitedAirlinesLogo,
     'JB Hunt': jbHuntLogo,
     'Dell Technologies': dellLogo,
-    'Mizuho Financial': mizuhoLogo,
+    'Alignment Healthcare': alignmentHealthcareLogo,
   };
 
   const displayTestimonials = testimonials.length > 0 ? testimonials : fallbackTestimonials;
