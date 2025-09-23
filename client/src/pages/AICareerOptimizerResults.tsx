@@ -750,9 +750,9 @@ export default function AICareerOptimizerResults() {
   const tabs = [
     { id: 'overview', label: 'Overview', icon: BarChart3 },
     { id: 'detailed', label: 'Detailed Report', icon: FileText },
-    { id: 'preview', label: 'Resume Preview', icon: Eye },
     { id: 'ats', label: 'ATS Match', icon: Target },
-    { id: 'recommendations', label: 'Recommendations', icon: Lightbulb }
+    { id: 'recommendations', label: 'Recommendations', icon: Lightbulb },
+    { id: 'preview', label: 'Resume Preview', icon: Eye }
   ];
 
   const handleShare = () => {
