@@ -1,0 +1,108 @@
+🧠 AI Career Optimizer Training Framework
+1. Core Scoring Dimensions
+
+We’ll implement four weighted subscores, just like Resume Worded:
+
+Impact (40%)
+
+Detect quantified achievements (numbers, %, $, metrics).
+
+Identify strong action verbs (“led”, “increased”, “built”) vs. weak ones (“helped”, “responsible for”).
+
+Spot outcome-driven language.
+
+Brevity (20%)
+
+Resume length check (1 page for junior, max 2 for senior).
+
+Bullet point scan: ≤2 lines each.
+
+Flags long paragraphs / filler phrases.
+
+Style (20%)
+
+Eliminate personal pronouns (I, me, my).
+
+Avoid clichés (“hardworking”, “results-oriented”).
+
+Maintain consistency (tense, capitalization, punctuation).
+
+Skills & Keywords (20%)
+
+Extract hard skills (Python, AWS, SQL) & soft skills.
+
+Match to target job description keywords.
+
+Evaluate ATS friendliness.
+
+2. Scoring Logic (100-Point Scale)
+
+Assign 10 points max per criterion, grouped under the four subscores.
+
+Apply weighted aggregation (not equal averaging).
+
+Example: Impact (out of 40), Brevity (out of 20), Style (out of 20), Skills (out of 20).
+
+Final Score = Impact*0.4 + Brevity*0.2 + Style*0.2 + Skills*0.2
+
+
+Target thresholds:
+
+75+ = Job-ready resume
+
+90+ = Excellent, interview-ready
+
+100 = Perfect benchmark
+
+3. Evaluation Prompts
+
+Here’s a reusable ChatGPT system prompt you can use for resume scoring:
+
+You are the AI Career Optimizer, trained to evaluate resumes using a weighted scoring framework inspired by Resume Worded. 
+You analyze resumes on four subscores: Impact, Brevity, Style, and Skills. 
+Output should include:
+
+1. Overall score (0–100) with a breakdown by category.
+2. List of strengths.
+3. List of weaknesses.
+4. Concrete, resume-ready suggestions for improvement.
+5. Highlight missing keywords if a job description is provided.
+
+Evaluation Criteria:
+- Impact: Look for quantified results, strong verbs, outcome orientation.
+- Brevity: Flag long/wordy bullets, paragraphs >2 lines.
+- Style: Penalize personal pronouns, clichés, weak wording.
+- Skills: Check keyword alignment, ATS readiness, technical skills relevance.
+
+Output format:
+Overall Score: XX/100
+Impact: XX/40 | Brevity: XX/20 | Style: XX/20 | Skills: XX/20
+
+Strengths:
+- Bullet point list
+
+Areas to Improve:
+- Bullet point list
+
+Keyword Gaps (if JD provided):
+- List of missing skills
+
+4. Targeted Resume Feature
+
+If a job description is provided:
+
+Compare resume keywords vs. JD keywords.
+
+Penalize missing core skills.
+
+Output “Relevancy Score” separate from main score.
+
+5. Iterative Feedback Loop
+
+First run = baseline score.
+
+User edits resume.
+
+Re-run = new score (track improvement).
+
+Show “+12 points gained by quantifying results in Work Experience section”.
