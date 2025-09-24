@@ -400,10 +400,14 @@ export default function AdminContacts() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Contact</TableHead>
+                  <TableHead>Phone</TableHead>
                   <TableHead>Company</TableHead>
                   <TableHead>Inquiry Type</TableHead>
+                  <TableHead>Priority</TableHead>
                   <TableHead>Subject</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Source</TableHead>
+                  <TableHead>Follow-up</TableHead>
                   <TableHead>Received</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -417,8 +421,16 @@ export default function AdminContacts() {
                           {contact.firstName} {contact.lastName}
                         </div>
                         <div className="text-sm text-muted-foreground">{contact.email}</div>
-                        {contact.phone && (
-                          <div className="text-xs text-muted-foreground">{contact.phone}</div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm">
+                        {contact.phone ? (
+                          <a href={`tel:${contact.phone}`} className="text-primary hover:underline">
+                            {contact.phone}
+                          </a>
+                        ) : (
+                          <span className="text-muted-foreground">No phone</span>
                         )}
                       </div>
                     </TableCell>
@@ -434,6 +446,19 @@ export default function AdminContacts() {
                       </Badge>
                     </TableCell>
                     <TableCell>
+                      {/* Priority based on inquiry type and business value */}
+                      <Badge className={
+                        contact.inquiryType === 'permanent-placement' ? 'bg-red-100 text-red-700' :
+                        contact.inquiryType === 'contract-staffing' ? 'bg-orange-100 text-orange-700' :
+                        contact.inquiryType === 'career-advisory' ? 'bg-green-100 text-green-700' :
+                        'bg-gray-100 text-gray-700'
+                      }>
+                        {contact.inquiryType === 'permanent-placement' ? 'High' :
+                         contact.inquiryType === 'contract-staffing' ? 'Medium' :
+                         contact.inquiryType === 'career-advisory' ? 'Revenue' : 'Low'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
                       <div className="max-w-xs">
                         <div className="text-sm font-medium truncate">{contact.subject}</div>
                         <div className="text-xs text-muted-foreground truncate">{contact.message}</div>
@@ -443,6 +468,27 @@ export default function AdminContacts() {
                       <Badge className={statusColors[contact.status as keyof typeof statusColors]}>
                         {contact.status}
                       </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm">
+                        {contact.preferredContact ? 
+                          contact.preferredContact.charAt(0).toUpperCase() + contact.preferredContact.slice(1) :
+                          'Website'
+                        }
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm">
+                        {contact.status === 'new' ? (
+                          <span className="text-amber-600 font-medium">Today</span>
+                        ) : contact.status === 'contacted' ? (
+                          <span className="text-blue-600">3 days</span>
+                        ) : contact.status === 'qualified' ? (
+                          <span className="text-green-600">1 week</span>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <span className="text-sm">

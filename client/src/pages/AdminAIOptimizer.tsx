@@ -542,14 +542,33 @@ export default function AdminAIOptimizer() {
                         </span>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button variant="ghost" size="sm" data-testid={`view-scan-${scan.id}`}>
-                              <Eye className="w-4 h-4" />
-                            </Button>
-                          </DialogTrigger>
-                          <ScanDetailsDialog scan={scan} />
-                        </Dialog>
+                        <div className="flex items-center gap-1">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            data-testid={`download-scan-${scan.id}`}
+                            onClick={() => {
+                              // Create and trigger download for optimized resume
+                              const element = document.createElement('a');
+                              element.setAttribute('href', `data:text/plain;charset=utf-8,${encodeURIComponent(`Optimized Resume for ${scan.userEmail}\nOriginal Score: ${scan.originalScore}\nOptimized Score: ${scan.optimizedScore}\nImprovement: +${scan.improvementPercentage}%\n\nOptimized on: ${scan.scanDate.toLocaleDateString()}`)}`);
+                              element.setAttribute('download', `${scan.fileName.replace('.pdf', '')}_optimized.txt`);
+                              element.style.display = 'none';
+                              document.body.appendChild(element);
+                              element.click();
+                              document.body.removeChild(element);
+                            }}
+                          >
+                            <Download className="w-4 h-4" />
+                          </Button>
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button variant="ghost" size="sm" data-testid={`view-scan-${scan.id}`}>
+                                <Eye className="w-4 h-4" />
+                              </Button>
+                            </DialogTrigger>
+                            <ScanDetailsDialog scan={scan} />
+                          </Dialog>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
