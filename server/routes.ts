@@ -2766,8 +2766,8 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         entityType: 'analytics',
         entityId: 'dashboard',
         action: 'viewed',
-        actor: req.adminUser.username,
-        description: `Admin ${req.adminUser.username} accessed analytics dashboard`,
+        actor: req.user.username,
+        description: `Admin ${req.user.username} accessed analytics dashboard`,
         metadata: {
           userAgent: req.headers['user-agent'],
           ipAddress: req.ip
@@ -2877,8 +2877,8 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         entityType: 'activity_log',
         entityId: activity.id,
         action: 'created',
-        actor: req.adminUser.username,
-        description: `Admin ${req.adminUser.username} created activity log entry`,
+        actor: req.user.username,
+        description: `Admin ${req.user.username} created activity log entry`,
         metadata: {
           targetEntityType: validatedData.entityType,
           targetEntityId: validatedData.entityId,

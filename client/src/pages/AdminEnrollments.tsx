@@ -193,7 +193,7 @@ export default function AdminEnrollments() {
 
   const { data: enrollments, isLoading } = useQuery<Enrollment[]>({
     queryKey: ["/api/admin/enrollments"],
-    refetchInterval: 30000,
+    refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
   });
 
   // Filter enrollments

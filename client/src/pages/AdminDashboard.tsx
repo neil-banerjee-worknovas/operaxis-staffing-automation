@@ -224,7 +224,7 @@ export default function AdminDashboard() {
   // Fetch analytics data
   const { data: analytics, isLoading } = useQuery<AnalyticsData>({
     queryKey: ["/api/admin/analytics"],
-    refetchInterval: 30000, // Refresh every 30 seconds
+    refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes for better performance
   });
 
   if (isLoading || !analytics) {

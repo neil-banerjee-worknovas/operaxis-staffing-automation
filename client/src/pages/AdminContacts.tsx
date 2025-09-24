@@ -255,7 +255,7 @@ export default function AdminContacts() {
 
   const { data: contacts, isLoading } = useQuery<Contact[]>({
     queryKey: ["/api/admin/contacts"],
-    refetchInterval: 30000,
+    refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
   });
 
   // Filter contacts

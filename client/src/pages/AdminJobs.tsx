@@ -600,7 +600,7 @@ export default function AdminJobs() {
 
   const { data: jobs, isLoading } = useQuery<Job[]>({
     queryKey: ["/api/admin/jobs"],
-    refetchInterval: 30000,
+    refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
   });
 
   // Filter jobs
