@@ -79,7 +79,7 @@ Please respond with JSON in this exact format:
           content: prompt
         }
       ],
-      response_format: { type: "json_object" },
+      // Note: response_format json_object not supported with GPT-4, only GPT-5
     });
 
     const result = JSON.parse(response.choices[0].message.content || '{}');
@@ -146,7 +146,7 @@ Respond with JSON in this format:
           content: prompt
         }
       ],
-      response_format: { type: "json_object" },
+      // Note: response_format json_object not supported with GPT-4, only GPT-5
     });
 
     const result = JSON.parse(response.choices[0].message.content || '{}');

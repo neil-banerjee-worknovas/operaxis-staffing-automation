@@ -873,7 +873,7 @@ Rules:
       // Now perform the main OpenAI analysis (MAJOR REAL WORK)
       const completion = await getOpenAI().chat.completions.create({
         model: "gpt-4o-mini",
-        response_format: { type: "json_object" },
+        // Note: response_format json_object not supported with GPT-4, only GPT-5
         messages: [
           { role: "system", content: promptSystem },
           { role: "user", content: promptUser }

@@ -119,7 +119,7 @@ export async function aiCallWithRetry<T = any>(
       const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
       
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4", // Use GPT-4 as GPT-5 requires org verification
         messages: [
           {
             role: "system",
@@ -127,7 +127,7 @@ export async function aiCallWithRetry<T = any>(
           },
           { role: "user", content: currentPrompt }
         ],
-        response_format: { type: "json_object" },
+        // Note: response_format json_object not supported with GPT-4, only GPT-5
       }, {
         signal: controller.signal
       });
