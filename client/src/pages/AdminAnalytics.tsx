@@ -146,7 +146,7 @@ export default function AdminAnalytics() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => refetch()}>
+            <Button variant="ghost" onClick={() => refetch()}>
               <RefreshCw className="w-4 h-4 mr-2" />
               Refresh
             </Button>
