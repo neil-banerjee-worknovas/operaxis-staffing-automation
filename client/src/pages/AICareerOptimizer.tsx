@@ -301,6 +301,20 @@ const StepByStepLoader = ({ currentStep, progress }: {
   currentStep: number; 
   progress: number; 
 }) => {
+  const currentStepRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to current step when it changes
+  useEffect(() => {
+    if (currentStepRef.current) {
+      // Use scrollIntoView for reliable positioning relative to container
+      currentStepRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest', // Only scroll if not fully visible
+        inline: 'nearest'
+      });
+    }
+  }, [currentStep]);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -363,6 +377,7 @@ const StepByStepLoader = ({ currentStep, progress }: {
             {ANALYSIS_STEPS.map((step, index) => (
               <motion.div
                 key={index}
+                ref={index === currentStep ? currentStepRef : undefined}
                 initial={{ opacity: 0, y: 20, x: -20 }}
                 animate={{ 
                   opacity: index <= currentStep ? 1 : 0.3, 
