@@ -1,13 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion, useAnimation, AnimatePresence } from "framer-motion";
-import LoadingScreen from "@/components/loading/LoadingScreen";
 import { FloatingCompareOverlay } from "@/components/preview/FloatingCompareOverlay";
 import { A4Page } from "@/components/preview/A4Page";
 import { EnhancedContentTemplate } from "@/components/preview/EnhancedContentTemplate";
 import { useCheckpointStream } from "@/hooks/useCheckpointStream";
 import { useLocation, useParams } from "wouter";
 import { Share2, RotateCcw, CheckCircle, AlertTriangle, Users, Star, BarChart3, FileText, Eye, Target, Lightbulb, TrendingUp, Copy, Edit3, Lock, CreditCard, Download, TrendingDown, Wand2, Loader2, Maximize2 } from "lucide-react";
-import StripeCheckout from "@/components/StripeCheckout";
 import Button from "@/components/ui/button";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -323,17 +321,14 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
   const [enhancedScore, setEnhancedScore] = useState<number | null>(null);
   const [originalText, setOriginalText] = useState<string | null>(null);
   const [comprehensiveResults, setComprehensiveResults] = useState<any>(null);
-  const [showPaywall, setShowPaywall] = useState(false);
-  const [isPaid, setIsPaid] = useState(false);
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [showFloatingPreview, setShowFloatingPreview] = useState(false);
-  const [showLoadingScreen, setShowLoadingScreen] = useState(false);
+  const [showEnhancementModal, setShowEnhancementModal] = useState(false);
   const { toast } = useToast();
 
-  // Function to generate AI-enhanced resume with dark loading
+  // Function to generate AI-enhanced resume with popup
   const generateEnhancedResume = async () => {
     setIsGenerating(true);
-    setShowLoadingScreen(true);
+    setShowEnhancementModal(true);
     setEnhancedResume(null);
     setEnhancedScore(null);
     setOriginalText(null);
@@ -371,18 +366,12 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
           title: "Enhanced Resume Generated",
           description: `Score: ${result.projectedScore}/100 - Ready for preview!`,
         });
-        
-        // If no enhanced content returned (null), show paywall  
-        if (!result.enhancedText || result.enhancedText === null) {
-          setShowPaywall(true);
-        }
       } else {
         toast({
           title: "Enhancement Completed",
           description: result.message || "Enhancement complete with current content",
           variant: "default",
         });
-        setShowPaywall(true); // Still show paywall for download option
       }
     } catch (error) {
       console.error('Enhancement error:', error);
@@ -393,13 +382,8 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
       });
     } finally {
       setIsGenerating(false);
-      setShowLoadingScreen(false);
+      setShowEnhancementModal(false);
     }
-  };
-
-  // Handler for loading screen completion
-  const handleLoadingComplete = () => {
-    setShowLoadingScreen(false);
   };
 
   // Handler for floating preview
@@ -411,69 +395,8 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
     setShowFloatingPreview(false);
   };
 
-  // Handle payment success with server-side verification and content fetching
-  const handlePaymentSuccess = async (paymentIntentId: string) => {
-    try {
-      const response = await fetch(`/api/optimizer/check-payment/${rid}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ paymentIntentId }),
-      });
-
-      const result = await response.json();
-
-      if (result.paid && result.downloadEnabled) {
-        // Fetch the enhanced content now that payment is verified
-        const contentResponse = await fetch(`/api/optimizer/download/${rid}`);
-        if (contentResponse.ok) {
-          const contentData = await contentResponse.json();
-          if (contentData.success && contentData.enhancedText) {
-            setEnhancedResume(contentData.enhancedText);
-          }
-        }
-
-        setIsPaid(true);
-        setShowPaywall(false);
-        setPaymentProcessing(false);
-        toast({
-          title: "Payment Verified",
-          description: "Your enhanced resume is now unlocked!",
-        });
-      } else {
-        throw new Error('Payment verification failed');
-      }
-    } catch (error) {
-      console.error('Payment verification error:', error);
-      toast({
-        title: "Payment Verification Failed",
-        description: "Please contact support if you were charged.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  // Handle payment error
-  const handlePaymentError = (error: string) => {
-    setPaymentProcessing(false);
-    toast({
-      title: "Payment Failed",
-      description: error,
-      variant: "destructive",
-    });
-  };
-
-  // Function to download PDF after payment verification
+  // Function to download PDF
   const downloadPDF = async () => {
-    if (!isPaid) {
-      toast({
-        title: "Payment Required",
-        description: "Please complete payment to download your enhanced resume.",
-        variant: "destructive",
-      });
-      return;
-    }
 
     try {
       // Fetch the protected enhanced resume content
@@ -538,14 +461,36 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
 
   return (
     <>
-      {/* Dark Loading Screen */}
+      {/* Enhancement Processing Modal */}
       <AnimatePresence>
-        {showLoadingScreen && (
-          <LoadingScreen 
-            rid={rid}
-            onComplete={handleLoadingComplete}
-            total={17}
-          />
+        {showEnhancementModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white dark:bg-gray-800 rounded-xl p-8 max-w-md mx-4 text-center shadow-2xl"
+            >
+              <div className="flex justify-center mb-4">
+                <motion.div
+                  className="w-12 h-12 border-4 border-wn-blue border-t-transparent rounded-full"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                />
+              </div>
+              <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-white">
+                Enhancing Your Resume
+              </h3>
+              <p className="text-gray-600 dark:text-gray-400">
+                Our AI is analyzing and improving your resume to target higher scores...
+              </p>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -557,10 +502,10 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
           <EnhancedContentTemplate content={originalText || "No original content available"} />
         }
         enhancedContent={
-          <EnhancedContentTemplate content={enhancedResume || "Enhanced content protected - payment required"} />
+          <EnhancedContentTemplate content={enhancedResume || "Enhanced content is being processed..."} />
         }
         originalTitle="Original Resume"
-        enhancedTitle="AI-Enhanced Resume (90+ Target)"
+        enhancedTitle="AI-Enhanced Resume"
       />
 
       <motion.div
@@ -654,53 +599,18 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
                       </p>
                     </div>
                   </div>
-                  {isPaid ? (
-                    <Button
-                      onClick={downloadPDF}
-                      className="bg-wn-green hover:bg-wn-green/90 text-white"
-                      data-testid="button-download-pdf"
-                    >
-                      <Download className="h-4 w-4 mr-2" />
-                      Download PDF
-                    </Button>
-                  ) : (
-                    <div className="flex items-center gap-2 text-amber-600">
-                      <Lock className="h-4 w-4" />
-                      <span className="text-sm font-medium">Payment Required</span>
-                    </div>
-                  )}
+                  <Button
+                    onClick={downloadPDF}
+                    className="bg-wn-green hover:bg-wn-green/90 text-white"
+                    data-testid="button-download-pdf"
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download PDF
+                  </Button>
                 </div>
               </motion.div>
             )}
 
-            {/* Paywall Banner */}
-            {showPaywall && !isPaid && (
-              <motion.div
-                initial={{ y: -20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                className="bg-gradient-to-r from-blue-50 to-green-50 dark:from-blue-900/20 dark:to-green-900/20 border-2 border-blue-200 dark:border-blue-700 rounded-xl p-6"
-              >
-                <div className="text-center">
-                  <div className="flex items-center justify-center gap-2 mb-3">
-                    <Star className="h-6 w-6 text-amber-500" />
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">
-                      Unlock Enhanced Resume Download
-                    </h3>
-                    <Star className="h-6 w-6 text-amber-500" />
-                  </div>
-                  <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-2xl mx-auto">
-                    Your AI-enhanced resume is ready! Complete payment to download your optimized resume with 90+ score potential in PDF and DOCX formats.
-                  </p>
-                  <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md mx-auto border border-gray-200 dark:border-gray-700">
-                    <StripeCheckout
-                      rid={rid}
-                      onPaymentSuccess={handlePaymentSuccess}
-                      onPaymentError={handlePaymentError}
-                    />
-                  </div>
-                </div>
-              </motion.div>
-            )}
 
             {/* Split-Screen Comparison */}
             <div className="grid lg:grid-cols-2 gap-6">
@@ -725,25 +635,27 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
                   <span className="text-xs bg-wn-green text-white px-2 py-1 rounded-full">90+ Target</span>
                 </h4>
                 <div className="bg-gradient-to-br from-wn-green/5 to-wn-blue/5 border-2 border-wn-green/20 rounded-lg p-4 h-96 overflow-y-auto">
-                  {isPaid && enhancedResume ? (
+                  {enhancedResume ? (
                     <pre className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono leading-relaxed">
                       {enhancedResume}
                     </pre>
                   ) : (
                     <div className="flex items-center justify-center h-full">
                       <div className="text-center">
-                        <Lock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                        <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                          Enhanced Content Protected
+                          Enhanced Resume Preview
                         </h3>
                         <p className="text-gray-600 dark:text-gray-400 mb-4">
-                          Complete payment to access your AI-enhanced resume with 90+ score targeting
+                          Click "Generate Enhanced Resume" to create an AI-optimized version
                         </p>
-                        <div className="bg-wn-green/10 border border-wn-green/20 rounded-lg p-3">
-                          <p className="text-sm text-wn-green font-medium">
-                            🎯 Score: {enhancedScore}/100 | ✨ Professional Enhancement Applied
-                          </p>
-                        </div>
+                        {enhancedScore && (
+                          <div className="bg-wn-green/10 border border-wn-green/20 rounded-lg p-3">
+                            <p className="text-sm text-wn-green font-medium">
+                              🎯 Projected Score: {enhancedScore}/100
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}

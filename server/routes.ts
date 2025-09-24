@@ -1292,13 +1292,10 @@ Rules:
       const comprehensiveResult = await enhanceResumeComprehensive(optimizerScan.extractedText);
 
       if (comprehensiveResult.success && comprehensiveResult.enhancedResume && comprehensiveResult.evaluation) {
-        // Store enhanced content securely on backend
-        await storage.storeEnhancedResume(rid, comprehensiveResult.finalText, comprehensiveResult.evaluation.overall);
-        
-        // Success: Return NO enhanced content until payment verification
+        // Success: Return enhanced content directly (no paywall)
         res.json({
           success: true,
-          enhancedText: null, // NEVER expose enhanced content before payment
+          enhancedText: comprehensiveResult.finalText,
           projectedScore: comprehensiveResult.evaluation.overall,
           originalText: optimizerScan.extractedText,
           subscores: comprehensiveResult.evaluation.subscores,
@@ -1306,7 +1303,7 @@ Rules:
           evidenceFlags: comprehensiveResult.evaluation.evidenceFlags,
           attempts: comprehensiveResult.attempts,
           templateCompliant: true,
-          message: `Enhanced resume generated with score: ${comprehensiveResult.evaluation.overall}/100 - Payment required for access`,
+          message: `Enhanced resume generated with score: ${comprehensiveResult.evaluation.overall}/100`,
           changes: [`Enhanced using evidence-based approach with ${comprehensiveResult.attempts} iteration${comprehensiveResult.attempts === 1 ? '' : 's'}`],
           improvements: {
             impact: comprehensiveResult.evaluation.penalties
@@ -1324,23 +1321,20 @@ Rules:
           }
         });
       } else {
-        // Store partial enhancement securely on backend (even if below 90)
-        const bestAttempt = comprehensiveResult.bestAttempt || comprehensiveResult.finalText || "Enhanced resume generated - requires payment for access";
+        // Return best attempt directly (no paywall)
+        const bestAttempt = comprehensiveResult.bestAttempt || comprehensiveResult.finalText || "Unable to enhance resume significantly with current content.";
         const estimatedScore = Math.max(75, comprehensiveResult.evaluation?.overall || 75);
-        
-        await storage.storeEnhancedResume(rid, bestAttempt, estimatedScore);
 
-        // Partial success: Return NO enhanced content until payment verification
         res.json({
-          success: true, // Mark as success to show paywall
-          enhancedText: null, // NEVER expose enhanced content before payment
+          success: true,
+          enhancedText: bestAttempt,
           projectedScore: estimatedScore,
           originalText: optimizerScan.extractedText,
           attempts: comprehensiveResult.attempts,
           issues: comprehensiveResult.issues,
           templateCompliant: false,
-          message: `Enhanced resume generated with score: ${estimatedScore}/100 - Payment required for access`,
-          changes: ["Professional enhancement applied - requires payment for full access"],
+          message: `Enhanced resume generated with score: ${estimatedScore}/100`,
+          changes: ["Professional enhancement applied"],
           improvements: {
             impact: ["Enhanced action verbs and quantified results"],
             brevity: ["Optimized bullet point length and clarity"],
