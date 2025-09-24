@@ -29,6 +29,13 @@ const ATSReport = lazy(() => import("@/pages/ATSReport"));
 const AICareerOptimizer = lazy(() => import("@/pages/AICareerOptimizer"));
 const AICareerOptimizerResults = lazy(() => import("@/pages/AICareerOptimizerResults"));
 
+// Admin Dashboard Pages
+const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
+const AdminEnrollments = lazy(() => import("@/pages/AdminEnrollments"));
+const AdminContacts = lazy(() => import("@/pages/AdminContacts"));
+const AdminJobs = lazy(() => import("@/pages/AdminJobs"));
+const AdminAIOptimizer = lazy(() => import("@/pages/AdminAIOptimizer"));
+
 // Loading component
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
@@ -65,6 +72,14 @@ function Router() {
           <Route path="/ats-report/:slug" component={ATSReport} />
           <Route path="/optimizer" component={AICareerOptimizer} />
           <Route path="/optimizer/results" component={AICareerOptimizerResults} />
+          
+          {/* Admin Dashboard Routes */}
+          <Route path="/admin" component={AdminDashboard} />
+          <Route path="/admin/enrollments" component={AdminEnrollments} />
+          <Route path="/admin/contacts" component={AdminContacts} />
+          <Route path="/admin/jobs" component={AdminJobs} />
+          <Route path="/admin/ai-optimizer" component={AdminAIOptimizer} />
+          
           <Route component={NotFound} />
         </Switch>
       </Suspense>
