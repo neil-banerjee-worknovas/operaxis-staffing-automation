@@ -13,7 +13,7 @@ async function callOpenAI(params: {
   try {
     // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
     const completion = await openai.chat.completions.create({
-      model: "gpt-5", // Use latest model instead of gpt-4
+      model: "gpt-4", // Use GPT-4 as GPT-5 requires org verification
       messages: params.messages,
       max_tokens: params.max_tokens || 2000,
       response_format: { type: "json_object" }

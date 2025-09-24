@@ -317,24 +317,48 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
 // Complete Resume Preview with Dark Loading and A4 Floating Preview
 const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; rid: string }) => {
   const [isGenerating, setIsGenerating] = useState(false);
+  const [enhancementProgress, setEnhancementProgress] = useState(0);
   const [enhancedResume, setEnhancedResume] = useState<string | null>(null);
   const [enhancedScore, setEnhancedScore] = useState<number | null>(null);
   const [originalText, setOriginalText] = useState<string | null>(null);
   const [comprehensiveResults, setComprehensiveResults] = useState<any>(null);
   const [showFloatingPreview, setShowFloatingPreview] = useState(false);
+
+  // Get progress message based on percentage
+  const getProgressMessage = (progress: number) => {
+    if (progress < 10) return "Initializing AI enhancement...";
+    if (progress < 25) return "Analyzing resume structure...";
+    if (progress < 45) return "Generating professional summary...";
+    if (progress < 65) return "Optimizing core skills section...";
+    if (progress < 85) return "Enhancing professional experience...";
+    if (progress < 95) return "Applying final improvements...";
+    return "Finalizing enhanced resume...";
+  };
   const [showEnhancementModal, setShowEnhancementModal] = useState(false);
   const { toast } = useToast();
 
-  // Function to generate AI-enhanced resume with popup
+  // Function to generate AI-enhanced resume with popup and progress tracking
   const generateEnhancedResume = async () => {
     setIsGenerating(true);
     setShowEnhancementModal(true);
+    setEnhancementProgress(0);
     setEnhancedResume(null);
     setEnhancedScore(null);
     setOriginalText(null);
     setComprehensiveResults(null);
     
+    // Progress tracking with realistic timings
+    const updateProgress = (progress: number) => {
+      setEnhancementProgress(progress);
+    };
+
     try {
+      // Phase 1: Initialize (0-15%)
+      updateProgress(5);
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
+      updateProgress(10);
+      
       // Get the rid from URL params for context
       const urlParams = new URLSearchParams(window.location.search);
       const rid = urlParams.get('rid');
@@ -343,6 +367,12 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
         throw new Error('No resume ID found');
       }
 
+      updateProgress(15);
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      // Phase 2: Send request and start enhancement (15-40%)
+      updateProgress(25);
+      
       const response = await fetch('/api/optimizer/enhance-resume', {
         method: 'POST',
         headers: {
@@ -351,15 +381,29 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
         body: JSON.stringify({ rid }),
       });
 
+      updateProgress(40);
+
       if (!response.ok) {
         throw new Error('Failed to generate enhanced resume');
       }
 
+      // Phase 3: Processing response (40-80%)
+      updateProgress(60);
       const result = await response.json();
+      
+      updateProgress(75);
+      
       setEnhancedResume(result.enhancedText);
       setEnhancedScore(result.projectedScore);
       setOriginalText(result.originalText);
       setComprehensiveResults(result);
+
+      // Phase 4: Finalizing (80-100%)
+      updateProgress(90);
+      await new Promise(resolve => setTimeout(resolve, 400));
+      
+      updateProgress(100);
+      await new Promise(resolve => setTimeout(resolve, 300));
 
       if (result.success) {
         toast({
@@ -383,6 +427,7 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
     } finally {
       setIsGenerating(false);
       setShowEnhancementModal(false);
+      setEnhancementProgress(0);
     }
   };
 
@@ -490,29 +535,26 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
                 Our AI is analyzing and improving your resume to target higher scores...
               </p>
               
-              {/* Loading Bar */}
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-4">
+              {/* Progress Bar with Percentage */}
+              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 mb-4">
                 <motion.div
-                  className="bg-gradient-to-r from-wn-blue to-wn-green h-2 rounded-full"
+                  className="bg-gradient-to-r from-wn-blue to-wn-green h-3 rounded-full flex items-center justify-end pr-2"
                   initial={{ width: "0%" }}
-                  animate={{ width: "100%" }}
-                  transition={{
-                    duration: 8,
-                    ease: "easeInOut",
-                    repeat: Infinity,
-                    repeatType: "reverse"
-                  }}
-                />
+                  animate={{ width: `${enhancementProgress}%` }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                >
+                  {enhancementProgress > 15 && (
+                    <span className="text-xs text-white font-medium">
+                      {Math.round(enhancementProgress)}%
+                    </span>
+                  )}
+                </motion.div>
               </div>
               
               {/* Progress Text */}
-              <motion.p
-                className="text-sm text-gray-500 dark:text-gray-400"
-                animate={{ opacity: [0.5, 1, 0.5] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              >
-                Processing your resume with AI...
-              </motion.p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
+                {getProgressMessage(enhancementProgress)}
+              </p>
             </motion.div>
           </motion.div>
         )}
