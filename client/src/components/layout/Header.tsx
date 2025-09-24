@@ -25,10 +25,10 @@ export default function Header() {
     )}>
       <div className="mx-auto max-w-7xl px-4 lg:px-6 h-[80px] grid grid-cols-[auto_1fr_auto] items-center">
         {/* Logo (3x size like Microsoft) */}
-        <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="WorkNovas Home">
+        <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="WorkNovas Technologies Home">
           <img
             src={logoSrc}
-            alt="WorkNovas"
+            alt="WorkNovas Technologies"
             className="h-[72px] md:h-[80px] w-auto object-contain"
           />
         </Link>
@@ -45,7 +45,7 @@ export default function Header() {
             Services
           </Link>
           <Link href="/optimizer" className="text-[#0D47A1] hover:text-[#0D47A1]/80">
-            AI Career Optimizer
+            AI CareerCatalyst
           </Link>
           <Link href="/jobs" className="hover:text-slate-900">
             Jobs
@@ -99,7 +99,7 @@ export default function Header() {
               Services
             </Link>
             <Link href="/optimizer" onClick={() => setMobileOpen(false)} className="text-[#0D47A1]">
-              AI Career Optimizer
+              AI CareerCatalyst
             </Link>
             <Link href="/jobs" onClick={() => setMobileOpen(false)}>
               Jobs

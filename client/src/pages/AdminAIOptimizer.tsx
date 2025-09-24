@@ -264,7 +264,7 @@ export default function AdminAIOptimizer() {
             <div>
               <h1 className="text-3xl font-bold text-ink flex items-center gap-2">
                 <Brain className="w-8 h-8 text-primary" />
-                AI Career Optimizer
+                AI CareerCatalyst
               </h1>
               <p className="text-muted-foreground mt-1">
                 Monitor AI resume optimization scans and performance metrics

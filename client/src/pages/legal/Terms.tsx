@@ -34,7 +34,7 @@ export default function Terms(){
             <div className="max-w-3xl mx-auto">
               <div className="prose prose-lg max-w-none">
                 <p className="text-muted-foreground">
-                  Welcome to WorkNovas. By using this site, you agree to these terms. Replace with your final ToS.
+                  Welcome to WorkNovas Technologies. By using this site, you agree to these terms. Replace with your final ToS.
                 </p>
               </div>
             </div>

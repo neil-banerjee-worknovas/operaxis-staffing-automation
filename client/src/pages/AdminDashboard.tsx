@@ -122,7 +122,7 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
           <div className="flex items-center space-x-2">
             <img
               src={logoSrc}
-              alt="WorkNovas"
+              alt="WorkNovas Technologies"
               className="h-8 w-auto object-contain"
             />
             <span className="font-bold text-lg text-ink">Admin</span>

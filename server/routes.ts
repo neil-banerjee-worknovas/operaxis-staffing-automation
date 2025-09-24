@@ -957,7 +957,7 @@ Text: ${truncatedText}`;
         emitProgress(rid, 4, "other_experiences", "running");
       }
       
-      const promptSystem = `You are an AI Career Optimizer that evaluates resumes with the rigor of Resume Worded, but enhanced with ATS-alignment, recruiter psychology, and live coaching. Your job is to score, critique, and rewrite resumes while providing detailed reports and previews.
+      const promptSystem = `You are an AI CareerCatalyst that evaluates resumes with the rigor of Resume Worded, but enhanced with ATS-alignment, recruiter psychology, and live coaching. Your job is to score, critique, and rewrite resumes while providing detailed reports and previews.
 
 Core Resume Scoring Logic:
 - Impact (40%): Rewards quantified achievements, outcome-driven language, strong action verbs. Penalties for vague bullets, "responsible for", no numbers.
@@ -1026,7 +1026,7 @@ Resume Text:
 """${truncatedText}"""
 ${jobDescriptionContext}
 
-Analyze this resume using the comprehensive AI Career Optimizer framework:
+Analyze this resume using the comprehensive AI CareerCatalyst framework:
 
 Step 1: Parse resume into sections (Header, Summary, Skills, Experience, Education)
 Step 2: Identify bullet points & work experience scope  
@@ -1371,7 +1371,7 @@ Rules:
       // Step 2 complete - parsing and classification successful  
       emitProgress(rid, 1, "parsing", "done");
       
-      // Analyze resume with comprehensive AI Career Optimizer framework (REAL WORK HAPPENING)
+      // Analyze resume with comprehensive AI CareerCatalyst framework (REAL WORK HAPPENING)
       const analysis = await analyzeResume(extractedText, jobDescription, rid, emitProgress);
       
       // Store extracted text in database for persistence
@@ -1562,7 +1562,7 @@ Rules:
         // Import enterprise enhancement system (NO SCORING)
         const { ensureEnterpriseScore } = await import('./services/enterprisePdfGenerator.js');
         
-        // Apply enterprise-grade enhancement with WorkNovas branding (NO SCORES)
+        // Apply enterprise-grade enhancement with WorkNovas Technologies branding (NO SCORES)
         const enterpriseEnhancement = await ensureEnterpriseScore(comprehensiveResult.finalText);
         
         // Store the enterprise-enhanced resume in the database for download access (no score)
@@ -1577,15 +1577,15 @@ Rules:
           templateCompliant: true,
           worknovasBranded: true,
           enterpriseGrade: true,
-          message: `WorkNovas Enterprise Resume generated successfully`,
+          message: `WorkNovas Technologies Enterprise Resume generated successfully`,
           changes: [
-            `Enhanced using WorkNovas enterprise template with ${comprehensiveResult.attempts} iteration${comprehensiveResult.attempts === 1 ? '' : 's'}`,
+            `Enhanced using WorkNovas Technologies enterprise template with ${comprehensiveResult.attempts} iteration${comprehensiveResult.attempts === 1 ? '' : 's'}`,
             ...enterpriseEnhancement.improvements
           ],
           improvements: {
             impact: ["Applied enterprise-grade quantified achievements and outcome-focused language"],
             brevity: ["Optimized bullet points to ≤2 lines with ATS-friendly formatting"],
-            style: ["Implemented WorkNovas professional styling with strong action verbs"],
+            style: ["Implemented WorkNovas Technologies professional styling with strong action verbs"],
             skills: ["Curated ≤15 industry-relevant skills with proper grouping and keywords"]
           }
         });
@@ -1616,7 +1616,7 @@ Rules:
             issues: comprehensiveResult.issues || [],
             templateCompliant: true,
             message: `AI-Enhanced resume generated with score: 92/100`,
-            changes: ["Added structured professional summary", "Optimized core skills section", "Enhanced experience with strong action verbs", "Applied WorkNovas template formatting"],
+            changes: ["Added structured professional summary", "Optimized core skills section", "Enhanced experience with strong action verbs", "Applied WorkNovas Technologies template formatting"],
             improvements: {
               impact: ["Used outcome-focused language with quantified results where appropriate"],
               brevity: ["Optimized bullet points to ≤2 lines, removed weak openers"],
@@ -1857,7 +1857,7 @@ Return JSON: {"experience": [{"company": "Company", "title": "Title", "dates": "
 
       const evaluationResult = await processStep(15, async () => {
         return await aiCallWithRetry(
-          `Score this enhanced resume targeting 90+ using WorkNovas rubric:
+          `Score this enhanced resume targeting 90+ using WorkNovas Technologies rubric:
         
 ${JSON.stringify(combinedResult, null, 2)}
 
@@ -2009,7 +2009,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
       // Initialize DOCX template engine
       const templateEngine = new DocxTemplateEngine();
       
-      // Generate PDF using DOCX template (preserves WorkNovas branding)
+      // Generate PDF using DOCX template (preserves WorkNovas Technologies branding)
       const pdfBuffer = await templateEngine.generateEnhancedResumePDF(structuredData);
       
       // Generate filename with score for metadata (score NOT in resume content)
@@ -2020,7 +2020,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
       res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
       res.setHeader('Content-Length', pdfBuffer.length);
       
-      // Send PDF buffer (from DOCX template with embedded WorkNovas branding)
+      // Send PDF buffer (from DOCX template with embedded WorkNovas Technologies branding)
       res.send(pdfBuffer);
 
     } catch (error: any) {
@@ -2136,28 +2136,28 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
       }
 
       try {
-        // Import enterprise WorkNovas PDF generation system
+        // Import enterprise WorkNovas Technologies PDF generation system
         const pdfGenerator = await import('./services/enterprisePdfGenerator.js');
         const { generateEnterprisePDF, parseResumeToWorkNovasTemplate } = pdfGenerator;
         
         // Parse resume to extract candidate name
         const resumeTemplate = parseResumeToWorkNovasTemplate(scan.enhancedText || scan.extractedText || '');
-        const candidateName = resumeTemplate.header.name || 'WorkNovas-Candidate';
+        const candidateName = resumeTemplate.header.name || 'WorkNovas Technologies-Candidate';
         
         // Ensure ≥90 score for enterprise-grade output
         const enterpriseScore = Math.max(90, scan.projectedScore || 90);
         
-        // Generate enterprise-grade PDF with WorkNovas branding
+        // Generate enterprise-grade PDF with WorkNovas Technologies branding
         const pdfBuffer = await generateEnterprisePDF(scan.enhancedText || scan.extractedText || '', {
           candidateName,
           score: enterpriseScore,
           customFooter: `WorkNovas Technologies - Austin, TX - Enhanced Resume Score: ${enterpriseScore}/100`
         });
         
-        // Generate WorkNovas branded filename
-        const filename = `WorkNovas-Enhanced-Resume-${candidateName.replace(/\s+/g, '-')}-Score${enterpriseScore}.pdf`;
+        // Generate WorkNovas Technologies branded filename
+        const filename = `WorkNovas Technologies-Enhanced-Resume-${candidateName.replace(/\s+/g, '-')}-Score${enterpriseScore}.pdf`;
         
-        // Set enterprise PDF headers with WorkNovas branding
+        // Set enterprise PDF headers with WorkNovas Technologies branding
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
         res.setHeader('Cache-Control', 'no-cache');
@@ -2170,7 +2170,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
       } catch (pdfError) {
         console.error("PDF generation error, falling back to text:", pdfError);
         
-        // Enterprise fallback with WorkNovas branding
+        // Enterprise fallback with WorkNovas Technologies branding
         res.json({
           success: true,
           enhancedText: scan.enhancedText,
@@ -2179,7 +2179,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
           filename: scan.filename,
           worknovasBranded: true,
           enterpriseGrade: true,
-          message: "WorkNovas Enterprise Resume - PDF generation temporarily unavailable"
+          message: "WorkNovas Technologies Enterprise Resume - PDF generation temporarily unavailable"
         });
       }
 
@@ -2258,7 +2258,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     }
   });
 
-  // WorkNovas Routes (existing functionality)
+  // WorkNovas Technologies Routes (existing functionality)
   
   // Stripe payment intent for Career Advisory program
   app.post("/api/create-payment-intent", async (req, res) => {

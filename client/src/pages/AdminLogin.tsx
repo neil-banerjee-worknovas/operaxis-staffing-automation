@@ -116,7 +116,7 @@ export default function AdminLogin() {
                 <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-lg">W</span>
                 </div>
-                <span className="font-bold text-xl text-ink">WorkNovas</span>
+                <span className="font-bold text-xl text-ink">WorkNovas Technologies</span>
               </div>
             </Link>
             <CardTitle className="text-2xl font-bold flex items-center justify-center gap-2">
@@ -207,7 +207,7 @@ export default function AdminLogin() {
             <div className="text-center">
               <Link href="/">
                 <Button variant="ghost" size="sm">
-                  ← Back to WorkNovas
+                  ← Back to WorkNovas Technologies
                 </Button>
               </Link>
             </div>

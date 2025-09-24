@@ -65,7 +65,7 @@ export default function Employers() {
           <div className="mx-auto max-w-7xl px-4 py-24">
             <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs">For Employers</p>
             <h1 className="mt-4 text-4xl md:text-6xl font-bold text-white">Build exceptional teams with elite tech talent</h1>
-            <p className="mt-4 max-w-2xl text-white">Partner with WorkNovas to access pre-vetted professionals across cloud, data, AI and more.</p>
+            <p className="mt-4 max-w-2xl text-white">Partner with WorkNovas Technologies to access pre-vetted professionals across cloud, data, AI and more.</p>
             <div className="mt-8 flex gap-3">
               <Button variant="secondary">Schedule Consultation</Button>
               <Button>Submit Job Requirement</Button>
@@ -78,7 +78,7 @@ export default function Employers() {
           <div className="container mx-auto px-4 lg:px-8">
             <div className="text-center mb-16">
               <h2 className="font-sora font-bold text-4xl text-navy mb-4">
-                Why Leading Companies Choose WorkNovas
+                Why Leading Companies Choose WorkNovas Technologies
               </h2>
               <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
                 Experience the difference with our data-driven approach to technical recruiting
