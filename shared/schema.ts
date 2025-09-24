@@ -497,6 +497,12 @@ export const optimizerScans = pgTable("optimizer_scans", {
   projectedScore: integer("projected_score"), // AI-generated score (0-100)
   paymentVerified: boolean("payment_verified").default(false), // Track payment status
   paymentIntentId: text("payment_intent_id"), // Stripe payment intent ID for verification
+  // Contact extraction fields from original resume
+  candidateName: text("candidate_name"), // Full name extracted from resume
+  candidatePhone: text("candidate_phone"), // Normalized phone number (E.164 format)
+  candidateEmails: jsonb("candidate_emails").$type<string[]>().default(sql`'[]'::jsonb`), // Array of email addresses
+  candidateLinkedinUrl: text("candidate_linkedin_url"), // Canonical LinkedIn profile URL
+  originalResumeFile: text("original_resume_file"), // Reference to original uploaded file
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

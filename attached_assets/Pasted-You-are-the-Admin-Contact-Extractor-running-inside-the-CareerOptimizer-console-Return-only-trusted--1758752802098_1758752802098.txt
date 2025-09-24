@@ -1,0 +1,127 @@
+You are the Admin Contact Extractor running inside the CareerOptimizer console.
+Return only trusted, structured contact data from the candidate's ORIGINAL resume, not from any AI-enhanced file.
+Instructions (assistant)
+
+swift
+Copy code
+Input:
+- The candidate's uploaded resume file (DOCX, PDF, or TXT).
+- Upload metadata (filename, file_id or storage URL shown in the admin tab head).
+
+Task:
+1) Parse contact details ONLY from the resume text (header/contact block preferred).
+   - name: Full candidate name, as written.
+   - phone: Normalize to E.164 when possible (e.g., +1XXXXXXXXXX). If unclear, return null.
+   - emails: All distinct emails found (lowercase, deduplicated). If none, return [].
+   - linkedin_url: A valid LinkedIn profile link if present; prefer the canonical form
+     https://www.linkedin.com/in/<handle> (rewrite vanity/redirected forms to canonical if possible).
+     If LinkedIn is absent, return null.
+
+2) Do NOT hallucinate. If a field is missing in the text, return null (or [] for emails).
+
+3) Attach the ORIGINAL uploaded resume reference from the upload record (the raw user file, not enhanced):
+   - original_resume_file: the exact download URL or file_id from storage as shown in the admin tab head.
+
+4) Output STRICT JSON (no commentary, no extra fields), matching this schema:
+
+{
+  "name": "<string or null>",
+  "phone": "<E.164 phone or null>",
+  "emails": ["<email1>", "<email2>", "..."],
+  "linkedin_url": "<https://www.linkedin.com/in/... or null>",
+  "original_resume_file": "<download_url_or_file_id>"
+}
+
+Validation & Normalization:
+- Trim whitespace; lower-case emails.
+- Phone: strip punctuation; infer country if clearly present in address (default US +1 if file is US-formatted).
+- LinkedIn: accept variants (linkedin.com/in/, /pub/, ?originalSubdomain=, vanity links); return canonical /in/ form when determinable.
+
+Safety:
+- If multiple names appear, pick the topmost/most prominent header name.
+- If text is unextractable (scanned image), return nulls and still include original_resume_file.
+Example output
+
+json
+Copy code
+{
+  "name": "Salim Turkayev",
+  "phone": "+17184190641",
+  "emails": ["sal.turk.5500@gmail.com"],
+  "linkedin_url": "https://www.linkedin.com/in/salim-turkayev",
+  "original_resume_file": "file://uploads/Salim_Turkayev.docx"
+}
+Minimal extractor hints (optional for your devs)
+Regex cheats
+
+Email: /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i
+
+Phone (loose): /(\+?\d{1,3}[\s\-\.]?)?(\(?\d{3}\)?[\s\-\.]?)?\d{3}[\s\-\.]?\d{4}/
+
+LinkedIn: /https?:\/\/(www\.)?linkedin\.com\/(in|pub)\/[A-Za-z0-9\-_%]+/i
+
+LinkedIn canonicalizer
+
+Normalize to https://www.linkedin.com/in/<handle> when the handle is present.
+
+If only linkedin.com without path → return null (not a profile).
+
+Admin UI: show LinkedIn in the Scans List
+Add a column to AI Optimization Scans:
+
+Column header: LinkedIn
+
+Cell rendering:
+
+If linkedin_url → show a clickable link (opens in new tab).
+
+Else show em dash —.
+
+Suggested field mapping per row
+
+File (existing)
+
+File Size (existing)
+
+Projected Score (existing)
+
+Payment Status (existing)
+
+Processing Status (existing)
+
+Upload Date (existing)
+
+Name (new) – from extractor JSON
+
+Email (new) – show primary (first in emails)
+
+Phone (new)
+
+LinkedIn (new) – clickable
+
+Original Resume (new) – “Download” button using original_resume_file
+
+API contract for the table row
+
+json
+Copy code
+{
+  "file": "Bryan resume (003).docx",
+  "file_size_kb": 33.7,
+  "projected_score": null,
+  "payment_status": "Pending",
+  "processing_status": "analyzing",
+  "upload_date": "2025-09-25",
+  "extracted": {
+    "name": "Bryan Adams",
+    "phone": "+12025550123",
+    "emails": ["bryan.adams@example.com"],
+    "linkedin_url": "https://www.linkedin.com/in/bryan-adams",
+    "original_resume_file": "file://uploads/Bryan_resume_003.docx"
+  }
+}
+UI guardrails
+
+Never display data from the enhanced resume in these contact fields.
+
+If parsing fails, show — but keep the Download Original action available.
