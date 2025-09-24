@@ -26,17 +26,6 @@ export default function CareerAdvisoryPreview() {
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="text-center mb-16">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              viewport={{ once: true }}
-            >
-              <Badge className="inline-flex items-center bg-amber/10 text-amber px-4 py-2 text-sm font-semibold mb-4" data-testid="career-advisory-price-badge">
-                <Star className="w-4 h-4 mr-2" />
-                $1,500 / 180 days
-              </Badge>
-            </motion.div>
             <motion.h2 
               className="font-sora font-bold text-4xl text-navy mb-4"
               initial={{ opacity: 0, y: 20 }}
