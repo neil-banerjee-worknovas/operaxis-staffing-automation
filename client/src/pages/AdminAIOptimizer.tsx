@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { 
@@ -17,7 +17,13 @@ import {
   Clock,
   Zap,
   BarChart,
-  Eye
+  Eye,
+  User,
+  Mail,
+  Phone,
+  Linkedin,
+  FileDown,
+  Loader2
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +33,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
 
 // Real data structure matching database schema
 interface OptimizerScan {
@@ -41,6 +48,12 @@ interface OptimizerScan {
   paymentIntentId?: string;
   createdAt: Date;
   updatedAt: Date;
+  // Contact extraction fields
+  candidateName?: string | null;
+  candidatePhone?: string | null;
+  candidateEmails?: string[];
+  candidateLinkedinUrl?: string | null;
+  originalResumeFile?: string | null;
 }
 
 // Helper functions for processing data
@@ -193,6 +206,9 @@ const ScanDetailsDialog = ({ scan }: { scan: OptimizerScan }) => {
 export default function AdminAIOptimizer() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [extractingContact, setExtractingContact] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   // Fetch real optimizer scans data
   const { data: scans, isLoading, isError } = useQuery<OptimizerScan[]>({
@@ -201,6 +217,73 @@ export default function AdminAIOptimizer() {
     retry: 3,
     retryDelay: 2000,
   });
+
+  // CSRF-aware admin API request helper
+  const makeAdminRequest = async (method: string, url: string, data?: any) => {
+    // Get CSRF token first
+    const csrfResponse = await fetch('/api/csrf-token', {
+      credentials: 'include'
+    });
+    
+    if (!csrfResponse.ok) {
+      throw new Error('Failed to get CSRF token');
+    }
+    
+    const { token } = await csrfResponse.json();
+    
+    // Make the actual request with CSRF token
+    const response = await fetch(url, {
+      method,
+      headers: {
+        'X-CSRF-Token': token,
+        ...(data ? { 'Content-Type': 'application/json' } : {})
+      },
+      body: data ? JSON.stringify(data) : undefined,
+      credentials: 'include'
+    });
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`${response.status}: ${errorText}`);
+    }
+    
+    return response.json();
+  };
+
+  // Contact extraction mutation
+  const extractContactMutation = useMutation({
+    mutationFn: async (scanId: string) => {
+      const data = await makeAdminRequest("POST", `/api/admin/optimizer-scans/${scanId}/extract-contact`);
+      if (!data.success) {
+        throw new Error(data.message || 'Failed to extract contact information');
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/optimizer-scans"] });
+      setExtractingContact(null);
+      
+      toast({
+        title: "Contact Information Extracted",
+        description: `Successfully extracted contact details for ${data.contactData?.name || 'candidate'}.`,
+      });
+    },
+    onError: (error: any) => {
+      console.error('Failed to extract contact:', error);
+      setExtractingContact(null);
+      
+      toast({
+        title: "Contact Extraction Failed",
+        description: error.message || "Failed to extract contact information. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleExtractContact = async (scanId: string) => {
+    setExtractingContact(scanId);
+    extractContactMutation.mutate(scanId);
+  };
 
   // Handle loading and error states with fallback data
   if (isLoading && !scans) {
@@ -388,6 +471,10 @@ export default function AdminAIOptimizer() {
                 <TableRow>
                   <TableHead>File</TableHead>
                   <TableHead>File Size</TableHead>
+                  <TableHead>Candidate Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>LinkedIn</TableHead>
                   <TableHead>Projected Score</TableHead>
                   <TableHead>Payment Status</TableHead>
                   <TableHead>Processing Status</TableHead>
@@ -417,6 +504,90 @@ export default function AdminAIOptimizer() {
                       <TableCell>
                         <span className="text-sm">{formatFileSize(scan.fileSize)}</span>
                       </TableCell>
+                      
+                      {/* Candidate Name */}
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {scan.candidateName ? (
+                            <div className="flex items-center gap-1">
+                              <User className="w-3 h-3 text-muted-foreground" />
+                              <span className="text-sm font-medium">{scan.candidateName}</span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleExtractContact(scan.id)}
+                                disabled={extractingContact === scan.id || !scan.extractedText}
+                                data-testid={`extract-contact-${scan.id}`}
+                              >
+                                {extractingContact === scan.id ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <User className="w-3 h-3" />
+                                )}
+                                <span className="text-xs ml-1">Extract</span>
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+                      
+                      {/* Email */}
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          {scan.candidateEmails && scan.candidateEmails.length > 0 ? (
+                            <div className="flex items-center gap-1">
+                              <Mail className="w-3 h-3 text-muted-foreground" />
+                              <span className="text-sm">
+                                {scan.candidateEmails[0]}
+                                {scan.candidateEmails.length > 1 && (
+                                  <span className="text-xs text-muted-foreground ml-1">
+                                    (+{scan.candidateEmails.length - 1})
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">-</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      
+                      {/* Phone */}
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          {scan.candidatePhone ? (
+                            <div className="flex items-center gap-1">
+                              <Phone className="w-3 h-3 text-muted-foreground" />
+                              <span className="text-sm">{scan.candidatePhone}</span>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">-</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      
+                      {/* LinkedIn */}
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          {scan.candidateLinkedinUrl ? (
+                            <a
+                              href={scan.candidateLinkedinUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-1 text-blue-600 hover:text-blue-800 dark:text-blue-400"
+                            >
+                              <Linkedin className="w-3 h-3" />
+                              <span className="text-sm">Profile</span>
+                            </a>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">-</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {projectedScore > 0 ? (
