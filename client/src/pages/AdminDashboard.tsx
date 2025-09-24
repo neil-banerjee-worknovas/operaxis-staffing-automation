@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 import { 
   Users, 
   Briefcase, 
@@ -14,7 +15,10 @@ import {
   Settings,
   LogOut,
   Menu,
-  X
+  X,
+  CreditCard,
+  Shield,
+  Clock
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +53,73 @@ interface AnalyticsData {
   };
 }
 
+const LogoutButton = ({ onClose }: { onClose?: () => void }) => {
+  const { toast } = useToast();
+  
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      // Get CSRF token
+      const csrfResponse = await fetch("/api/csrf-token", {
+        credentials: "include"
+      });
+      const { token } = await csrfResponse.json();
+      
+      const response = await fetch("/api/admin/logout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": token
+        },
+        credentials: "include"
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: "Logout failed" }));
+        throw new Error(errorData.message || `Logout failed with status ${response.status}`);
+      }
+      
+      return response;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Logged out successfully",
+        description: "You have been securely logged out."
+      });
+      // Redirect to login after a brief delay
+      setTimeout(() => {
+        window.location.href = "/admin/login";
+      }, 1000);
+    },
+    onError: (error) => {
+      console.error("Logout error:", error);
+      toast({
+        title: "Logout failed",
+        description: "There was an issue logging out. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+  
+  const handleLogout = () => {
+    logoutMutation.mutate();
+    if (onClose) onClose();
+  };
+  
+  return (
+    <Button 
+      variant="ghost" 
+      className="w-full justify-start" 
+      size="sm"
+      onClick={handleLogout}
+      disabled={logoutMutation.isPending}
+      data-testid="button-logout"
+    >
+      <LogOut className="w-4 h-4 mr-3" />
+      {logoutMutation.isPending ? "Logging out..." : "Logout"}
+    </Button>
+  );
+};
+
 const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
   const [location] = useLocation();
 
@@ -58,6 +129,9 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
     { name: "Jobs", href: "/admin/jobs", icon: Briefcase },
     { name: "AI Optimizer", href: "/admin/ai-optimizer", icon: Brain },
     { name: "Contacts", href: "/admin/contacts", icon: Mail },
+    { name: "Activity", href: "/admin/activity", icon: Clock },
+    { name: "Billing", href: "/admin/billing", icon: CreditCard },
+    { name: "Security", href: "/admin/security", icon: Shield },
     { name: "Analytics", href: "/admin/analytics", icon: TrendingUp },
   ];
 
@@ -106,14 +180,13 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
 
       {/* Footer */}
       <div className="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
-        <Button variant="ghost" className="w-full justify-start" size="sm">
-          <Settings className="w-4 h-4 mr-3" />
-          Settings
-        </Button>
-        <Button variant="ghost" className="w-full justify-start" size="sm">
-          <LogOut className="w-4 h-4 mr-3" />
-          Logout
-        </Button>
+        <Link href="/admin/security">
+          <Button variant="ghost" className="w-full justify-start" size="sm" onClick={onClose}>
+            <Settings className="w-4 h-4 mr-3" />
+            Settings
+          </Button>
+        </Link>
+        <LogoutButton onClose={onClose} />
       </div>
     </div>
   );
