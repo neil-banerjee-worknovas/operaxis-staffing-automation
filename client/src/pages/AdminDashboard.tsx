@@ -222,15 +222,60 @@ export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Fetch analytics data
-  const { data: analytics, isLoading } = useQuery<AnalyticsData>({
+  const { data: analytics, isLoading, isError } = useQuery<AnalyticsData>({
     queryKey: ["/api/admin/analytics"],
     refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes for better performance
+    retry: 3,
+    retryDelay: 2000,
   });
 
-  if (isLoading || !analytics) {
+  // Show loading only on initial load
+  if (isLoading && !analytics) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  // Show error state or fallback data
+  if (isError && !analytics) {
+    // Use fallback data if analytics fails
+    const fallbackAnalytics = {
+      overview: {
+        totalRevenue: 0,
+        activeEnrollments: 0,
+        totalEnrollments: 0,
+        totalContacts: 0,
+        totalApplications: 0,
+        totalJobs: 0
+      },
+      enrollments: {
+        byStatus: { pending: 0, confirmed: 0, active: 0, completed: 0 },
+        byPlan: { full: 0, "2x": 0, "3x": 0 }
+      }
+    };
+    
+    const { overview, enrollments } = fallbackAnalytics;
+    
+    return (
+      <div className="min-h-screen bg-background flex">
+        {/* Dashboard content with fallback data */}
+        <div className="hidden lg:flex w-64 flex-col">
+          <AdminSidebar />
+        </div>
+        <div className="flex-1 p-6">
+          <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <p className="text-yellow-800">⚠️ Analytics data temporarily unavailable. Showing basic dashboard.</p>
+          </div>
+          <h1 className="text-2xl font-bold mb-6">Business Overview</h1>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard title="Total Revenue" value="$0" description="Loading..." icon={DollarSign} />
+            <StatCard title="Active Enrollments" value="0" description="Loading..." icon={Users} />
+            <StatCard title="Contact Inquiries" value="0" description="Loading..." icon={Mail} />
+            <StatCard title="Job Applications" value="0" description="Loading..." icon={Briefcase} />
+          </div>
+        </div>
       </div>
     );
   }
