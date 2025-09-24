@@ -42,13 +42,13 @@ export default function LogoCloud() {
           <motion.div 
             className="flex items-center gap-12"
             animate={{
-              x: [0, -100 * displayLogos.length]
+              x: [0, -(176 * displayLogos.length)] // Move exactly one full set width for seamless loop
             }}
             transition={{
               x: {
                 repeat: Infinity,
                 repeatType: "loop",
-                duration: 20,
+                duration: displayLogos.length * 2.5, // Smooth, consistent speed
                 ease: "linear",
               },
             }}
