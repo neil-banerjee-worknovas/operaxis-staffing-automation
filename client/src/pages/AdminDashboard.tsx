@@ -283,7 +283,7 @@ export default function AdminDashboard() {
     );
   }
 
-  const { overview, enrollments } = analytics;
+  const { overview, enrollments } = analytics || { overview: { totalRevenue: 0, activeEnrollments: 0, totalEnrollments: 0, totalContacts: 0, totalApplications: 0, totalJobs: 0 }, enrollments: { byStatus: {}, byPlan: {} } };
 
   return (
     <div className="min-h-screen bg-background flex">

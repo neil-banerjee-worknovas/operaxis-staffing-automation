@@ -37,6 +37,9 @@ const AdminContacts = lazy(() => import("@/pages/AdminContacts"));
 const AdminJobs = lazy(() => import("@/pages/AdminJobs"));
 const AdminAIOptimizer = lazy(() => import("@/pages/AdminAIOptimizer"));
 const AdminActivity = lazy(() => import("@/pages/AdminActivity"));
+const AdminBilling = lazy(() => import("@/pages/AdminBilling"));
+const AdminSecurity = lazy(() => import("@/pages/AdminSecurity"));
+const AdminAnalytics = lazy(() => import("@/pages/AdminAnalytics"));
 
 // Loading component
 const PageLoader = () => (
@@ -83,6 +86,9 @@ function Router() {
           <Route path="/admin/jobs" component={AdminJobs} />
           <Route path="/admin/ai-optimizer" component={AdminAIOptimizer} />
           <Route path="/admin/activity" component={AdminActivity} />
+          <Route path="/admin/billing" component={AdminBilling} />
+          <Route path="/admin/security" component={AdminSecurity} />
+          <Route path="/admin/analytics" component={AdminAnalytics} />
           
           <Route component={NotFound} />
         </Switch>
