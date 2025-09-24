@@ -6,6 +6,7 @@ import Button from "@/components/ui/button";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { useToast } from "@/hooks/use-toast";
+import StepperLoadingScreen from "@/components/loading/StepperLoadingScreen";
 
 // Motion preferences utility
 const useReducedMotion = () => {
@@ -276,7 +277,7 @@ const ProgressTopBar = ({ isVisible }: { isVisible: boolean }) => {
   );
 };
 
-// Analysis steps with overlaying effect
+// Analysis steps for progress tracking
 const ANALYSIS_STEPS = [
   "Loading your resume...",
   "Parsing your resume...",
@@ -296,141 +297,6 @@ const ANALYSIS_STEPS = [
   "Personalising recommendations...",
   "Preparing report..."
 ];
-
-const StepByStepLoader = ({ currentStep, progress }: { 
-  currentStep: number; 
-  progress: number; 
-}) => {
-  const currentStepRef = useRef<HTMLDivElement>(null);
-
-  // Auto-scroll to current step when it changes - reverse direction to show completed steps above
-  useEffect(() => {
-    if (currentStepRef.current) {
-      // Position current step at the bottom to keep completed steps visible above
-      currentStepRef.current.scrollIntoView({
-        behavior: 'smooth',
-        block: 'end', // Position current step at bottom to show completed green checkmarks above
-        inline: 'nearest'
-      });
-    }
-  }, [currentStep]);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center"
-      role="alertdialog"
-      aria-live="polite"
-      aria-labelledby="analysis-title"
-      aria-describedby="analysis-progress"
-    >
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 max-w-lg w-full mx-4 max-h-[80vh]"
-      >
-        {/* AI Brain Icon */}
-        <motion.div
-          className="w-12 h-12 mx-auto mb-4 bg-wn-blue/10 rounded-full flex items-center justify-center"
-          animate={{
-            scale: [1, 1.1, 1],
-            rotate: [0, 180, 360]
-          }}
-          transition={{
-            duration: 2,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        >
-          <Activity className="w-6 h-6 text-wn-blue" />
-        </motion.div>
-
-        {/* Progress Bar */}
-        <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
-          <motion.div
-            className="bg-wn-blue h-2 rounded-full"
-            initial={{ width: 0 }}
-            animate={{ width: `${progress}%` }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-          />
-        </div>
-
-        {/* Analysis Title */}
-        <h2 id="analysis-title" className="text-xl font-semibold text-gray-900 dark:text-white text-center mb-2">
-          Analyzing your resume
-        </h2>
-
-        {/* Step Counter */}
-        <div id="analysis-progress" className="text-center text-sm text-gray-500 mb-4">
-          Step {currentStep + 1} of {ANALYSIS_STEPS.length}
-        </div>
-
-        {/* Screen Reader Announcement */}
-        <div className="sr-only" aria-live="polite" aria-atomic="true">
-          Step {currentStep + 1} of {ANALYSIS_STEPS.length}: {ANALYSIS_STEPS[currentStep] || 'Processing...'}
-        </div>
-
-        {/* Scrolling Steps List */}
-        <div className="h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
-          <div className="space-y-3 pr-2">
-            {ANALYSIS_STEPS.map((step, index) => (
-              <motion.div
-                key={index}
-                ref={index === currentStep ? currentStepRef : undefined}
-                initial={{ opacity: 0, y: 20, x: -20 }}
-                animate={{ 
-                  opacity: index <= currentStep ? 1 : 0.3, 
-                  y: 0, 
-                  x: 0 
-                }}
-                exit={{ 
-                  opacity: 0, 
-                  y: -30 
-                }}
-                transition={{ 
-                  delay: index <= currentStep ? index * 0.08 : 0,
-                  duration: 0.6,
-                  ease: "easeInOut"
-                }}
-                className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-500 ease-in-out ${
-                  index <= currentStep 
-                    ? 'bg-wn-blue/5 border border-wn-blue/20' 
-                    : 'bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600'
-                }`}
-              >
-                {index < currentStep ? (
-                  <motion.div
-                    initial={{ scale: 0, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.4, ease: "backOut" }}
-                  >
-                    <CheckCircle className="w-5 h-5 text-wn-green flex-shrink-0" />
-                  </motion.div>
-                ) : index === currentStep ? (
-                  <motion.div
-                    className="w-5 h-5 border-2 border-wn-blue border-t-transparent rounded-full flex-shrink-0"
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
-                  />
-                ) : (
-                  <div className="w-5 h-5 border-2 border-gray-300 dark:border-gray-500 rounded-full flex-shrink-0" />
-                )}
-                <span className={`text-sm font-medium ${
-                  index <= currentStep 
-                    ? 'text-gray-900 dark:text-white' 
-                    : 'text-gray-400 dark:text-gray-500'
-                }`}>
-                  {step}
-                </span>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-};
 
 // Honest Error Screen (no retry gimmicks, just server truth)
 const AnalysisErrorScreen = ({ 
@@ -658,11 +524,14 @@ export default function AICareerOptimizer() {
       <ProgressTopBar isVisible={isLoading} />
       
       {/* Step-by-Step Loading Animation */}
-      <AnimatePresence>
-        {isLoading && !errorState.hasError && (
-          <StepByStepLoader currentStep={currentAnalysisStep} progress={analysisProgress} />
-        )}
-      </AnimatePresence>
+      <StepperLoadingScreen
+        isVisible={isLoading && !errorState.hasError}
+        onComplete={() => {
+          // Loading animation complete - actual processing continues in background
+        }}
+        autoProgress={true}
+        progressInterval={800}
+      />
 
       {/* Honest Error Screen */}
       <AnimatePresence>
