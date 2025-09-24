@@ -127,8 +127,12 @@ async function parseFile(file: Express.Multer.File): Promise<string> {
     // Clean the extracted text
     const cleanedText = cleanText(rawText);
     
-    if (!cleanedText || cleanedText.length < 50) {
-      throw new Error('File appears to be empty or contains insufficient text content.');
+    // More reasonable minimum - allow shorter resumes but still catch empty files
+    if (!cleanedText || cleanedText.trim().length < 20) {
+      console.log('Parsed text length:', cleanedText?.length || 0, 'Raw text length:', rawText?.length || 0);
+      console.log('First 200 chars of raw text:', rawText?.substring(0, 200));
+      console.log('First 200 chars of cleaned text:', cleanedText?.substring(0, 200));
+      throw new Error('File appears to be empty or contains insufficient text content. Please ensure your resume has readable text.');
     }
 
     return cleanedText;
