@@ -30,6 +30,7 @@ const AICareerOptimizer = lazy(() => import("@/pages/AICareerOptimizer"));
 const AICareerOptimizerResults = lazy(() => import("@/pages/AICareerOptimizerResults"));
 
 // Admin Dashboard Pages
+const AdminLogin = lazy(() => import("@/pages/AdminLogin"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
 const AdminEnrollments = lazy(() => import("@/pages/AdminEnrollments"));
 const AdminContacts = lazy(() => import("@/pages/AdminContacts"));
@@ -75,6 +76,7 @@ function Router() {
           <Route path="/optimizer/results" component={AICareerOptimizerResults} />
           
           {/* Admin Dashboard Routes */}
+          <Route path="/admin/login" component={AdminLogin} />
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin/enrollments" component={AdminEnrollments} />
           <Route path="/admin/contacts" component={AdminContacts} />
