@@ -34,7 +34,7 @@ export default function LogoCloud() {
           viewport={{ once: true }}
           data-testid="logo-cloud-heading"
         >
-          Trusted by leading employers in Austin, California, and all across USA.
+          Trusted by leading employers in Texas, California, and all across USA.
         </motion.h2>
         
         {/* Sliding Logo Container */}
