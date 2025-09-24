@@ -678,55 +678,6 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
             )}
 
 
-            {/* Split-Screen Comparison */}
-            <div className="grid lg:grid-cols-2 gap-6">
-              {/* Original Resume */}
-              <div className="space-y-3">
-                <h4 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-gray-500" />
-                  Original Resume
-                </h4>
-                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 h-96 overflow-y-auto border border-gray-200 dark:border-gray-600">
-                  <pre className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono leading-relaxed">
-                    {originalText}
-                  </pre>
-                </div>
-              </div>
-
-              {/* Enhanced Resume */}
-              <div className="space-y-3">
-                <h4 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                  <Star className="h-5 w-5 text-wn-green" />
-                  AI-Enhanced Resume
-                </h4>
-                <div className="bg-gradient-to-br from-wn-green/5 to-wn-blue/5 border-2 border-wn-green/20 rounded-lg p-4 h-96 overflow-y-auto">
-                  {enhancedResume ? (
-                    <pre className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono leading-relaxed">
-                      {enhancedResume}
-                    </pre>
-                  ) : (
-                    <div className="flex items-center justify-center h-full">
-                      <div className="text-center">
-                        <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                          Enhanced Resume Preview
-                        </h3>
-                        <p className="text-gray-600 dark:text-gray-400 mb-4">
-                          Click "Generate Enhanced Resume" to create an AI-optimized version
-                        </p>
-                        {enhancedScore && (
-                          <div className="bg-wn-green/10 border border-wn-green/20 rounded-lg p-3">
-                            <p className="text-sm text-wn-green font-medium">
-                              🎯 Projected Score: {enhancedScore}/100
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
 
             {/* Key Improvements Summary */}
             {comprehensiveResults?.changes && comprehensiveResults.changes.length > 0 && (
