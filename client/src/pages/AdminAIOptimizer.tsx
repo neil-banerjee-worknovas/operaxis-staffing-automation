@@ -195,13 +195,15 @@ export default function AdminAIOptimizer() {
   const [statusFilter, setStatusFilter] = useState("all");
 
   // Fetch real optimizer scans data
-  const { data: scans, isLoading, error } = useQuery<OptimizerScan[]>({
+  const { data: scans, isLoading, isError } = useQuery<OptimizerScan[]>({
     queryKey: ["/api/admin/optimizer-scans"],
     refetchInterval: 2 * 60 * 1000, // Refresh every 2 minutes to reduce server load
+    retry: 3,
+    retryDelay: 2000,
   });
 
-  // Handle loading and error states
-  if (isLoading) {
+  // Handle loading and error states with fallback data
+  if (isLoading && !scans) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
@@ -209,27 +211,9 @@ export default function AdminAIOptimizer() {
     );
   }
 
-  if (error) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <AlertTriangle className="w-5 h-5 text-red-500" />
-              <span>Error Loading Scans</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">
-              Unable to load optimizer scans. Please try again later.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
+  // Use fallback empty data if error occurs, and show warning
   const scanList = scans || [];
+  const hasDataError = isError && !scans;
 
   // Filter scans
   const filteredScans = scanList.filter(scan => {
@@ -288,6 +272,13 @@ export default function AdminAIOptimizer() {
             </div>
           </div>
         </div>
+
+        {/* Data Error Warning */}
+        {hasDataError && (
+          <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <p className="text-yellow-800">⚠️ Unable to load optimizer scans data. Showing empty state.</p>
+          </div>
+        )}
 
         {/* Performance Overview */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
