@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Loader2 } from 'lucide-react';
+import { useCheckpointStream } from '@/hooks/useCheckpointStream';
 
 // Loading steps as specified
 const LOADING_STEPS = [
