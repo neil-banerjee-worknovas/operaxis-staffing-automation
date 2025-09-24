@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Suspense, lazy } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotFound from "@/pages/not-found";
+import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
+import AdminProtectedRoute from "@/components/auth/AdminProtectedRoute";
 
 // Lazy load pages for better performance
 const Home = lazy(() => import("@/pages/Home"));
@@ -80,15 +82,69 @@ function Router() {
           
           {/* Admin Dashboard Routes */}
           <Route path="/admin/login" component={AdminLogin} />
-          <Route path="/admin" component={AdminDashboard} />
-          <Route path="/admin/enrollments" component={AdminEnrollments} />
-          <Route path="/admin/contacts" component={AdminContacts} />
-          <Route path="/admin/jobs" component={AdminJobs} />
-          <Route path="/admin/ai-optimizer" component={AdminAIOptimizer} />
-          <Route path="/admin/activity" component={AdminActivity} />
-          <Route path="/admin/billing" component={AdminBilling} />
-          <Route path="/admin/security" component={AdminSecurity} />
-          <Route path="/admin/analytics" component={AdminAnalytics} />
+          <Route path="/admin">
+            {() => (
+              <AdminProtectedRoute>
+                <AdminDashboard />
+              </AdminProtectedRoute>
+            )}
+          </Route>
+          <Route path="/admin/enrollments">
+            {() => (
+              <AdminProtectedRoute>
+                <AdminEnrollments />
+              </AdminProtectedRoute>
+            )}
+          </Route>
+          <Route path="/admin/contacts">
+            {() => (
+              <AdminProtectedRoute>
+                <AdminContacts />
+              </AdminProtectedRoute>
+            )}
+          </Route>
+          <Route path="/admin/jobs">
+            {() => (
+              <AdminProtectedRoute>
+                <AdminJobs />
+              </AdminProtectedRoute>
+            )}
+          </Route>
+          <Route path="/admin/ai-optimizer">
+            {() => (
+              <AdminProtectedRoute>
+                <AdminAIOptimizer />
+              </AdminProtectedRoute>
+            )}
+          </Route>
+          <Route path="/admin/activity">
+            {() => (
+              <AdminProtectedRoute>
+                <AdminActivity />
+              </AdminProtectedRoute>
+            )}
+          </Route>
+          <Route path="/admin/billing">
+            {() => (
+              <AdminProtectedRoute>
+                <AdminBilling />
+              </AdminProtectedRoute>
+            )}
+          </Route>
+          <Route path="/admin/security">
+            {() => (
+              <AdminProtectedRoute>
+                <AdminSecurity />
+              </AdminProtectedRoute>
+            )}
+          </Route>
+          <Route path="/admin/analytics">
+            {() => (
+              <AdminProtectedRoute>
+                <AdminAnalytics />
+              </AdminProtectedRoute>
+            )}
+          </Route>
           
           <Route component={NotFound} />
         </Switch>
@@ -100,10 +156,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <AdminAuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </AdminAuthProvider>
     </QueryClientProvider>
   );
 }

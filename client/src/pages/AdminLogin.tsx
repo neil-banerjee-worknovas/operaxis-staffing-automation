@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { 
   Lock, 
   User, 
@@ -29,6 +30,8 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const { isAuthenticated, checkAuth } = useAdminAuth();
+  const [, navigate] = useLocation();
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -37,6 +40,13 @@ export default function AdminLogin() {
       password: "",
     },
   });
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/admin');
+    }
+  }, [isAuthenticated, navigate]);
 
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
@@ -74,8 +84,11 @@ export default function AdminLogin() {
         description: "Welcome to the admin dashboard!",
       });
 
-      // Redirect to admin dashboard
-      window.location.href = "/admin";
+      // Re-check authentication and navigate
+      const authResult = await checkAuth();
+      if (authResult) {
+        navigate("/admin");
+      }
     } catch (error: any) {
       console.error("Login error:", error);
       toast({

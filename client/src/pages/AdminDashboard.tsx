@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { 
   Users, 
   Briefcase, 
@@ -56,54 +57,31 @@ interface AnalyticsData {
 
 const LogoutButton = ({ onClose }: { onClose?: () => void }) => {
   const { toast } = useToast();
+  const { logout } = useAdminAuth();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   
-  const logoutMutation = useMutation({
-    mutationFn: async () => {
-      // Get CSRF token
-      const csrfResponse = await fetch("/api/csrf-token", {
-        credentials: "include"
-      });
-      const { token } = await csrfResponse.json();
-      
-      const response = await fetch("/api/admin/logout", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRF-Token": token
-        },
-        credentials: "include"
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ message: "Logout failed" }));
-        throw new Error(errorData.message || `Logout failed with status ${response.status}`);
-      }
-      
-      return response;
-    },
-    onSuccess: () => {
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    
+    setIsLoggingOut(true);
+    if (onClose) onClose();
+    
+    try {
+      await logout();
       toast({
         title: "Logged out successfully",
         description: "You have been securely logged out."
       });
-      // Redirect to login after a brief delay
-      setTimeout(() => {
-        window.location.href = "/admin/login";
-      }, 1000);
-    },
-    onError: (error) => {
+    } catch (error) {
       console.error("Logout error:", error);
       toast({
         title: "Logout failed",
         description: "There was an issue logging out. Please try again.",
         variant: "destructive"
       });
+    } finally {
+      setIsLoggingOut(false);
     }
-  });
-  
-  const handleLogout = () => {
-    logoutMutation.mutate();
-    if (onClose) onClose();
   };
   
   return (
@@ -112,11 +90,11 @@ const LogoutButton = ({ onClose }: { onClose?: () => void }) => {
       className="w-full justify-start" 
       size="sm"
       onClick={handleLogout}
-      disabled={logoutMutation.isPending}
+      disabled={isLoggingOut}
       data-testid="button-logout"
     >
       <LogOut className="w-4 h-4 mr-3" />
-      {logoutMutation.isPending ? "Logging out..." : "Logout"}
+      {isLoggingOut ? "Logging out..." : "Logout"}
     </Button>
   );
 };
