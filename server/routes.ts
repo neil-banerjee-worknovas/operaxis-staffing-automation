@@ -278,8 +278,14 @@ async function authenticateAdmin(req: any, res: any, next: any) {
 
 // Secure admin login endpoint with rate limiting and password hashing
 async function adminLogin(req: any, res: any) {
+  console.log("🔥🔥🔥 ADMIN LOGIN FUNCTION CALLED! 🔥🔥🔥");
+  console.log("Request method:", req.method);
+  console.log("Request path:", req.path);
+  console.log("Request headers:", req.headers);
   try {
     const { username, password } = req.body;
+    console.log("Request body:", req.body);
+    console.log("Username received:", username ? "YES" : "NO");
     
     if (!username || !password) {
       return res.status(400).json({ message: "Username and password required" });
@@ -304,7 +310,7 @@ async function adminLogin(req: any, res: any) {
     
     if (!isValidPassword) {
       // Increment failed login attempts
-      const newAttempts = (adminUser.failedLoginAttempts || 0) + 1;
+      const newAttempts = (adminUser.failedLoginAttempts ?? 0) + 1;
       const maxAttempts = 5;
       
       if (newAttempts >= maxAttempts) {
@@ -323,7 +329,7 @@ async function adminLogin(req: any, res: any) {
     }
 
     // Reset failed login attempts on successful login
-    if (adminUser.failedLoginAttempts > 0) {
+    if ((adminUser.failedLoginAttempts ?? 0) > 0) {
       await storage.updateUserFailedLogins(adminUser.id, 0);
     }
 
@@ -398,8 +404,18 @@ async function sendMagicLinkEmail(email: string, magicLink: string) {
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  // Add global request logging for all admin routes
+  app.use("/api/admin/*", (req, res, next) => {
+    console.log(`🌍 Global admin middleware: ${req.method} ${req.path}`);
+    next();
+  });
+
   // Admin Authentication Routes
-  app.post("/api/admin/login", adminLogin);
+  console.log("🚀 Registering admin login route: POST /api/admin/login");
+  app.post("/api/admin/login", (req, res, next) => {
+    console.log("🎯 POST /api/admin/login middleware called");
+    next();
+  }, adminLogin);
   
   // Admin logout endpoint with secure session cleanup
   app.post("/api/admin/logout", authenticateAdmin, validateCSRF, async (req: any, res) => {
