@@ -539,22 +539,11 @@ export default function CareerAdvisoryCheckout() {
 
                       {/* Success Fee Input */}
                       <Card className="relative mb-8">
-                        <CardHeader className={resumeFile && successFee ? "pr-28" : ""}>
+                        <CardHeader>
                           <CardTitle>Success Fee Agreement</CardTitle>
                           <CardDescription>
                             This fee is only collected after successful job placement
                           </CardDescription>
-                          {resumeFile && successFee && (
-                            <Button 
-                              onClick={nextStep}
-                              size="sm"
-                              className="absolute top-6 right-6"
-                              data-testid="button-continue-checkout"
-                            >
-                              Continue
-                              <ArrowRight className="w-3 h-3 ml-1" />
-                            </Button>
-                          )}
                         </CardHeader>
                         <CardContent className="pb-8">
                           <div className="space-y-6">
