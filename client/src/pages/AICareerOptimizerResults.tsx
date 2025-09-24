@@ -644,7 +644,7 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
         </div>
 
         {/* Split-Screen Preview with Paywall */}
-        {enhancedResume && originalText ? (
+        {enhancedResume && originalText && (
           <div className="space-y-6">
             {/* Score Improvement Banner */}
             {enhancedScore && (
@@ -699,22 +699,6 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
                 </div>
               </div>
             )}
-          </div>
-        ) : (
-          /* Initial state - no enhanced resume generated yet */
-          <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl">
-            <div className="flex justify-center mb-4">
-              <div className="relative">
-                <FileText className="h-12 w-12 text-gray-400" />
-                <div className="absolute -top-1 -right-1 bg-wn-green rounded-full p-1">
-                  <Star className="h-4 w-4 text-white" />
-                </div>
-              </div>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Generate Enhanced Resume</h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-md mx-auto">
-              Click the button above to create an enhanced version of your resume
-            </p>
           </div>
         )}
       </div>
