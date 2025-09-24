@@ -760,19 +760,10 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
                 </div>
               </div>
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Generate AI-Enhanced Resume</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Generate Enhanced Resume</h3>
             <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-md mx-auto">
-              Transform your resume with AI to target 90+ scores using GPT-4 enhancement technology
+              Click the button above to create an enhanced version of your resume
             </p>
-            <div className="bg-gradient-to-r from-wn-blue/10 to-wn-green/10 border border-wn-blue/20 rounded-lg p-4 max-w-md mx-auto">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <Wand2 className="h-4 w-4 text-wn-blue" />
-                <span className="text-sm font-medium text-wn-blue">AI-Powered Enhancement</span>
-              </div>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Uses advanced language models to optimize impact, brevity, style, and keywords
-              </p>
-            </div>
           </div>
         )}
       </div>
