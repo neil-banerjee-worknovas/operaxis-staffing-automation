@@ -581,7 +581,7 @@ export default function CareerAdvisoryCheckout() {
                         </CardContent>
                       </Card>
                       
-                      <div className="flex justify-start">
+                      <div className="flex justify-between">
                         <Button 
                           variant="secondary" 
                           onClick={prevStep}
@@ -589,6 +589,15 @@ export default function CareerAdvisoryCheckout() {
                         >
                           <ArrowLeft className="w-4 h-4 mr-2" />
                           Back to Plans
+                        </Button>
+                        <Button 
+                          onClick={nextStep} 
+                          disabled={!resumeFile || !successFee}
+                          size="lg"
+                          className="px-8"
+                        >
+                          Continue to Checkout
+                          <ArrowRight className="w-4 h-4 ml-2" />
                         </Button>
                       </div>
                     </div>
