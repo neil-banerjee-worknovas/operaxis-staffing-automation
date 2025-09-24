@@ -656,7 +656,6 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
                 <h4 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                   <Star className="h-5 w-5 text-wn-green" />
                   AI-Enhanced Resume
-                  <span className="text-xs bg-wn-green text-white px-2 py-1 rounded-full">90+ Target</span>
                 </h4>
                 <div className="bg-gradient-to-br from-wn-green/5 to-wn-blue/5 border-2 border-wn-green/20 rounded-lg p-4 h-96 overflow-y-auto">
                   {enhancedResume ? (
