@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
@@ -285,6 +285,23 @@ export default function AdminAIOptimizer() {
     extractContactMutation.mutate(scanId);
   };
 
+  // Auto-extract contact information for eligible scans
+  useEffect(() => {
+    if (scans && scans.length > 0) {
+      const scansNeedingExtraction = scans.filter(scan => 
+        scan.extractedText && 
+        !scan.candidateName && 
+        extractingContact !== scan.id
+      );
+      
+      // Auto-extract for the first eligible scan (one at a time to avoid overloading)
+      if (scansNeedingExtraction.length > 0 && !extractingContact) {
+        const scanToExtract = scansNeedingExtraction[0];
+        handleExtractContact(scanToExtract.id);
+      }
+    }
+  }, [scans, extractingContact]);
+
   // Handle loading and error states with fallback data
   if (isLoading && !scans) {
     return (
@@ -515,20 +532,19 @@ export default function AdminAIOptimizer() {
                             </div>
                           ) : (
                             <div className="flex items-center gap-1">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleExtractContact(scan.id)}
-                                disabled={extractingContact === scan.id || !scan.extractedText}
-                                data-testid={`extract-contact-${scan.id}`}
-                              >
-                                {extractingContact === scan.id ? (
-                                  <Loader2 className="w-3 h-3 animate-spin" />
-                                ) : (
-                                  <User className="w-3 h-3" />
-                                )}
-                                <span className="text-xs ml-1">Extract</span>
-                              </Button>
+                              {extractingContact === scan.id ? (
+                                <div className="flex items-center gap-1">
+                                  <Loader2 className="w-3 h-3 animate-spin text-blue-500" />
+                                  <span className="text-xs text-blue-500">Extracting...</span>
+                                </div>
+                              ) : scan.extractedText ? (
+                                <div className="flex items-center gap-1">
+                                  <User className="w-3 h-3 text-yellow-500" />
+                                  <span className="text-xs text-yellow-500">Auto-extracting</span>
+                                </div>
+                              ) : (
+                                <span className="text-xs text-muted-foreground">-</span>
+                              )}
                             </div>
                           )}
                         </div>
