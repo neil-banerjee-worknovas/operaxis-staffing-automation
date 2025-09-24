@@ -68,7 +68,7 @@ Please respond with JSON in this exact format:
 }`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o", // using latest available GPT-4o model
+      model: "gpt-4", // Use GPT-4 as GPT-5 requires org verification  
       messages: [
         {
           role: "system",

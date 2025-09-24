@@ -16,7 +16,8 @@ async function callOpenAI(params: {
       model: "gpt-4", // Use GPT-4 as GPT-5 requires org verification
       messages: params.messages,
       max_tokens: params.max_tokens || 2000,
-      response_format: { type: "json_object" }
+      temperature: params.temperature || 0.1
+      // Note: response_format json_object not supported with GPT-4, only GPT-5
     });
 
     return completion.choices[0]?.message?.content || '';

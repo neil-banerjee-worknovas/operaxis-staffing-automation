@@ -1,0 +1,75 @@
+Enterprise-Grade AI Career Optimizer: Branded Enhanced Resume Engine
+Core Objective
+Develop a robust, production-grade service that generates, scores, brands, and exports enhanced resumes utilizing the proprietary WorkNovas_AI_CareerOptimizer_Template. The system must deliver outputs that:
+
+Seamlessly incorporate WorkNovas branding, including standardized headers and footers on every exported document.
+Ensure unwavering accuracy, where the projected score precisely aligns with the verified score upon re-upload.
+Surpass competing market applications through rigorous standards, full ATS compatibility, and deep integration of recruiter psychology principles.
+Produce downloadable PDFs with selectable text layers, ensuring aesthetic excellence, structural consistency, and professional polish.
+
+Pipeline Specification
+1. Input & Parsing
+
+Support uploads in DOCX or PDF formats.
+Normalize inputs into a structured JSON schema encompassing key sections: header, professional summary, skills, professional experience, education, and certifications.
+Enforce strict schema validation using tools like Zod or JSON Schema to prevent any form of hallucination or data corruption.
+
+2. AI Enhancement (Enforcing ≥90 Score Threshold)
+
+Implement a sophisticated weighted scoring algorithm: Impact (40%), Brevity (20%), Style (20%), and Keywords (20%).
+Iteratively refine the resume content via AI until the projected score meets or exceeds 90.
+Adhere to advanced resume psychology heuristics, including outcome-oriented bullet points, quantifiable achievements, action-oriented verbs, and ATS-optimized keywords.
+
+3. Branding Integration
+
+Embed the enhanced content directly into the WorkNovas_AI_CareerOptimizer_Template.docx.
+Preserve and enforce:
+
+Header: "WorkNovas Technologies – Streamlining technology, Driving results".
+Footer: Company address in Austin, TX.
+
+
+Maintain precise template fidelity, including fonts, margins, and section spacing, to ensure pixel-perfect consistency.
+
+4. PDF Export (Downloadable)
+
+Generate A4-sized PDFs with:
+
+Fully selectable text for optimal ATS readability.
+Visible branded headers and footers on all pages.
+Immaculate typography: 11pt body text, 16pt headers, and uniform line heights.
+
+
+Adhere to a standardized file naming convention:
+textWorkNovas_EnhancedResume_{CandidateName}_{Score}.pdf
+
+
+5. Verification & Re-Upload Scoring
+
+Ensure that any exported PDF, when re-uploaded to the optimizer:
+
+Parses without errors.
+Achieves a verified score of ≥90, precisely matching the initially projected score displayed in the UI.
+
+
+
+Design Guidelines: "Make It Beautiful, But Rigorous"
+
+Prioritize visual hierarchy over ornamental elements: Employ bold headers, uniform spacing, and minimalistic layouts to avoid clutter.
+Optimize whitespace: Strictly adhere to template margins (20mm top/bottom, 18mm sides) for balanced composition.
+Skills Section: Limit to a maximum of 15 items, thematically grouped, with "•" as separators for clarity.
+Bullet Points: Restrict to no more than 2 lines each; ensure they are verb-led and quantified. For example:
+
+❌ "Responsible for software testing."
+✅ "Executed 250+ software tests, reducing post-release bugs by 30%."
+
+
+Color Palette: Utilize brand blue (#HexCode if specified) for section headers; maintain neutral dark tones for body text.
+Consistency Protocols: Use en-dashes for date ranges (e.g., 2021–2024) and align verb tenses across sections.
+ATS-Safe Design: Explicitly exclude icons, charts, or tables to mitigate parsing risks.
+
+Download Flow (Build Phase)
+
+Expose an API endpoint: /api/download/enhanced?rid=... to stream the PDF with:
+
+Headers: Content-Type: application/pdf and Content-Disposition: attachment; filename="WorkNovas_EnhancedResume_XYZ.pdf".
