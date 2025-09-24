@@ -90,21 +90,22 @@ interface ProgressBarProps {
   max: number;
 }
 
-const ProgressBar = ({ value, max }: ProgressBarProps) => {
-  const percentage = Math.min(100, (value / max) * 100);
+const ProgressBar = ({ value, max, percent: actualPercent }: ProgressBarProps & { percent: number }) => {
+  // Use actual SSE percent for truthful progress tracking
+  const percentage = Math.min(100, actualPercent || (value / max) * 100);
   
   return (
     <div className="w-full">
       <div className="flex justify-between items-center mb-3">
-        <span className="text-sm text-white/60">Progress</span>
-        <span className="text-sm text-white/60">{value} of {max}</span>
+        <span className="text-sm text-white/60">Progress {Math.round(percentage)}% — Step {value} of {max}</span>
+        <span className="text-sm text-white/60">{Math.round(percentage)}%</span>
       </div>
       <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
         <motion.div
           className="h-full bg-gradient-to-r from-wn-blueSoft to-wn-blue rounded-full"
           initial={{ width: 0 }}
           animate={{ width: `${percentage}%` }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+          transition={{ duration: 0.42, ease: "cubic-bezier(.2,.8,.2,1)" }}
         />
       </div>
     </div>
@@ -114,14 +115,20 @@ const ProgressBar = ({ value, max }: ProgressBarProps) => {
 interface LoadingScreenProps {
   rid: string;
   onComplete?: () => void;
+  onError?: (error: string) => void;
   total?: number;
 }
 
-export default function LoadingScreen({ rid, onComplete, total = 17 }: LoadingScreenProps) {
-  const { steps, doneCount, isComplete } = useCheckpointStream(rid);
+export default function LoadingScreen({ rid, onComplete, onError, total = 17 }: LoadingScreenProps) {
+  const { steps, doneCount, percent, isComplete, error, enhancedResult } = useCheckpointStream(rid);
 
-  // Complete when all steps are done
+  // Handle completion and errors
   useEffect(() => {
+    if (error && onError) {
+      onError(error);
+      return;
+    }
+
     if (isComplete && onComplete) {
       // Brief delay before calling onComplete for smooth UX
       const timer = setTimeout(() => {
@@ -129,7 +136,7 @@ export default function LoadingScreen({ rid, onComplete, total = 17 }: LoadingSc
       }, 1000);
       return () => clearTimeout(timer);
     }
-  }, [isComplete, onComplete]);
+  }, [isComplete, error, onComplete, onError]);
 
 
   return (
@@ -168,7 +175,7 @@ export default function LoadingScreen({ rid, onComplete, total = 17 }: LoadingSc
           </div>
 
           {/* Progress Bar */}
-          <ProgressBar value={doneCount} max={total} />
+          <ProgressBar value={doneCount} max={total} percent={percent} />
 
           {/* Steps List */}
           <ul className="mt-8 space-y-1 relative">

@@ -9,7 +9,10 @@ export interface CheckpointStep {
 export interface CheckpointStreamData {
   steps: CheckpointStep[];
   doneCount: number;
+  percent: number;
   isComplete: boolean;
+  error: string | null;
+  enhancedResult: any | null;
 }
 
 const LOADING_STEPS = [
@@ -42,7 +45,10 @@ export function useCheckpointStream(rid: string): CheckpointStreamData {
   );
 
   const [doneCount, setDoneCount] = useState(0);
+  const [percent, setPercent] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [enhancedResult, setEnhancedResult] = useState<any | null>(null);
 
   const updateStep = useCallback((index: number, status: 'running' | 'done') => {
     setSteps(prev => {
@@ -59,22 +65,51 @@ export function useCheckpointStream(rid: string): CheckpointStreamData {
   useEffect(() => {
     if (!rid) return;
 
-    // Real SSE implementation for truthful progress tracking
-    const eventSource = new EventSource(`/api/optimizer/progress/${rid}`);
+    // Use new SSE endpoint with truthful progress tracking
+    const eventSource = new EventSource(`/api/optimize/${rid}/stream`);
     
     eventSource.addEventListener('checkpoint', (event) => {
       try {
         const data = JSON.parse(event.data);
-        const { index, status } = data;
+        const { index, status, percent: newPercent } = data;
         
         if (typeof index === 'number' && index >= 0 && index < LOADING_STEPS.length) {
-          // Add subtle animation delay for smooth UX (as specified: 120-180ms)
+          // Add subtle animation delay for smooth UX (as specified: 150ms)
           setTimeout(() => {
             updateStep(index, status as 'running' | 'done');
+            if (newPercent !== undefined) {
+              setPercent(newPercent);
+            }
           }, 150);
         }
       } catch (error) {
         console.error('Failed to parse checkpoint event:', error);
+      }
+    });
+
+    eventSource.addEventListener('result', (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        setEnhancedResult(data);
+        setIsComplete(true);
+        setPercent(100);
+      } catch (error) {
+        console.error('Failed to parse result event:', error);
+      }
+    });
+
+    eventSource.addEventListener('error', (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        setError(data.message || 'Enhancement failed');
+        
+        // Mark current running step as error
+        setSteps(prev => prev.map(step => 
+          step.status === 'running' ? { ...step, status: 'done' } : step
+        ));
+      } catch (error) {
+        setError('Connection error occurred');
+        console.error('Failed to parse error event:', error);
       }
     });
 
@@ -104,6 +139,9 @@ export function useCheckpointStream(rid: string): CheckpointStreamData {
   return {
     steps,
     doneCount,
-    isComplete
+    percent,
+    isComplete,
+    error,
+    enhancedResult
   };
 }

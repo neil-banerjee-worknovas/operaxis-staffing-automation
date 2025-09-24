@@ -1,0 +1,272 @@
+Title: Stable Enhanced Resume Generation + Truthful Progress Scale (SSE)
+Objective
+
+Stop “Generation Failed” errors during AI enhancement by hardening the backend pipeline (timeouts, retries, chunking, guardrails, and template-safe rendering).
+
+Replace the spinner modal with a Dark Checklist loader that includes a numeric progress scale: percent = doneCount / TOTAL * 100 (no fake progress).
+
+Current Symptoms
+
+UI shows modal “Enhancing Your Resume…” then toast: “Generation Failed — Unable to generate enhanced resume.”
+
+No granular progress; users don’t know where it failed.
+
+Likely Root Causes (address all)
+
+Oversized prompt (context_length_exceeded) when pushing raw DOCX/PDF into the model.
+
+Model/network flakiness (429 / 5xx / timeouts) without proper backoff.
+
+Parser/template mismatch → rendering crash after AI returns JSON (null/undefined fields).
+
+Single-step long job → front end times out or closes before work completes.
+
+No idempotent resume run → retries collide or start from scratch.
+
+Plan (What to Build)
+A) Backend hardening (Node/Express example)
+
+SSE stream: /api/optimize/:rid/stream publishes truthful checkpoints and percent.
+
+Chunked generation: optimize section-by-section (summary → skills → roles) to reduce tokens and allow partial retries.
+
+OpenAI wrapper with:
+
+3 retries (exponential backoff 0.8s, 2.0s, 4.0s) on 429/5xx.
+
+90s global timeout per section.
+
+Fallback short prompt if context error occurs.
+
+Schema guard: Zod/JSON schema validate AI output before templating; return targeted fix if invalid.
+
+Template-safe renderer: never assume fields; default empty arrays/strings.
+
+Idempotency: rid maps to a job record (state machine: parsing → enhancing → rendering).
+
+Pseudocode (SSE + checkpoints + percent)
+
+// server/sse.ts
+import express from 'express';
+export function sse(res: express.Response) {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders();
+  const send = (event: string, data: any) =>
+    res.write(`event: ${event}\n` + `data: ${JSON.stringify(data)}\n\n`);
+  return { send, end: () => res.end() };
+}
+
+// server/optimize.ts
+const STEPS = [
+  "Loading your resume...",
+  "Parsing your resume...",
+  "Identifying core sections...",
+  "Identifying your work experiences...",
+  "Identifying other experiences...",
+  "Evaluating resume length...",
+  "Identifying bullet points...",
+  "Analyzing resume depth...",
+  "Evaluating impact...",
+  "Analyzing writing style...",
+  "Identifying weak verbs...",
+  "Identifying fillers...",
+  "Generating suggested lines...",
+  "Generating relevant metrics...",
+  "Calculating scores...",
+  "Personalising recommendations...",
+  "Preparing report..."
+] as const;
+const TOTAL = STEPS.length;
+
+app.get('/api/optimize/:rid/stream', async (req, res) => {
+  const { send, end } = sse(res);
+  const publish = (i: number, status: 'running'|'done') => {
+    const percent = Math.round(((i + (status==='done'?1:0)) / TOTAL) * 100);
+    send('checkpoint', { index: i, label: STEPS[i], status, percent });
+  };
+
+  try {
+    publish(0, 'running');
+
+    // 1) Parse + sanitize
+    const doc = await parseUploadedResume(req.query.fileId as string);
+    publish(0, 'done'); publish(1, 'running');
+
+    // 2) Section-by-section generation with retries
+    const enhanced = { header: {}, summary: '', skills: [], experience: [], education: [], certifications: [] };
+
+    enhanced.summary = await aiCallWithRetry(summaryPrompt(doc), { onStart: () => publish(12, 'running') });
+    publish(12, 'done');
+
+    enhanced.skills = await aiCallWithRetry(skillsPrompt(doc), { onStart: () => publish(13, 'running') });
+    publish(13, 'done');
+
+    const roles = await aiCallWithRetry(rolesPrompt(doc), { onStart: () => publish(7, 'running') });
+    enhanced.experience = roles; publish(7, 'done');
+
+    // 3) Scoring + guardrails
+    publish(14, 'running');
+    const score = scoreEnhanced(enhanced);
+    publish(14, 'done');
+
+    // 4) Template render → HTML → PDF (stream or store)
+    publish(16, 'running');
+    const pdfPath = await renderPdfFromTemplate(enhanced); // wkhtmltopdf/WeasyPrint
+    publish(16, 'done');
+
+    // 5) Finalize
+    send('result', { ok: true, score, pdfPath });
+    end();
+  } catch (err: any) {
+    send('error', {
+      ok: false,
+      code: classify(err), // 'timeout' | 'rate_limit' | 'schema' | 'render' | 'network'
+      message: humanMessage(err)
+    });
+    end();
+  }
+});
+
+
+OpenAI call wrapper with robust retries
+
+async function aiCallWithRetry(prompt: string, opts?: { onStart?: () => void }) {
+  opts?.onStart?.();
+  const MAX = 3;
+  let lastErr: any;
+  for (let attempt = 1; attempt <= MAX; attempt++) {
+    try {
+      return await callOpenAI(prompt, { timeoutMs: 90000 });
+    } catch (e: any) {
+      lastErr = e;
+      if (isContextError(e)) { prompt = shrinkPrompt(prompt); }
+      if (!isRetryable(e) || attempt === MAX) break;
+      await delay(800 * Math.pow(2, attempt - 1));
+    }
+  }
+  throw lastErr;
+}
+
+
+Schema guard (example)
+
+import { z } from 'zod';
+const EnhancedSchema = z.object({
+  header: z.object({ name: z.string().min(1), email: z.string().email().optional() }).partial(),
+  summary: z.string().max(700).optional().default(''),
+  skills: z.array(z.string()).max(15).default([]),
+  experience: z.array(z.object({
+    company: z.string(),
+    title: z.string(),
+    dates: z.string(),
+    bullets: z.array(z.string().max(220)).max(8)
+  })).default([]),
+  education: z.array(z.any()).default([]),
+  certifications: z.array(z.string()).default([])
+});
+
+B) Front-end loader (progress scale + checklist)
+
+Replace spinner modal with Dark Checklist we already designed.
+
+Progress bar width = done / TOTAL.
+
+Add numeric percent next to the bar and in the header.
+
+State & hook
+
+type StepState = 'pending'|'running'|'done';
+type Step = { label: string; state: StepState };
+function useCheckpointStream(rid: string) {
+  const [steps, setSteps] = useState<Step[]>(STEPS.map(l => ({ label: l, state: 'pending' })));
+  const [doneCount, setDoneCount] = useState(0);
+  const [percent, setPercent] = useState(0);
+
+  useEffect(() => {
+    const ev = new EventSource(`/api/optimize/${rid}/stream`);
+    ev.addEventListener('checkpoint', (m: any) => {
+      const { index, status, percent: p } = JSON.parse((m as MessageEvent).data);
+      setSteps(prev => prev.map((s, i) => i===index ? { ...s, state: status } : s));
+      setDoneCount(prev => (status==='done' ? Math.max(prev, index+1) : prev));
+      setPercent(p);
+    });
+    ev.addEventListener('result', (m: any) => {/* close loader, show preview */});
+    ev.addEventListener('error', (m: any) => {/* show actionable error & retry */});
+    return () => ev.close();
+  }, [rid]);
+
+  return { steps, doneCount, percent };
+}
+
+
+UI snippet (header with percent)
+
+<header className="mb-4">
+  <div className="text-white/90 text-sm">Analyzing your resume</div>
+  <div className="text-white/60 text-xs">Progress {percent}% — Step {doneCount} of {TOTAL}</div>
+  <div className="mt-3 h-2 w-full rounded-full bg-white/10 overflow-hidden">
+    <div className="h-full rounded-full"
+         style={{
+           width: `${percent}%`,
+           background: 'linear-gradient(90deg,#60A5FA,#2563EB)',
+           transition: 'width 420ms cubic-bezier(.2,.8,.2,1)'
+         }} />
+  </div>
+</header>
+
+
+Truthful animation pacing
+
+On each SSE event: update state immediately; switch running → done after setTimeout(150).
+
+Never mark a step done without its event.
+
+Error UX (Actionable, not generic)
+
+If server emits:
+
+code: "timeout" → “The model timed out while writing your experience bullets. Retry will use a smaller chunk size.”
+
+code: "rate_limit" → “We hit a temporary rate limit. Retrying automatically.”
+
+code: "schema" → “We received an incomplete section. Fixing formats and retrying.”
+
+code: "render" → “PDF render failed. Rebuilding with safe fonts.”
+
+UI buttons:
+
+Retry from last safe checkpoint (uses same rid, resumes from the last completed section).
+
+Start over (new rid).
+
+Safeguards & Observability
+
+Time caps: 8–12s per small prompt; 90s per section; 5 min job cap.
+
+Idempotent storage: keep rid job state, enhanced JSON, and render artifacts (HTML/PDF).
+
+Logs: rid, failure code, model latency, token counts, final PDF size.
+
+Alerts: page on 3+ failures within 10 minutes for the same failure code.
+
+Acceptance Criteria
+
+Generating an enhanced resume does not fail for valid inputs; if a failure occurs, UI shows a specific reason and offers a one-click Retry that succeeds under ordinary network/model conditions.
+
+Loader shows percent and checklist steps; percent equals done/TOTAL * 100 and never jumps ahead.
+
+When enhancement completes, the job returns a valid enhanced payload and rendered PDF, and the preview opens.
+
+QA Script
+
+Upload a long DOCX (lots of bullets). Confirm no “Generation Failed”.
+
+Force a rate limit (locally throttle requests). Confirm backoff + automatic retry.
+
+Simulate context error (inject huge section). Confirm fallback short prompt path.
+
+Kill renderer once. Confirm “render” error → “Retry PDF Build” resolves.
+
+Validate percent increments 0→100 and matches the 17 steps exactly.
