@@ -2916,6 +2916,123 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     }
   });
 
+  // Admin: Extract contact information from resume
+  app.post("/api/admin/optimizer-scans/:id/extract-contact", authenticateAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Get the optimizer scan
+      const scan = await storage.getOptimizerScan(id);
+      if (!scan) {
+        return res.status(404).json({ message: "Optimizer scan not found" });
+      }
+      
+      if (!scan.extractedText) {
+        return res.status(400).json({ message: "No extracted text available for contact extraction" });
+      }
+      
+      // Initialize OpenAI if not already done
+      if (!openai) {
+        const { OpenAI } = await import('openai');
+        openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      }
+      
+      // Extract contact information using OpenAI
+      const contactPrompt = `You are the Admin Contact Extractor running inside the CareerOptimizer console.
+Return only trusted, structured contact data from the candidate's ORIGINAL resume.
+
+Parse contact details ONLY from the resume text:
+- name: Full candidate name, as written.
+- phone: Normalize to E.164 when possible (e.g., +1XXXXXXXXXX). If unclear, return null.
+- emails: All distinct emails found (lowercase, deduplicated). If none, return [].
+- linkedin_url: A valid LinkedIn profile link if present; prefer the canonical form
+  https://www.linkedin.com/in/<handle> (rewrite vanity/redirected forms to canonical if possible).
+  If LinkedIn is absent, return null.
+
+Do NOT hallucinate. If a field is missing in the text, return null (or [] for emails).
+
+Resume Text:
+"""
+${scan.extractedText}
+"""
+
+Output STRICT JSON (no commentary, no extra fields), matching this schema:
+{
+  "name": "<string or null>",
+  "phone": "<E.164 phone or null>",
+  "emails": ["<email1>", "<email2>", "..."],
+  "linkedin_url": "<https://www.linkedin.com/in/... or null>",
+  "original_resume_file": "file://uploads/${scan.filename}"
+}`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4",
+        messages: [
+          {
+            role: "system",
+            content: "You are an expert contact extractor. Always respond with valid JSON only."
+          },
+          {
+            role: "user",
+            content: contactPrompt
+          }
+        ],
+        temperature: 0.1,
+        max_tokens: 500
+      });
+      
+      const contactData = JSON.parse(response.choices[0]?.message?.content || '{}');
+      
+      // Update the scan with extracted contact information
+      const updatedScan = await storage.updateContactExtraction(id, {
+        candidateName: contactData.name,
+        candidatePhone: contactData.phone,
+        candidateEmails: contactData.emails || [],
+        candidateLinkedinUrl: contactData.linkedin_url,
+        originalResumeFile: contactData.original_resume_file
+      });
+      
+      // Log admin activity
+      await storage.createActivityLog({
+        entityType: 'optimizer_scan',
+        entityId: id,
+        action: 'contact_extracted',
+        actor: req.adminUser.username,
+        metadata: {
+          userAgent: req.get('User-Agent'),
+          ipAddress: req.ip,
+          extractedContact: {
+            name: contactData.name,
+            phone: contactData.phone,
+            emailCount: contactData.emails?.length || 0,
+            hasLinkedIn: !!contactData.linkedin_url
+          },
+          details: `Extracted contact information from resume`
+        },
+        description: `Admin extracted contact information for scan ${scan.filename}`
+      });
+      
+      res.json({
+        success: true,
+        contactData: {
+          name: contactData.name,
+          phone: contactData.phone,
+          emails: contactData.emails || [],
+          linkedin_url: contactData.linkedin_url,
+          original_resume_file: contactData.original_resume_file
+        },
+        scan: updatedScan
+      });
+      
+    } catch (error: any) {
+      console.error("Contact extraction error:", error);
+      res.status(500).json({ 
+        message: "Failed to extract contact information",
+        error: error.message 
+      });
+    }
+  });
+
   // Admin: Get all optimizer scans with pagination
   app.get("/api/admin/optimizer-scans", authenticateAdmin, async (req: any, res) => {
     try {
