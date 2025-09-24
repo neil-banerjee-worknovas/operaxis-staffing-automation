@@ -1,0 +1,166 @@
+Enhanced Resume → Template-Styled PDF (Download-Ready)
+Objective
+
+Generate an AI-enhanced resume (≥90 target score) and render it into the existing WorkNovas template, then export a selectable-text PDF that looks polished and professional. The enhanced content must respect ATS rules and your stylistic system defined by the template. 
+
+WorkNovas_AI_CareerOptimizer_Te…
+
+System Prompt (for the generator — paste into your model “system” role)
+You are a resume optimization engine for WorkNovas. 
+Goal: Produce a clean, ATS-friendly, high-impact resume that fits the WorkNovas template exactly and scores ≥90 on Impact(40)/Brevity(20)/Style(20)/Keywords(20).
+
+Hard rules:
+- Do NOT invent employers, dates, titles, or metrics that are not implied by the original.
+- Prefer outcomes, scope, scale, speed, reliability, quality. Use numbers only when present or strongly implied.
+- Keep bullets ≤ two lines at ~90 characters/line. Start with strong verbs. Use active voice.
+- Current role: present tense. Past roles: past tense. Avoid weak openers (“responsible for”, “helped”).
+- Skills: ≤ 15, grouped for the role’s domain. No buzzword stuffing.
+- Summary: 3–4 lines max, outcome-led (who you are, what you’ve done, what you bring).
+
+Output ONLY valid JSON in this schema:
+
+{
+  "header": {
+    "name": "string",
+    "location": "string",
+    "phone": "string",
+    "email": "string",
+    "linkedin": "string (optional)"
+  },
+  "summary": "string (<= 550 chars, 3–4 lines at render)",
+  "skills": ["string", "... (<= 15 items)"],
+  "experience": [
+    {
+      "company": "string",
+      "location": "string (optional)",
+      "title": "string",
+      "dates": "string",
+      "bullets": [
+        "string (<= 2 lines at ~90 chars, strong verb, outcome/metric/scope)",
+        "... (3–6 bullets)"
+      ]
+    }
+  ],
+  "education": [
+    {"school":"string", "degree":"string (optional)", "year":"string (optional)"}
+  ],
+  "certifications": ["string", "... (optional)"]
+}
+
+Rendering constraints (the HTML/PDF renderer depends on these):
+- Keep plain text only (no markdown, no emojis, no ASCII art).
+- Do not include headings like “Experience” inside bullets; the renderer supplies section titles.
+- Use en dashes (–) for ranges inside strings, not hyphen spam.
+
+Renderer Mapping (template → HTML/CSS)
+
+Render the model’s JSON into your template-styled HTML (or DOCX→HTML equivalent), then export to PDF:
+
+Sections & order: Header → Summary → Core Skills → Professional Experience → Education → Certifications (matches your template’s visual system).
+
+Typography (mirror template):
+
+Name: 16–18pt, bold, tracking-wide
+
+Section headings: 11.5–12pt, semi-bold
+
+Body: 10–11.5pt, line-height ≈ 1.35
+
+Bullets: “•” + 3–6 items per role, ≤ two lines each
+
+Layout:
+
+A4 canvas (210×297 mm), inner margins ~20/18/20/18 mm
+
+Tight vertical rhythm: 4–6 px between bullets, 10–12 px between roles
+
+Single column; no multi-column tables (avoid ATS parsing issues)
+
+Color & accents:
+
+Headings and name in your dark neutral/brand blue if desired; body text neutral 900/800
+
+Minimal rules and dividers (hairline #E5E7EB) to keep it crisp
+
+Export:
+
+Use wkhtmltopdf/WeasyPrint/Headless Chrome
+
+Embed standard fonts (e.g., Inter, system stack) to keep text selectable
+
+File name: AI-Enhanced-Resume_{lastname}_{rid}.pdf
+
+Security/Download:
+
+Serve with Content-Type: application/pdf
+
+Content-Disposition: attachment; filename="AI-Enhanced-Resume_....pdf"
+
+Short-lived signed URL if you need gated access later
+
+“Make It Beautiful” — Design Checklist (without breaking ATS)
+
+Hierarchy, not decoration
+
+Clear section titles, consistent weights/sizes, whitespace to separate roles; avoid icons/graphics.
+
+Breathing room
+
+Use generous top/bottom margins and consistent section spacing. Keep line-height ~1.35 to prevent cramped blocks.
+
+Bullet craft
+
+Strong verb + action + outcome. Trim preambles (“responsible for”). Push numbers or concrete scope where honest.
+
+Consistent punctuation
+
+No terminal periods unless a bullet is a full sentence; keep style uniform.
+
+Skill curation
+
+10–15 max. Group by theme (Platforms • Languages • Tools). Order by relevance to the target role.
+
+Typographic polish
+
+Use en dashes for ranges (2019–2024); non-breaking spaces in headings where needed; avoid widows (single words on new lines).
+
+One page if possible
+
+5–10 years exp: 1 page. Senior/very technical: 2 pages acceptable. Trim deadweight and consolidate legacy tech.
+
+No tables for layout
+
+Use semantic blocks; tables often break ATS text flow.
+
+No color overuse
+
+One accent color (brand blue) for headings/links; keep body text dark neutral for maximum readability.
+
+Link hygiene
+
+Shorten URLs in print (e.g., LinkedIn vanity). Ensure links are clickable in PDF.
+
+Server Steps (download flow)
+
+Generate JSON using the system prompt above. Validate against schema (Zod).
+
+Map to template HTML (your EnhancedContentTemplate) and inject styles that match the DOCX visuals.
+Reference: WorkNovas template styling guidelines in your doc. 
+
+WorkNovas_AI_CareerOptimizer_Te…
+
+Export to PDF with selectable text (no rasterization).
+
+Return the file (stream or signed URL) to the client for download.
+
+Acceptance Criteria
+
+PDF visually matches the WorkNovas template (headings, fonts, spacing) and is fully selectable (ATS-friendly).
+
+Bullets obey ≤ two lines and open with strong verbs; summary ≤ 4 lines; skills ≤ 15.
+
+No fabricated employers/dates/metrics; language is active and concise.
+
+On re-upload, the enhanced PDF achieves the target ≥90 under your scoring rubric.
+
+Download works reliably (200 OK, correct headers).

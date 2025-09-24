@@ -471,7 +471,7 @@ const AnalysisErrorScreen = ({
         {/* Action Buttons */}
         <div className="flex gap-3 justify-center">
           <Button 
-            variant="outline" 
+            variant="secondary" 
             onClick={onClose}
             data-testid="button-close-error"
           >
