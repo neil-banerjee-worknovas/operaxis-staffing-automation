@@ -538,7 +538,7 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
               {/* Progress Bar with Percentage */}
               <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 mb-4">
                 <motion.div
-                  className="bg-gradient-to-r from-wn-blue to-wn-green h-3 rounded-full flex items-center justify-end pr-2"
+                  className="bg-wn-green h-3 rounded-full flex items-center justify-end pr-2"
                   initial={{ width: "0%" }}
                   animate={{ width: `${enhancementProgress}%` }}
                   transition={{ duration: 0.5, ease: "easeOut" }}
