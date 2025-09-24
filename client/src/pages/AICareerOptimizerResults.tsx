@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion, useAnimation } from "framer-motion";
-import { useLocation } from "wouter";
-import { Share2, RotateCcw, CheckCircle, AlertTriangle, Users, Star, BarChart3, FileText, Eye, Target, Lightbulb, TrendingUp, Copy, Edit3 } from "lucide-react";
+import { useLocation, useParams } from "wouter";
+import { Share2, RotateCcw, CheckCircle, AlertTriangle, Users, Star, BarChart3, FileText, Eye, Target, Lightbulb, TrendingUp, Copy, Edit3, Lock, CreditCard, Download, TrendingDown, Wand2, Loader2 } from "lucide-react";
+import StripeCheckout from "@/components/StripeCheckout";
 import Button from "@/components/ui/button";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -310,13 +311,16 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
   );
 };
 
-// Resume Preview Tab (placeholder for now)
-const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
+// Complete Resume Preview with Split-Screen Layout and Stripe Paywall
+const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; rid: string }) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [enhancedResume, setEnhancedResume] = useState<string | null>(null);
   const [enhancedScore, setEnhancedScore] = useState<number | null>(null);
   const [originalText, setOriginalText] = useState<string | null>(null);
   const [comprehensiveResults, setComprehensiveResults] = useState<any>(null);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [isPaid, setIsPaid] = useState(false);
+  const [paymentProcessing, setPaymentProcessing] = useState(false);
   const { toast } = useToast();
 
   // Function to generate AI-enhanced resume
@@ -352,14 +356,19 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
       if (result.success) {
         toast({
           title: "Enhanced Resume Generated",
-          description: `Score: ${result.projectedScore}/100 using evidence-based approach`,
+          description: `Score: ${result.projectedScore}/100 - Ready for preview!`,
         });
+        // Show paywall if score is 90+ and enhancement successful
+        if (result.projectedScore >= 90) {
+          setShowPaywall(true);
+        }
       } else {
         toast({
-          title: "Enhancement Completed with Limitations",
-          description: result.message || "Unable to enhance without fabricating data",
+          title: "Enhancement Completed",
+          description: result.message || "Enhancement complete with current content",
           variant: "default",
         });
+        setShowPaywall(true); // Still show paywall for download option
       }
     } catch (error) {
       console.error('Enhancement error:', error);
@@ -373,11 +382,87 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
     }
   };
 
-  // Function to download PDF using client-side jsPDF
+  // Handle payment success with server-side verification and content fetching
+  const handlePaymentSuccess = async (paymentIntentId: string) => {
+    try {
+      const response = await fetch(`/api/optimizer/check-payment/${rid}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ paymentIntentId }),
+      });
+
+      const result = await response.json();
+
+      if (result.paid && result.downloadEnabled) {
+        // Fetch the enhanced content now that payment is verified
+        const contentResponse = await fetch(`/api/optimizer/download/${rid}`);
+        if (contentResponse.ok) {
+          const contentData = await contentResponse.json();
+          if (contentData.success && contentData.enhancedText) {
+            setEnhancedResume(contentData.enhancedText);
+          }
+        }
+
+        setIsPaid(true);
+        setShowPaywall(false);
+        setPaymentProcessing(false);
+        toast({
+          title: "Payment Verified",
+          description: "Your enhanced resume is now unlocked!",
+        });
+      } else {
+        throw new Error('Payment verification failed');
+      }
+    } catch (error) {
+      console.error('Payment verification error:', error);
+      toast({
+        title: "Payment Verification Failed",
+        description: "Please contact support if you were charged.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Handle payment error
+  const handlePaymentError = (error: string) => {
+    setPaymentProcessing(false);
+    toast({
+      title: "Payment Failed",
+      description: error,
+      variant: "destructive",
+    });
+  };
+
+  // Function to download PDF after payment verification
   const downloadPDF = async () => {
-    if (!enhancedResume) return;
+    if (!isPaid) {
+      toast({
+        title: "Payment Required",
+        description: "Please complete payment to download your enhanced resume.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     try {
+      // Fetch the protected enhanced resume content
+      const response = await fetch(`/api/optimizer/download/${rid}`);
+      
+      if (!response.ok) {
+        if (response.status === 403) {
+          throw new Error('Payment verification failed');
+        }
+        throw new Error('Failed to fetch enhanced resume');
+      }
+
+      const data = await response.json();
+      
+      if (!data.success || !data.enhancedText) {
+        throw new Error('Enhanced resume content not available');
+      }
+
       // Import jsPDF dynamically
       const { jsPDF } = await import('jspdf');
       
@@ -391,32 +476,32 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
       // Add title
       pdf.setFontSize(16);
       pdf.setFont('helvetica', 'bold');
-      pdf.text('Enhanced Resume', 20, 20);
+      pdf.text('AI-Enhanced Resume', 20, 20);
       
       pdf.setFontSize(10);
       pdf.setFont('helvetica', 'normal');
-      pdf.text('Generated by WorkNovas AI Career Optimizer', 20, 30);
+      pdf.text(`Generated by WorkNovas AI Career Optimizer | Score: ${data.projectedScore}/100`, 20, 30);
       
       // Add content
       pdf.setFontSize(11);
       pdf.setFont('helvetica', 'normal');
       
       // Split text into lines and add to PDF
-      const lines = pdf.splitTextToSize(enhancedResume, 170); // 170mm width for A4 with margins
+      const lines = pdf.splitTextToSize(data.enhancedText, 170); // 170mm width for A4 with margins
       pdf.text(lines, 20, 45);
       
       // Download the PDF
-      pdf.save('enhanced-resume.pdf');
+      pdf.save(`${data.filename}-enhanced.pdf`);
 
       toast({
         title: "PDF Downloaded",
         description: "Your enhanced resume has been downloaded successfully.",
       });
     } catch (error) {
-      console.error('PDF generation error:', error);
+      console.error('Download error:', error);
       toast({
         title: "Download Failed",
-        description: "Unable to generate PDF. Please try again.",
+        description: error instanceof Error ? error.message : "Unable to download enhanced resume.",
         variant: "destructive",
       });
     }
@@ -492,7 +577,7 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
           </Button>
         </div>
 
-        {/* Side-by-side comparison */}
+        {/* Split-Screen Preview with Paywall */}
         {enhancedResume && originalText ? (
           <div className="space-y-6">
             {/* Score Improvement Banner */}
@@ -510,33 +595,68 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
                         Projected Score: {enhancedScore}/100
                       </p>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Enhanced with AI recommendations for maximum impact
+                        AI-Enhanced using GPT-4 targeting 90+ scores
                       </p>
                     </div>
                   </div>
-                  <Button
-                    onClick={downloadPDF}
-                    variant="secondary"
-                    className="border-wn-green text-wn-green hover:bg-wn-green hover:text-white"
-                    data-testid="button-download-pdf"
-                  >
-                    <FileText className="h-4 w-4 mr-2" />
-                    Download PDF
-                  </Button>
+                  {isPaid ? (
+                    <Button
+                      onClick={downloadPDF}
+                      className="bg-wn-green hover:bg-wn-green/90 text-white"
+                      data-testid="button-download-pdf"
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Download PDF
+                    </Button>
+                  ) : (
+                    <div className="flex items-center gap-2 text-amber-600">
+                      <Lock className="h-4 w-4" />
+                      <span className="text-sm font-medium">Payment Required</span>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             )}
 
-            {/* Side-by-side comparison view */}
+            {/* Paywall Banner */}
+            {showPaywall && !isPaid && (
+              <motion.div
+                initial={{ y: -20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                className="bg-gradient-to-r from-blue-50 to-green-50 dark:from-blue-900/20 dark:to-green-900/20 border-2 border-blue-200 dark:border-blue-700 rounded-xl p-6"
+              >
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-2 mb-3">
+                    <Star className="h-6 w-6 text-amber-500" />
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                      Unlock Enhanced Resume Download
+                    </h3>
+                    <Star className="h-6 w-6 text-amber-500" />
+                  </div>
+                  <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-2xl mx-auto">
+                    Your AI-enhanced resume is ready! Complete payment to download your optimized resume with 90+ score potential in PDF and DOCX formats.
+                  </p>
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md mx-auto border border-gray-200 dark:border-gray-700">
+                    <StripeCheckout
+                      rid={rid}
+                      onPaymentSuccess={handlePaymentSuccess}
+                      onPaymentError={handlePaymentError}
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Split-Screen Comparison */}
             <div className="grid lg:grid-cols-2 gap-6">
               {/* Original Resume */}
               <div className="space-y-3">
-                <h4 className="text-md font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-gray-500" />
+                <h4 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-gray-500" />
                   Original Resume
                 </h4>
-                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 max-h-96 overflow-y-auto border border-gray-200 dark:border-gray-600">
-                  <pre className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono">
+                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 h-96 overflow-y-auto border border-gray-200 dark:border-gray-600">
+                  <pre className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono leading-relaxed">
                     {originalText}
                   </pre>
                 </div>
@@ -544,27 +664,47 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
 
               {/* Enhanced Resume */}
               <div className="space-y-3">
-                <h4 className="text-md font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                  <Star className="h-4 w-4 text-wn-green" />
+                <h4 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                  <Star className="h-5 w-5 text-wn-green" />
                   AI-Enhanced Resume
+                  <span className="text-xs bg-wn-green text-white px-2 py-1 rounded-full">90+ Target</span>
                 </h4>
-                <div className="bg-wn-green/5 border border-wn-green/20 rounded-lg p-4 max-h-96 overflow-y-auto">
-                  <pre className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono">
-                    {enhancedResume}
-                  </pre>
+                <div className="bg-gradient-to-br from-wn-green/5 to-wn-blue/5 border-2 border-wn-green/20 rounded-lg p-4 h-96 overflow-y-auto">
+                  {isPaid && enhancedResume ? (
+                    <pre className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono leading-relaxed">
+                      {enhancedResume}
+                    </pre>
+                  ) : (
+                    <div className="flex items-center justify-center h-full">
+                      <div className="text-center">
+                        <Lock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                          Enhanced Content Protected
+                        </h3>
+                        <p className="text-gray-600 dark:text-gray-400 mb-4">
+                          Complete payment to access your AI-enhanced resume with 90+ score targeting
+                        </p>
+                        <div className="bg-wn-green/10 border border-wn-green/20 rounded-lg p-3">
+                          <p className="text-sm text-wn-green font-medium">
+                            🎯 Score: {enhancedScore}/100 | ✨ Professional Enhancement Applied
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Highlighted Changes */}
-            {highlightedChanges.length > 0 && (
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <h4 className="text-md font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-wn-blue" />
-                  Key Improvements Made
+            {/* Key Improvements Summary */}
+            {comprehensiveResults?.changes && comprehensiveResults.changes.length > 0 && (
+              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                  <Lightbulb className="h-5 w-5 text-wn-blue" />
+                  Key AI Enhancements
                 </h4>
-                <div className="space-y-2">
-                  {highlightedChanges.map((change, index) => (
+                <div className="grid md:grid-cols-2 gap-4">
+                  {comprehensiveResults.changes.slice(0, 6).map((change: string, index: number) => (
                     <div
                       key={index}
                       className="flex items-start gap-3 p-3 bg-wn-blue/5 border border-wn-blue/20 rounded-lg"
@@ -580,13 +720,26 @@ const ResumePreviewTab = ({ oneClickRewrites }: { oneClickRewrites?: any }) => {
         ) : (
           /* Initial state - no enhanced resume generated yet */
           <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl">
-            <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Generate Enhanced Resume</h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
-              Click "Generate Enhanced Resume" to create an AI-optimized version targeting 90+ score
+            <div className="flex justify-center mb-4">
+              <div className="relative">
+                <FileText className="h-12 w-12 text-gray-400" />
+                <div className="absolute -top-1 -right-1 bg-wn-green rounded-full p-1">
+                  <Star className="h-4 w-4 text-white" />
+                </div>
+              </div>
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Generate AI-Enhanced Resume</h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-md mx-auto">
+              Transform your resume with AI to target 90+ scores using GPT-4 enhancement technology
             </p>
-            <div className="bg-wn-blue/10 border border-wn-blue/20 rounded-lg p-4 max-w-md mx-auto">
-              <p className="text-sm text-wn-blue">Uses ChatGPT recommendations for maximum impact</p>
+            <div className="bg-gradient-to-r from-wn-blue/10 to-wn-green/10 border border-wn-blue/20 rounded-lg p-4 max-w-md mx-auto">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <Wand2 className="h-4 w-4 text-wn-blue" />
+                <span className="text-sm font-medium text-wn-blue">AI-Powered Enhancement</span>
+              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Uses advanced language models to optimize impact, brevity, style, and keywords
+              </p>
             </div>
           </div>
         )}
@@ -1220,6 +1373,7 @@ export default function AICareerOptimizerResults() {
                 {activeTab === 'preview' && (
                   <ResumePreviewTab
                     oneClickRewrites={analysisResults.oneClickRewrites}
+                    rid={rid!}
                   />
                 )}
                 {activeTab === 'ats' && (

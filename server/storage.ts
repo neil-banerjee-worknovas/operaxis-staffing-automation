@@ -123,6 +123,12 @@ export interface IStorage {
   // AI Career Optimizer Scan methods
   createOptimizerScan(scan: InsertOptimizerScan): Promise<OptimizerScan>;
   getOptimizerScan(id: string): Promise<OptimizerScan | undefined>;
+  updateOptimizerScan(id: string, updates: Partial<OptimizerScan>): Promise<OptimizerScan | undefined>;
+  
+  // Payment verification methods for enhanced resumes
+  storeEnhancedResume(rid: string, enhancedText: string, projectedScore: number): Promise<void>;
+  verifyPaymentForDownload(rid: string): Promise<boolean>;
+  markPaymentVerified(rid: string, paymentIntentId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -495,6 +501,29 @@ export class DatabaseStorage implements IStorage {
       .where(eq(optimizerScans.id, id))
       .returning();
     return scan || undefined;
+  }
+
+  // Payment verification methods for enhanced resumes
+  async storeEnhancedResume(rid: string, enhancedText: string, projectedScore: number): Promise<void> {
+    await this.updateOptimizerScan(rid, {
+      enhancedText,
+      projectedScore,
+      updatedAt: sql`now()`
+    });
+  }
+
+  async verifyPaymentForDownload(rid: string): Promise<boolean> {
+    const scan = await this.getOptimizerScan(rid);
+    return scan?.paymentVerified || false;
+  }
+
+  async markPaymentVerified(rid: string, paymentIntentId: string): Promise<boolean> {
+    const result = await this.updateOptimizerScan(rid, {
+      paymentVerified: true,
+      paymentIntentId,
+      updatedAt: sql`now()`
+    });
+    return !!result;
   }
 }
 

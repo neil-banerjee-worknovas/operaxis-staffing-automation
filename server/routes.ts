@@ -1288,10 +1288,13 @@ Rules:
       const comprehensiveResult = await enhanceResumeComprehensive(optimizerScan.extractedText);
 
       if (comprehensiveResult.success && comprehensiveResult.enhancedResume && comprehensiveResult.evaluation) {
-        // Success: Return enhanced resume with evaluation data
+        // Store enhanced content securely on backend
+        await storage.storeEnhancedResume(rid, comprehensiveResult.finalText, comprehensiveResult.evaluation.overall);
+        
+        // Success: Return NO enhanced content until payment verification
         res.json({
           success: true,
-          enhancedText: comprehensiveResult.finalText,
+          enhancedText: null, // NEVER expose enhanced content before payment
           projectedScore: comprehensiveResult.evaluation.overall,
           originalText: optimizerScan.extractedText,
           subscores: comprehensiveResult.evaluation.subscores,
@@ -1299,6 +1302,7 @@ Rules:
           evidenceFlags: comprehensiveResult.evaluation.evidenceFlags,
           attempts: comprehensiveResult.attempts,
           templateCompliant: true,
+          message: `Enhanced resume generated with score: ${comprehensiveResult.evaluation.overall}/100 - Payment required for access`,
           changes: [`Enhanced using evidence-based approach with ${comprehensiveResult.attempts} iteration${comprehensiveResult.attempts === 1 ? '' : 's'}`],
           improvements: {
             impact: comprehensiveResult.evaluation.penalties
@@ -1319,7 +1323,7 @@ Rules:
         // Partial success or failure: Return best attempt with honest messaging
         res.json({
           success: false,
-          enhancedText: optimizerScan.extractedText, // Return original if enhancement failed
+          enhancedText: "Payment required to access enhanced content", // Hide content until payment
           projectedScore: 75, // Conservative estimate
           originalText: optimizerScan.extractedText,
           attempts: comprehensiveResult.attempts,
@@ -1419,6 +1423,124 @@ Rules:
       console.error("PDF generation error:", error);
       res.status(500).json({ 
         message: "Error generating PDF",
+        error: error.message 
+      });
+    }
+  });
+
+  // Stripe payment intent for resume enhancement download
+  app.post("/api/optimizer/create-payment-intent", async (req, res) => {
+    try {
+      const { rid } = req.body;
+      
+      if (!rid) {
+        return res.status(400).json({ message: "Resume ID (rid) is required" });
+      }
+
+      // Verify the resume exists and has been enhanced
+      const optimizerScan = await storage.getOptimizerScan(rid);
+      if (!optimizerScan) {
+        return res.status(404).json({ message: "Resume not found" });
+      }
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: 997, // $9.97 for enhanced resume download
+        currency: "usd",
+        metadata: {
+          rid: rid,
+          product: "enhanced_resume_download",
+          filename: optimizerScan.filename
+        },
+      });
+
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        amount: 997,
+        currency: "usd"
+      });
+    } catch (error: any) {
+      console.error("Payment intent creation error:", error);
+      res.status(500).json({ 
+        message: "Error creating payment intent",
+        error: error.message 
+      });
+    }
+  });
+
+  // Check payment status and mark as verified
+  app.post("/api/optimizer/check-payment/:rid", async (req, res) => {
+    try {
+      const { rid } = req.params;
+      const { paymentIntentId } = req.body;
+
+      if (!paymentIntentId) {
+        return res.status(400).json({ message: "Payment intent ID is required" });
+      }
+
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      
+      if (paymentIntent.status === 'succeeded' && paymentIntent.metadata.rid === rid) {
+        // Mark payment as verified in database
+        const verified = await storage.markPaymentVerified(rid, paymentIntentId);
+        
+        if (verified) {
+          res.json({
+            paid: true,
+            status: paymentIntent.status,
+            downloadEnabled: true
+          });
+        } else {
+          res.status(404).json({ message: "Resume not found" });
+        }
+      } else {
+        res.json({
+          paid: false,
+          status: paymentIntent.status,
+          downloadEnabled: false
+        });
+      }
+    } catch (error: any) {
+      console.error("Payment check error:", error);
+      res.status(500).json({ 
+        message: "Error checking payment status",
+        error: error.message 
+      });
+    }
+  });
+
+  // Protected download endpoint - requires payment verification
+  app.get("/api/optimizer/download/:rid", async (req, res) => {
+    try {
+      const { rid } = req.params;
+      
+      // Verify payment before allowing download
+      const paymentVerified = await storage.verifyPaymentForDownload(rid);
+      if (!paymentVerified) {
+        return res.status(403).json({ 
+          message: "Payment required for download access",
+          code: "PAYMENT_REQUIRED"
+        });
+      }
+
+      // Get the enhanced resume content
+      const scan = await storage.getOptimizerScan(rid);
+      if (!scan || !scan.enhancedText) {
+        return res.status(404).json({ message: "Enhanced resume not found" });
+      }
+
+      // Return the protected enhanced content for download
+      res.json({
+        success: true,
+        enhancedText: scan.enhancedText,
+        projectedScore: scan.projectedScore,
+        originalText: scan.extractedText,
+        filename: scan.filename
+      });
+
+    } catch (error: any) {
+      console.error("Download error:", error);
+      res.status(500).json({ 
+        message: "Error retrieving enhanced resume",
         error: error.message 
       });
     }

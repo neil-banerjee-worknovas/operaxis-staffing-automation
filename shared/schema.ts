@@ -466,14 +466,19 @@ export const atsScans = pgTable("ats_scans", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// AI Career Optimizer scans (simplified version with fixed score)
+// AI Career Optimizer scans with payment verification and enhanced content
 export const optimizerScans = pgTable("optimizer_scans", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`), // This is the 'rid'
   filename: text("filename").notNull(),
   mimeType: text("mime_type").notNull(),
   fileSize: integer("file_size").notNull(),
   extractedText: text("extracted_text"), // Store parsed resume content for enhanced generation
+  enhancedText: text("enhanced_text"), // Store AI-enhanced resume content (protected)
+  projectedScore: integer("projected_score"), // AI-generated score (0-100)
+  paymentVerified: boolean("payment_verified").default(false), // Track payment status
+  paymentIntentId: text("payment_intent_id"), // Stripe payment intent ID for verification
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // AI-generated documents (resumes, cover letters)
