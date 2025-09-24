@@ -35,6 +35,7 @@ const AdminEnrollments = lazy(() => import("@/pages/AdminEnrollments"));
 const AdminContacts = lazy(() => import("@/pages/AdminContacts"));
 const AdminJobs = lazy(() => import("@/pages/AdminJobs"));
 const AdminAIOptimizer = lazy(() => import("@/pages/AdminAIOptimizer"));
+const AdminActivity = lazy(() => import("@/pages/AdminActivity"));
 
 // Loading component
 const PageLoader = () => (
@@ -79,6 +80,7 @@ function Router() {
           <Route path="/admin/contacts" component={AdminContacts} />
           <Route path="/admin/jobs" component={AdminJobs} />
           <Route path="/admin/ai-optimizer" component={AdminAIOptimizer} />
+          <Route path="/admin/activity" component={AdminActivity} />
           
           <Route component={NotFound} />
         </Switch>
