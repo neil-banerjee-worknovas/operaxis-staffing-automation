@@ -702,46 +702,46 @@ export default function CareerAdvisoryCheckout() {
                                 />
                               </div>
 
-                              {/* Work Authorization */}
-                              <FormField
-                                control={form.control}
-                                name="workAuthorization"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel>Work Authorization</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              {/* Work Authorization & Location */}
+                              <div className="grid grid-cols-2 gap-4">
+                                <FormField
+                                  control={form.control}
+                                  name="workAuthorization"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Work Authorization</FormLabel>
+                                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                          <SelectTrigger data-testid="select-work-authorization">
+                                            <SelectValue placeholder="Select your work authorization status" />
+                                          </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                          {workAuthorizationOptions.map((option) => (
+                                            <SelectItem key={option.value} value={option.value}>
+                                              {option.label}
+                                            </SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                <FormField
+                                  control={form.control}
+                                  name="preferredLocation"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Preferred Location (Optional)</FormLabel>
                                       <FormControl>
-                                        <SelectTrigger data-testid="select-work-authorization">
-                                          <SelectValue placeholder="Select your work authorization status" />
-                                        </SelectTrigger>
+                                        <Input placeholder="Austin, TX or Remote" {...field} data-testid="input-location" />
                                       </FormControl>
-                                      <SelectContent>
-                                        {workAuthorizationOptions.map((option) => (
-                                          <SelectItem key={option.value} value={option.value}>
-                                            {option.label}
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-
-                              {/* Location & Additional Info */}
-                              <FormField
-                                control={form.control}
-                                name="preferredLocation"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel>Preferred Location (Optional)</FormLabel>
-                                    <FormControl>
-                                      <Input placeholder="Austin, TX or Remote" {...field} data-testid="input-location" />
-                                    </FormControl>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                              </div>
 
                               <FormField
                                 control={form.control}
