@@ -147,6 +147,10 @@ export interface IStorage {
   // Enhanced resume download methods
   getResumeFileData(resumeId: string): Promise<{ fileName: string; fileData: Buffer; mimeType: string } | undefined>;
   
+  // Original file handling for optimizer scans
+  storeOriginalFile(scanId: string, fileData: Buffer): Promise<boolean>;
+  getOriginalFileData(scanId: string): Promise<{ fileName: string; fileData: Buffer; mimeType: string } | undefined>;
+  
   // Admin session management methods
   createAdminSession(session: InsertAdminSession): Promise<AdminSession>;
   getAdminSessionByToken(token: string): Promise<AdminSession | undefined>;
@@ -563,6 +567,45 @@ export class DatabaseStorage implements IStorage {
       updatedAt: sql`now()`
     });
     return !!result;
+  }
+
+  // Original file handling for optimizer scans
+  async storeOriginalFile(scanId: string, fileData: Buffer): Promise<boolean> {
+    try {
+      // Convert buffer to base64 string for database storage
+      const base64Data = fileData.toString('base64');
+      
+      await db.update(optimizerScans).set({
+        originalFileData: base64Data,
+        updatedAt: sql`now()`
+      }).where(eq(optimizerScans.id, scanId));
+      
+      return true;
+    } catch (error) {
+      console.error('Error storing original file:', error);
+      return false;
+    }
+  }
+
+  async getOriginalFileData(scanId: string): Promise<{ fileName: string; fileData: Buffer; mimeType: string } | undefined> {
+    try {
+      const scan = await this.getOptimizerScan(scanId);
+      if (!scan || !scan.originalFileData) {
+        return undefined;
+      }
+      
+      // Convert base64 string back to buffer
+      const fileData = Buffer.from(scan.originalFileData, 'base64');
+      
+      return {
+        fileName: scan.filename,
+        fileData,
+        mimeType: scan.mimeType
+      };
+    } catch (error) {
+      console.error('Error retrieving original file:', error);
+      return undefined;
+    }
   }
 
   // Activity tracking methods

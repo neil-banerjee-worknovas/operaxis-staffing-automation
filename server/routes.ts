@@ -1277,7 +1277,15 @@ Rules:
 
       const optimizerScan = await storage.createOptimizerScan(optimizerScanData);
       
-      // Store file data for later analysis
+      // Store original file data persistently in database
+      const fileStored = await storage.storeOriginalFile(optimizerScan.id, file.buffer);
+      
+      if (!fileStored) {
+        console.error('Failed to store original file data');
+        // Still continue with the process for now, but log the error
+      }
+      
+      // Also keep file data in memory for immediate analysis (backward compatibility)
       global.uploadedFiles = global.uploadedFiles || new Map();
       global.uploadedFiles.set(optimizerScan.id, {
         file,
@@ -2921,6 +2929,46 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     } catch (error) {
       console.error("Get optimizer scans error:", error);
       res.status(500).json({ message: "Failed to fetch optimizer scans" });
+    }
+  });
+
+  // Admin: Download original resume file
+  app.get("/api/admin/optimizer-scans/:scanId/download-original", authenticateAdmin, async (req: any, res) => {
+    try {
+      const { scanId } = req.params;
+      
+      // Get original file data from database
+      const fileData = await storage.getOriginalFileData(scanId);
+      if (!fileData) {
+        return res.status(404).json({ message: "Original file not found" });
+      }
+      
+      // Log the activity
+      await storage.createActivityLog({
+        entityType: "optimizer_scan",
+        entityId: scanId,
+        action: "downloaded_original",
+        actor: req.user.username,
+        metadata: {
+          userAgent: req.get("User-Agent"),
+          ipAddress: req.ip,
+          details: `Downloaded original resume file: ${fileData.fileName}`
+        },
+        description: `Admin ${req.user.username} downloaded original resume file: ${fileData.fileName}`
+      });
+      
+      // Set appropriate headers for file download
+      res.setHeader('Content-Type', fileData.mimeType);
+      res.setHeader('Content-Disposition', `attachment; filename="${fileData.fileName}"`);
+      res.setHeader('Content-Length', fileData.fileData.length.toString());
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('X-Admin-Download', 'original-resume');
+      
+      // Send the file data
+      res.send(fileData.fileData);
+    } catch (error) {
+      console.error("Download original file error:", error);
+      res.status(500).json({ message: "Failed to download original file" });
     }
   });
 

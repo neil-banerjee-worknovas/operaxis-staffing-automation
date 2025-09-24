@@ -491,6 +491,7 @@ export const optimizerScans = pgTable("optimizer_scans", {
   filename: text("filename").notNull(),
   mimeType: text("mime_type").notNull(),
   fileSize: integer("file_size").notNull(),
+  originalFileData: text("original_file_data"), // Store original file as base64 encoded string
   extractedText: text("extracted_text"), // Store parsed resume content for enhanced generation
   enhancedText: text("enhanced_text"), // Store AI-enhanced resume content (protected)
   projectedScore: integer("projected_score"), // AI-generated score (0-100)
