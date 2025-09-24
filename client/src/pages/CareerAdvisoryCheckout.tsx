@@ -2,13 +2,32 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useSpring, useMotionValue } from "framer-motion";
 import { useStripe, Elements, PaymentElement, useElements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import ProgressTracker from "@/components/ui/progress-tracker";
 import PlanCard from "@/components/ui/plan-card";
 import { apiRequest } from "@/lib/queryClient";
@@ -67,6 +86,30 @@ const plans: Plan[] = [
     ],
     popular: true
   }
+];
+
+// Form schema for resume upload
+const resumeUploadSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"), 
+  email: z.string().email("Please enter a valid email address"),
+  phone: z.string().min(1, "Phone number is required"),
+  currentTitle: z.string().min(1, "Current job title is required"),
+  experience: z.string().min(1, "Experience level is required"),
+  targetRole: z.string().min(1, "Target role is required"),
+  targetSalary: z.string().optional(),
+  preferredLocation: z.string().optional(),
+  additionalInfo: z.string().optional(),
+});
+
+type ResumeUploadFormData = z.infer<typeof resumeUploadSchema>;
+
+const experienceLevels = [
+  { value: "entry", label: "Entry Level (0-2 years)" },
+  { value: "mid", label: "Mid Level (3-5 years)" },
+  { value: "senior", label: "Senior Level (6-10 years)" },
+  { value: "lead", label: "Lead/Principal (10+ years)" },
+  { value: "executive", label: "Executive/Director" },
 ];
 
 const CheckoutForm = ({ plan, onSuccess }: { plan: Plan; onSuccess: (paymentIntentId: string) => void }) => {
@@ -202,16 +245,27 @@ export default function CareerAdvisoryCheckout() {
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [resumeId, setResumeId] = useState<string | null>(null);
   const [successFee, setSuccessFee] = useState("15");
-  const [userForm, setUserForm] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: ""
-  });
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  // Form setup with validation
+  const form = useForm<ResumeUploadFormData>({
+    resolver: zodResolver(resumeUploadSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      currentTitle: "",
+      experience: "",
+      targetRole: "",
+      targetSalary: "",
+      preferredLocation: "",
+      additionalInfo: "",
+    },
+  });
   const returnFlowHandled = useRef(false);
   const contentRef = useRef<HTMLDivElement>(null);
-  const { toast } = useToast();
 
   // Smart animated height management
   const containerHeight = useMotionValue(400);
@@ -339,11 +393,12 @@ export default function CareerAdvisoryCheckout() {
   const handlePaymentSuccess = async (paymentIntentId: string) => {
     try {
       // Create enrollment with verified payment
+      const formData = form.getValues();
       const response = await apiRequest("POST", "/api/create-enrollment", {
-        firstName: userForm.firstName,
-        lastName: userForm.lastName,
-        email: userForm.email,
-        phone: userForm.phone,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
         planId: selectedPlan?.id,
         successFee,
         paymentIntentId,
@@ -486,19 +541,204 @@ export default function CareerAdvisoryCheckout() {
                     </div>
                   )}
 
-                  {/* Step 2: Resume Upload */}
+                  {/* Step 2: Resume Upload & Profile */}
                   {currentStep === 1 && (
-                    <div className="space-y-8 max-w-2xl mx-auto">
-                      <div className="text-center">
-                        <h2 className="text-2xl font-bold text-ink mb-4">Upload Your Resume</h2>
-                        <p className="text-muted-foreground">We'll use this to optimize your profile and match you with opportunities</p>
+                    <div className="space-y-8 max-w-4xl mx-auto">
+                      <div className="text-center mb-8">
+                        <h2 className="text-3xl font-bold text-ink mb-4">Complete Your Profile</h2>
+                        <p className="text-lg text-muted-foreground">Tell us about yourself and upload your resume to get started</p>
                       </div>
                       
                       <Card>
-                        <CardContent className="p-8">
+                        <CardHeader>
+                          <CardTitle className="text-xl">Personal & Professional Information</CardTitle>
+                          <CardDescription>
+                            We'll use this information to create your personalized career plan
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                          <Form {...form}>
+                            <form className="space-y-6">
+                              {/* Name Fields */}
+                              <div className="grid grid-cols-2 gap-4">
+                                <FormField
+                                  control={form.control}
+                                  name="firstName"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>First Name</FormLabel>
+                                      <FormControl>
+                                        <Input placeholder="John" {...field} data-testid="input-first-name" />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                <FormField
+                                  control={form.control}
+                                  name="lastName"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Last Name</FormLabel>
+                                      <FormControl>
+                                        <Input placeholder="Doe" {...field} data-testid="input-last-name" />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                              </div>
+
+                              {/* Contact Fields */}
+                              <div className="grid grid-cols-2 gap-4">
+                                <FormField
+                                  control={form.control}
+                                  name="email"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Email</FormLabel>
+                                      <FormControl>
+                                        <Input type="email" placeholder="john@company.com" {...field} data-testid="input-email" />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                <FormField
+                                  control={form.control}
+                                  name="phone"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Phone</FormLabel>
+                                      <FormControl>
+                                        <Input placeholder="+1 (555) 123-4567" {...field} data-testid="input-phone" />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                              </div>
+
+                              {/* Professional Fields */}
+                              <div className="grid grid-cols-2 gap-4">
+                                <FormField
+                                  control={form.control}
+                                  name="currentTitle"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Current Job Title</FormLabel>
+                                      <FormControl>
+                                        <Input placeholder="Software Engineer" {...field} data-testid="input-current-title" />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                <FormField
+                                  control={form.control}
+                                  name="experience"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Experience Level</FormLabel>
+                                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                          <SelectTrigger data-testid="select-experience">
+                                            <SelectValue placeholder="Select your level" />
+                                          </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                          {experienceLevels.map((level) => (
+                                            <SelectItem key={level.value} value={level.value}>
+                                              {level.label}
+                                            </SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                              </div>
+
+                              {/* Target Role & Salary */}
+                              <div className="grid grid-cols-2 gap-4">
+                                <FormField
+                                  control={form.control}
+                                  name="targetRole"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Target Role</FormLabel>
+                                      <FormControl>
+                                        <Input placeholder="Senior Software Engineer" {...field} data-testid="input-target-role" />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                <FormField
+                                  control={form.control}
+                                  name="targetSalary"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Target Salary (Optional)</FormLabel>
+                                      <FormControl>
+                                        <Input placeholder="$120,000" {...field} data-testid="input-target-salary" />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                              </div>
+
+                              {/* Location & Additional Info */}
+                              <FormField
+                                control={form.control}
+                                name="preferredLocation"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Preferred Location (Optional)</FormLabel>
+                                    <FormControl>
+                                      <Input placeholder="Austin, TX or Remote" {...field} data-testid="input-location" />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+
+                              <FormField
+                                control={form.control}
+                                name="additionalInfo"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Additional Information (Optional)</FormLabel>
+                                    <FormControl>
+                                      <Textarea 
+                                        placeholder="Tell us about your career goals, preferred industries, or any specific requirements..."
+                                        className="min-h-[100px]"
+                                        {...field} 
+                                        data-testid="textarea-additional-info"
+                                      />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </form>
+                          </Form>
+                        </CardContent>
+                      </Card>
+
+                      {/* Resume Upload */}
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Resume Upload</CardTitle>
+                          <CardDescription>Upload your current resume for optimization</CardDescription>
+                        </CardHeader>
+                        <CardContent>
                           <div 
                             className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary transition-colors cursor-pointer"
                             onClick={() => fileInputRef.current?.click()}
+                            data-testid="upload-area"
                           >
                             {resumeFile ? (
                               <div className="space-y-4">
@@ -513,6 +753,7 @@ export default function CareerAdvisoryCheckout() {
                                     e.stopPropagation();
                                     fileInputRef.current?.click();
                                   }}
+                                  data-testid="button-change-file"
                                 >
                                   Change File
                                 </Button>
@@ -533,20 +774,21 @@ export default function CareerAdvisoryCheckout() {
                             accept=".pdf,.doc,.docx"
                             onChange={handleFileUpload}
                             className="hidden"
+                            data-testid="file-input"
                           />
                         </CardContent>
                       </Card>
 
-                      {/* Success Fee Input */}
-                      <Card className="relative mb-8">
+                      {/* Success Fee */}
+                      <Card>
                         <CardHeader>
                           <CardTitle>Success Fee Agreement</CardTitle>
                           <CardDescription>
                             This fee is only collected after successful job placement
                           </CardDescription>
                         </CardHeader>
-                        <CardContent className="pb-8">
-                          <div className="space-y-6">
+                        <CardContent>
+                          <div className="space-y-4">
                             <Label htmlFor="successFee">Success Fee Percentage</Label>
                             <div className="flex items-center space-x-2">
                               <Input
@@ -557,6 +799,7 @@ export default function CareerAdvisoryCheckout() {
                                 min="10"
                                 max="20"
                                 className="w-24"
+                                data-testid="input-success-fee"
                               />
                               <span className="text-muted-foreground">%</span>
                               <span className="text-sm text-muted-foreground">
@@ -575,15 +818,17 @@ export default function CareerAdvisoryCheckout() {
                           variant="secondary" 
                           onClick={prevStep}
                           size="lg"
+                          data-testid="button-back"
                         >
                           <ArrowLeft className="w-4 h-4 mr-2" />
                           Back to Plans
                         </Button>
                         <Button 
                           onClick={nextStep} 
-                          disabled={!resumeFile || !successFee}
+                          disabled={!resumeFile || !successFee || !form.formState.isValid}
                           size="lg"
                           className="px-8"
+                          data-testid="button-continue"
                         >
                           Continue to Checkout
                           <ArrowRight className="w-4 h-4 ml-2" />
