@@ -1425,8 +1425,12 @@ Bachelor's Degree in Computer Science`;
 
     } catch (error: any) {
       console.error("Enhanced resume generation error:", error);
-
-}
+      res.status(500).json({ 
+        message: "Error generating enhanced resume",
+        error: error.message 
+      });
+    }
+  });
 
 // Helper function to convert structured data to text format  
 function convertStructuredToText(data: any): string {
@@ -1483,12 +1487,6 @@ function convertStructuredToText(data: any): string {
   
   return result.trim();
 }
-      res.status(500).json({ 
-        message: "Error generating enhanced resume",
-        error: error.message 
-      });
-    }
-  });
 
   // SSE Progress endpoint with truthful 17-step tracking
   app.get("/api/optimize/:rid/stream", async (req, res) => {
