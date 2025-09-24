@@ -209,18 +209,51 @@ if __name__ == "__main__":
         sys.exit(1)
 `;
 
-// Convert DOCX to PDF using Python docx2pdf
+// Convert DOCX to PDF using LibreOffice headless (Linux-compatible)
 const DOCX_TO_PDF_SCRIPT = `
 import sys
-from docx2pdf import convert
+import subprocess
 import os
 
 def convert_docx_to_pdf(docx_path, pdf_path):
-    """Convert DOCX to PDF ensuring ATS compatibility"""
+    """Convert DOCX to PDF using LibreOffice headless ensuring ATS compatibility"""
     try:
-        convert(docx_path, pdf_path)
-        print(f"SUCCESS: {pdf_path}")
-        return True
+        # Get output directory
+        output_dir = os.path.dirname(pdf_path)
+        
+        # Use LibreOffice headless mode for conversion
+        cmd = [
+            'libreoffice',
+            '--headless',
+            '--convert-to', 'pdf',
+            '--outdir', output_dir,
+            docx_path
+        ]
+        
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        
+        if result.returncode == 0:
+            # LibreOffice generates PDF with same name as DOCX
+            docx_basename = os.path.splitext(os.path.basename(docx_path))[0]
+            generated_pdf = os.path.join(output_dir, f"{docx_basename}.pdf")
+            
+            # Rename to desired filename if different
+            if generated_pdf != pdf_path and os.path.exists(generated_pdf):
+                os.rename(generated_pdf, pdf_path)
+            
+            if os.path.exists(pdf_path):
+                print(f"SUCCESS: {pdf_path}")
+                return True
+            else:
+                print(f"ERROR: PDF not generated at {pdf_path}")
+                return False
+        else:
+            print(f"ERROR: LibreOffice conversion failed: {result.stderr}")
+            return False
+            
+    except subprocess.TimeoutExpired:
+        print("ERROR: LibreOffice conversion timed out")
+        return False
     except Exception as e:
         print(f"ERROR: {str(e)}")
         return False
@@ -244,7 +277,7 @@ export class DocxTemplateEngine {
 
   constructor() {
     this.tempDir = tmpdir();
-    this.templatePath = join(process.cwd(), 'WorkNovas_AI_CareerOptimizer_Template.docx');
+    this.templatePath = join(process.cwd(), 'attached_assets', 'WorkNovas_AI_CareerOptimizer_Template_1758692029220.docx');
   }
 
   // Generate enhanced resume using DOCX template
