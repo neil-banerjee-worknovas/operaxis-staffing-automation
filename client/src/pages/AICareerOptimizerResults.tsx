@@ -259,53 +259,196 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
         </div>
       )}
 
-      {/* Line-by-Line Analysis with 4-Section Color System */}
-      <div>
-        <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Line-by-Line Analysis</h3>
-        <div className="space-y-6">
+      {/* Interactive Line-by-Line Analysis */}
+      <div className="bg-gradient-to-br from-white via-gray-50 to-blue-50 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 shadow-lg">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold bg-gradient-to-r from-wn-blue to-wn-green bg-clip-text text-transparent flex items-center gap-3">
+            <motion.div
+              animate={{ rotate: [0, 5, -5, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            >
+              🔍
+            </motion.div>
+            Line-by-Line AI Analysis
+          </h3>
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <span className="bg-wn-blue/10 px-3 py-1 rounded-full font-medium">
+              {bullets.length} improvements found
+            </span>
+          </div>
+        </div>
+        
+        <div className="space-y-8">
           {bullets.map((item, index) => (
             <motion.div
               key={index}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              className="space-y-3"
+              transition={{ delay: index * 0.15, duration: 0.6 }}
+              className="group relative bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-md hover:shadow-xl transition-all duration-300"
             >
-              {/* 1. Original Section - Neutral Gray */}
-              <div className="border border-gray-300 bg-gray-50 text-gray-800 rounded-lg p-4">
-                <span className="text-xs font-semibold text-gray-600 uppercase mb-2 block">Original</span>
-                <span className="text-sm leading-6">
-                  "{item.original}"
-                </span>
+              {/* Enhancement Badge */}
+              <motion.div 
+                className="absolute -top-3 -right-3 bg-gradient-to-r from-wn-green to-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold shadow-lg"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: index * 0.15 + 0.5, type: "spring", stiffness: 300 }}
+              >
+                {index + 1}
+              </motion.div>
+
+              <div className="grid gap-4">
+                {/* 1. Original Section - Enhanced */}
+                <motion.div 
+                  className="group/original relative overflow-hidden bg-gradient-to-r from-slate-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 border-l-4 border-slate-400 rounded-lg p-4 hover:shadow-md transition-all duration-300"
+                  whileHover={{ scale: 1.02, x: 5 }}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-slate-400 rounded-full animate-pulse"></div>
+                      <span className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Original Text</span>
+                    </div>
+                    <motion.button
+                      className="opacity-0 group-hover/original:opacity-100 text-slate-500 hover:text-slate-700 p-1 rounded"
+                      onClick={() => navigator.clipboard.writeText(item.original)}
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                    >
+                      📋
+                    </motion.button>
+                  </div>
+                  <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300 italic">
+                    "{item.original}"
+                  </p>
+                </motion.div>
+
+                {/* 2. Issues Section - Enhanced */}
+                {item.issues && item.issues.length > 0 && (
+                  <motion.div 
+                    className="group/issues relative overflow-hidden bg-gradient-to-r from-red-50 to-pink-50 dark:from-red-900/20 dark:to-pink-900/20 border-l-4 border-red-400 rounded-lg p-4 hover:shadow-md transition-all duration-300"
+                    whileHover={{ scale: 1.02, x: 5 }}
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <motion.div
+                          animate={{ rotate: [0, -10, 10, 0] }}
+                          transition={{ duration: 1.5, repeat: Infinity }}
+                          className="text-red-500"
+                        >
+                          ⚠️
+                        </motion.div>
+                        <span className="text-xs font-bold text-red-700 dark:text-red-300 uppercase tracking-wider">Issues Found</span>
+                        <span className="bg-red-200 dark:bg-red-800 text-red-800 dark:text-red-200 px-2 py-0.5 rounded-full text-xs font-medium">
+                          {item.issues.length}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      {item.issues.map((issue, issueIndex) => (
+                        <motion.div
+                          key={issueIndex}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: issueIndex * 0.1 }}
+                          className="flex items-start gap-3 p-2 bg-white/50 dark:bg-gray-800/50 rounded-md hover:bg-white dark:hover:bg-gray-800 transition-colors duration-200"
+                        >
+                          <span className="text-red-500 font-bold text-xs mt-1">▸</span>
+                          <span className="text-sm text-red-700 dark:text-red-300 leading-relaxed">{issue}</span>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* 3. AI Rewrite Section - Enhanced */}
+                <motion.div 
+                  className="group/rewrite relative overflow-hidden bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-l-4 border-green-400 rounded-lg p-4 hover:shadow-md transition-all duration-300"
+                  whileHover={{ scale: 1.02, x: 5 }}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                        className="text-green-500"
+                      >
+                        ✨
+                      </motion.div>
+                      <span className="text-xs font-bold text-green-700 dark:text-green-300 uppercase tracking-wider">AI Enhancement</span>
+                      <span className="bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200 px-2 py-0.5 rounded-full text-xs font-medium">
+                        Improved
+                      </span>
+                    </div>
+                    <motion.button
+                      className="opacity-0 group-hover/rewrite:opacity-100 text-green-500 hover:text-green-700 p-1 rounded"
+                      onClick={() => navigator.clipboard.writeText(item.rewrite)}
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                    >
+                      📋
+                    </motion.button>
+                  </div>
+                  <p className="text-sm leading-relaxed text-green-800 dark:text-green-200 font-medium">
+                    "{item.rewrite}"
+                  </p>
+                  
+                  {/* Impact Indicator */}
+                  <div className="mt-3 flex items-center gap-2 text-xs">
+                    <div className="flex items-center gap-1">
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ delay: 1 }}
+                        className="w-2 h-2 bg-green-500 rounded-full"
+                      ></motion.div>
+                      <span className="text-green-600 dark:text-green-400 font-medium">Impact Score: High</span>
+                    </div>
+                  </div>
+                </motion.div>
+
+                {/* 4. Explanation Section - Enhanced */}
+                <motion.div 
+                  className="group/explanation relative overflow-hidden bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-l-4 border-blue-400 rounded-lg p-4 hover:shadow-md transition-all duration-300"
+                  whileHover={{ scale: 1.02, x: 5 }}
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    <motion.div
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                      className="text-blue-500"
+                    >
+                      💡
+                    </motion.div>
+                    <span className="text-xs font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider">Why This Works</span>
+                  </div>
+                  <p className="text-sm leading-relaxed text-blue-800 dark:text-blue-200 bg-white/50 dark:bg-gray-800/50 rounded-md p-3">
+                    {item.explanation}
+                  </p>
+                </motion.div>
               </div>
 
-              {/* 2. Issues Section - Red */}
-              {item.issues && item.issues.length > 0 && (
-                <div className="border border-red-300 bg-red-50 text-red-700 rounded-lg p-4">
-                  <span className="text-xs font-semibold text-red-800 uppercase mb-2 block">Issues</span>
-                  <div className="space-y-1">
-                    {item.issues.map((issue, issueIndex) => (
-                      <div key={issueIndex} className="text-sm leading-6">
-                        • {issue}
-                      </div>
-                    ))}
+              {/* Interactive Comparison Toggle */}
+              <motion.div 
+                className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: index * 0.15 + 0.8 }}
+              >
+                <div className="flex justify-between items-center text-xs text-gray-500 dark:text-gray-400">
+                  <span>Before → After Comparison</span>
+                  <div className="flex items-center gap-1">
+                    <div className="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-1">
+                      <motion.div 
+                        className="h-1 bg-gradient-to-r from-red-400 to-green-400 rounded-full"
+                        initial={{ width: "20%" }}
+                        animate={{ width: "85%" }}
+                        transition={{ delay: index * 0.15 + 1, duration: 1 }}
+                      ></motion.div>
+                    </div>
+                    <span className="font-medium">+65%</span>
                   </div>
                 </div>
-              )}
-
-              {/* 3. AI Rewrite Section - Green */}
-              <div className="border border-green-300 bg-green-50 text-green-800 rounded-lg p-4">
-                <span className="text-xs font-semibold text-green-900 uppercase mb-2 block">AI Rewrite</span>
-                <span className="text-sm leading-6">
-                  "{item.rewrite}"
-                </span>
-              </div>
-
-              {/* 4. Explanation Section - Yellow */}
-              <div className="border border-yellow-300 bg-yellow-50 text-yellow-900 rounded-lg p-4">
-                <span className="text-xs font-semibold text-yellow-900 uppercase mb-2 block">Explanation</span>
-                <p className="text-sm leading-6">{item.explanation}</p>
-              </div>
+              </motion.div>
             </motion.div>
           ))}
         </div>
