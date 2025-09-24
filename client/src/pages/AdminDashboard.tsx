@@ -173,6 +173,16 @@ export default function AdminDashboard() {
 
       {/* Mobile Sidebar */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+        <SheetTrigger asChild>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="lg:hidden fixed top-4 left-4 z-50"
+            style={{ display: "none" }}
+          >
+            <Menu className="w-4 h-4" />
+          </Button>
+        </SheetTrigger>
         <SheetContent side="left" className="p-0 w-64">
           <AdminSidebar onClose={() => setSidebarOpen(false)} />
         </SheetContent>
@@ -184,11 +194,14 @@ export default function AdminDashboard() {
         <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="sm" className="lg:hidden">
-                  <Menu className="w-4 h-4" />
-                </Button>
-              </SheetTrigger>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="lg:hidden"
+                onClick={() => setSidebarOpen(true)}
+              >
+                <Menu className="w-4 h-4" />
+              </Button>
               <div>
                 <h1 className="text-2xl font-bold text-ink">Business Overview</h1>
                 <p className="text-sm text-muted-foreground">
