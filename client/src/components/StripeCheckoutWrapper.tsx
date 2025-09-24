@@ -30,6 +30,9 @@ const CheckoutForm = ({ plan, successFee, onSuccess }: CheckoutFormProps) => {
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // Check if we're in test mode
+  const isTestMode = import.meta.env.VITE_STRIPE_PUBLIC_KEY?.startsWith('pk_test_');
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -50,9 +53,25 @@ const CheckoutForm = ({ plan, successFee, onSuccess }: CheckoutFormProps) => {
     setIsProcessing(false);
 
     if (error) {
+      let errorTitle = "Payment Failed";
+      let errorDescription = error.message || "There was an issue processing your payment. Please try again.";
+      
+      // Handle specific Stripe test mode errors
+      if (error.message?.includes('non-test card') || error.message?.includes('test mode')) {
+        errorTitle = "Test Card Required";
+        errorDescription = "Please use a test card number. Try: 4242 4242 4242 4242 with any future expiry date and any CVC.";
+      } else if (error.message?.includes('declined')) {
+        errorTitle = "Card Declined";
+        if (isTestMode) {
+          errorDescription = "Please use a valid test card. Try: 4242 4242 4242 4242 with any future expiry date and any CVC.";
+        } else {
+          errorDescription = "Your card was declined. Please check your card details and try again, or use a different payment method.";
+        }
+      }
+
       toast({
-        title: "Payment Failed",
-        description: error.message || "There was an issue processing your payment. Please try again.",
+        title: errorTitle,
+        description: errorDescription,
         variant: "destructive",
       });
     } else if (paymentIntent && paymentIntent.status === 'succeeded') {
@@ -86,6 +105,32 @@ const CheckoutForm = ({ plan, successFee, onSuccess }: CheckoutFormProps) => {
           <span>PCI Compliant</span>
         </div>
       </div>
+
+      {/* Test Mode Helper */}
+      {isTestMode && (
+        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+          <div className="flex items-start space-x-3">
+            <div className="flex-shrink-0">
+              <div className="w-8 h-8 bg-yellow-100 dark:bg-yellow-800 rounded-full flex items-center justify-center">
+                <span className="text-yellow-600 dark:text-yellow-400 font-bold text-sm">!</span>
+              </div>
+            </div>
+            <div className="text-sm">
+              <p className="font-medium text-yellow-800 dark:text-yellow-200 mb-1">
+                Test Mode - Use Test Card Numbers
+              </p>
+              <p className="text-yellow-700 dark:text-yellow-300 mb-2">
+                Use these test card numbers to complete your payment:
+              </p>
+              <div className="space-y-1 text-yellow-700 dark:text-yellow-300">
+                <p className="font-mono">• Success: <strong>4242 4242 4242 4242</strong></p>
+                <p className="font-mono">• Declined: <strong>4000 0000 0000 0002</strong></p>
+                <p className="text-xs">Use any future expiry date and any 3-digit CVC</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
