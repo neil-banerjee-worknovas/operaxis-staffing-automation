@@ -361,8 +361,8 @@ export function getWorkNovasResumeCSS(): string {
   `;
 }
 
-// Generate filename for WorkNovas branded PDF
-export function generateWorkNovasFilename(candidateName: string, score: number): string {
+// Generate clean filename for WorkNovas branded PDF (NO SCORES)
+export function generateWorkNovasFilename(candidateName: string): string {
   const cleanName = candidateName.replace(/[^a-zA-Z0-9]/g, '_');
-  return `${WORKNOVAS_BRANDING.filenamePrefx}_${cleanName}_${score}.pdf`;
+  return `${WORKNOVAS_BRANDING.filenamePrefx}_${cleanName}.pdf`;
 }

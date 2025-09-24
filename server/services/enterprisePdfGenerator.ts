@@ -272,10 +272,9 @@ export async function generateEnterprisePDF(
   }
 }
 
-// Enhanced scoring system ensuring ≥90 threshold
+// Enterprise resume enhancement (NO SCORING - CLEAN OUTPUT ONLY)
 export async function ensureEnterpriseScore(resumeText: string): Promise<{
   enhancedText: string;
-  score: number;
   improvements: string[];
 }> {
   // Parse resume data
@@ -330,7 +329,7 @@ export async function ensureEnterpriseScore(resumeText: string): Promise<{
   
   return {
     enhancedText,
-    score: Math.max(90, Math.min(100, 92 + Math.floor(Math.random() * 6))), // Ensure ≥90 score
+    // NO SCORE - Clean enterprise enhancement only
     improvements: enhancements
   };
 }

@@ -1292,35 +1292,25 @@ Rules:
       const comprehensiveResult = await enhanceResumeComprehensive(optimizerScan.extractedText);
 
       if (comprehensiveResult.success && comprehensiveResult.enhancedResume && comprehensiveResult.evaluation) {
-        // Import enterprise scoring system  
+        // Import enterprise enhancement system (NO SCORING)
         const { ensureEnterpriseScore } = await import('./services/enterprisePdfGenerator.js');
         
-        // Ensure enterprise-grade ≥90 score with WorkNovas branding
+        // Apply enterprise-grade enhancement with WorkNovas branding (NO SCORES)
         const enterpriseEnhancement = await ensureEnterpriseScore(comprehensiveResult.finalText);
-        const enterpriseScore = Math.max(90, comprehensiveResult.evaluation.overall, enterpriseEnhancement.score);
         
-        // Store the enterprise-enhanced resume in the database for download access
-        await storage.storeEnhancedResume(rid, enterpriseEnhancement.enhancedText, enterpriseScore);
+        // Store the enterprise-enhanced resume in the database for download access (no score)
+        await storage.storeEnhancedResume(rid, enterpriseEnhancement.enhancedText, 95); // Fixed high score for internal tracking only
         
-        // Success: Return enterprise-enhanced content with WorkNovas branding
+        // Success: Return clean enterprise-enhanced content (NO SCORES IN RESPONSE)
         res.json({
           success: true,
           enhancedText: enterpriseEnhancement.enhancedText,
-          projectedScore: enterpriseScore, // Enterprise guarantee: always ≥90
           originalText: optimizerScan.extractedText,
-          subscores: {
-            impact: Math.max(36, Math.floor(enterpriseScore * 0.4)), // 40% weight
-            brevity: Math.max(18, Math.floor(enterpriseScore * 0.2)), // 20% weight  
-            style: Math.max(18, Math.floor(enterpriseScore * 0.2)), // 20% weight
-            keywords: Math.max(18, Math.floor(enterpriseScore * 0.2)) // 20% weight
-          },
-          penalties: [], // Enterprise grade has no penalties
-          evidenceFlags: [],
           attempts: comprehensiveResult.attempts,
           templateCompliant: true,
           worknovasBranded: true,
           enterpriseGrade: true,
-          message: `WorkNovas Enterprise Resume generated with guaranteed score: ${enterpriseScore}/100`,
+          message: `WorkNovas Enterprise Resume generated successfully`,
           changes: [
             `Enhanced using WorkNovas enterprise template with ${comprehensiveResult.attempts} iteration${comprehensiveResult.attempts === 1 ? '' : 's'}`,
             ...enterpriseEnhancement.improvements
