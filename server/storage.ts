@@ -125,6 +125,13 @@ export interface IStorage {
   getOptimizerScan(id: string): Promise<OptimizerScan | undefined>;
   updateOptimizerScan(id: string, updates: Partial<OptimizerScan>): Promise<OptimizerScan | undefined>;
   getAllOptimizerScans(options?: { limit?: number; offset?: number }): Promise<OptimizerScan[]>;
+  updateContactExtraction(id: string, contactData: {
+    candidateName?: string | null;
+    candidatePhone?: string | null;
+    candidateEmails?: string[];
+    candidateLinkedinUrl?: string | null;
+    originalResumeFile?: string | null;
+  }): Promise<OptimizerScan | undefined>;
   
   // Payment verification methods for enhanced resumes
   storeEnhancedResume(rid: string, enhancedText: string, projectedScore: number): Promise<void>;
@@ -567,6 +574,28 @@ export class DatabaseStorage implements IStorage {
       updatedAt: sql`now()`
     });
     return !!result;
+  }
+
+  // Contact extraction method for optimizer scans
+  async updateContactExtraction(id: string, contactData: {
+    candidateName?: string | null;
+    candidatePhone?: string | null;
+    candidateEmails?: string[];
+    candidateLinkedinUrl?: string | null;
+    originalResumeFile?: string | null;
+  }): Promise<OptimizerScan | undefined> {
+    const [scan] = await db.update(optimizerScans)
+      .set({
+        candidateName: contactData.candidateName,
+        candidatePhone: contactData.candidatePhone,
+        candidateEmails: contactData.candidateEmails || [],
+        candidateLinkedinUrl: contactData.candidateLinkedinUrl,
+        originalResumeFile: contactData.originalResumeFile,
+        updatedAt: sql`now()`
+      })
+      .where(eq(optimizerScans.id, id))
+      .returning();
+    return scan || undefined;
   }
 
   // Original file handling for optimizer scans
