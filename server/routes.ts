@@ -278,14 +278,8 @@ async function authenticateAdmin(req: any, res: any, next: any) {
 
 // Secure admin login endpoint with rate limiting and password hashing
 async function adminLogin(req: any, res: any) {
-  console.log("🔥🔥🔥 ADMIN LOGIN FUNCTION CALLED! 🔥🔥🔥");
-  console.log("Request method:", req.method);
-  console.log("Request path:", req.path);
-  console.log("Request headers:", req.headers);
   try {
     const { username, password } = req.body;
-    console.log("Request body:", req.body);
-    console.log("Username received:", username ? "YES" : "NO");
     
     if (!username || !password) {
       return res.status(400).json({ message: "Username and password required" });
@@ -404,18 +398,27 @@ async function sendMagicLinkEmail(email: string, magicLink: string) {
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // Add global request logging for all admin routes
-  app.use("/api/admin/*", (req, res, next) => {
-    console.log(`🌍 Global admin middleware: ${req.method} ${req.path}`);
-    next();
+  // CSRF Token endpoint
+  app.get("/api/csrf-token", (req: any, res: any) => {
+    // Check if CSRF token already exists in cookie
+    let token = req.cookies?.csrf_token;
+    
+    // Generate new token if none exists
+    if (!token) {
+      token = generateCSRFToken();
+      res.cookie('csrf_token', token, {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      });
+    }
+    
+    res.json({ token });
   });
 
-  // Admin Authentication Routes
-  console.log("🚀 Registering admin login route: POST /api/admin/login");
-  app.post("/api/admin/login", (req, res, next) => {
-    console.log("🎯 POST /api/admin/login middleware called");
-    next();
-  }, adminLogin);
+  // Admin Authentication Routes (login doesn't need CSRF validation)
+  app.post("/api/admin/login", adminLogin);
   
   // Admin logout endpoint with secure session cleanup
   app.post("/api/admin/logout", authenticateAdmin, validateCSRF, async (req: any, res) => {
