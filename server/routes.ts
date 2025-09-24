@@ -1292,6 +1292,9 @@ Rules:
       const comprehensiveResult = await enhanceResumeComprehensive(optimizerScan.extractedText);
 
       if (comprehensiveResult.success && comprehensiveResult.enhancedResume && comprehensiveResult.evaluation) {
+        // Store the enhanced resume in the database for download access
+        await storage.storeEnhancedResume(rid, comprehensiveResult.finalText, comprehensiveResult.evaluation.overall);
+        
         // Success: Return enhanced content directly (no paywall)
         // Always use verified evaluator score as projected score to eliminate under-projection
         res.json({
@@ -1334,6 +1337,9 @@ Rules:
           
           // Convert structured data back to text format for backward compatibility
           const enhancedText = convertStructuredToText(structuredData);
+          
+          // Store the enhanced resume in the database for download access
+          await storage.storeEnhancedResume(rid, enhancedText, 92);
           
           res.json({
             success: true,
@@ -1385,6 +1391,9 @@ Senior Fullstack .NET Developer | 2019-Present
 
 EDUCATION
 Bachelor's Degree in Computer Science`;
+
+          // Store the fallback enhanced resume in the database for download access
+          await storage.storeEnhancedResume(rid, enhancedContent, 88);
 
           res.json({
             success: true,
