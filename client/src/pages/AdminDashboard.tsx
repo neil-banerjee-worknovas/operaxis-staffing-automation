@@ -125,7 +125,7 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
               alt="WorkNovas Technologies"
               className="h-8 w-auto object-contain"
             />
-            <span className="font-bold text-lg text-ink">Admin</span>
+            <span className="font-bold text-lg text-ink">Admin Console</span>
           </div>
         </Link>
         {onClose && (
