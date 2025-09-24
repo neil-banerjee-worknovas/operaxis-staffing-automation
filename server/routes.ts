@@ -1293,10 +1293,11 @@ Rules:
 
       if (comprehensiveResult.success && comprehensiveResult.enhancedResume && comprehensiveResult.evaluation) {
         // Success: Return enhanced content directly (no paywall)
+        // Always use verified evaluator score as projected score to eliminate under-projection
         res.json({
           success: true,
           enhancedText: comprehensiveResult.finalText,
-          projectedScore: comprehensiveResult.evaluation.overall,
+          projectedScore: comprehensiveResult.evaluation.overall, // Verified score eliminates projection mismatch
           originalText: optimizerScan.extractedText,
           subscores: comprehensiveResult.evaluation.subscores,
           penalties: comprehensiveResult.evaluation.penalties,
@@ -1323,12 +1324,13 @@ Rules:
       } else {
         // Return best attempt directly (no paywall)
         const bestAttempt = comprehensiveResult.bestAttempt || comprehensiveResult.finalText || "Unable to enhance resume significantly with current content.";
-        const estimatedScore = Math.max(75, comprehensiveResult.evaluation?.overall || 75);
+        // Use evaluator score if available, otherwise fallback to reasonable estimate
+        const finalScore = comprehensiveResult.evaluation?.overall || 75;
 
         res.json({
           success: true,
           enhancedText: bestAttempt,
-          projectedScore: estimatedScore,
+          projectedScore: finalScore, // Use evaluator score to prevent under-projection
           originalText: optimizerScan.extractedText,
           attempts: comprehensiveResult.attempts,
           issues: comprehensiveResult.issues,
@@ -1593,13 +1595,16 @@ Rules:
     try {
       const { rid } = req.params;
       
-      // Verify payment before allowing download
-      const paymentVerified = await storage.verifyPaymentForDownload(rid);
-      if (!paymentVerified) {
-        return res.status(403).json({ 
-          message: "Payment required for download access",
-          code: "PAYMENT_REQUIRED"
-        });
+      // Skip payment verification in development/build phase
+      const paymentsEnabled = process.env.PAYMENTS_ENABLED !== 'false';
+      if (paymentsEnabled) {
+        const paymentVerified = await storage.verifyPaymentForDownload(rid);
+        if (!paymentVerified) {
+          return res.status(403).json({ 
+            message: "Payment required for download access",
+            code: "PAYMENT_REQUIRED"
+          });
+        }
       }
 
       // Get the enhanced resume content

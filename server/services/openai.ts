@@ -84,8 +84,8 @@ Please respond with JSON in this exact format:
 
     const result = JSON.parse(response.choices[0].message.content || '{}');
 
-    // Validate and ensure score is at least 90
-    const projectedScore = Math.max(90, Math.min(100, result.projectedScore || 90));
+    // Use realistic projected score without artificial inflation
+    const projectedScore = Math.min(100, Math.max(0, result.projectedScore || 75));
 
     return {
       enhancedText: result.enhancedText || originalText,
