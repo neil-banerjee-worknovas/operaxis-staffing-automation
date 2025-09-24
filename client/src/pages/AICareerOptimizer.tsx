@@ -384,6 +384,10 @@ const StepByStepLoader = ({ currentStep, progress }: {
                   y: 0, 
                   x: 0 
                 }}
+                exit={{ 
+                  opacity: 0, 
+                  y: -30 
+                }}
                 transition={{ 
                   delay: index <= currentStep ? index * 0.08 : 0,
                   duration: 0.6,
