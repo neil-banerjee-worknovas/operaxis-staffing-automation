@@ -90,7 +90,7 @@ const ScanDetailsDialog = ({ scan }: { scan: OptimizerScan }) => {
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <Brain className="w-5 h-5 text-primary" />
-          AI Optimizer Scan: {scan.filename}
+          AI CareerCatalyst Scan: {scan.filename}
         </DialogTitle>
       </DialogHeader>
       

@@ -106,7 +106,7 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
     { name: "Overview", href: "/admin", icon: BarChart3 },
     { name: "Enrollments", href: "/admin/enrollments", icon: Users },
     { name: "Jobs", href: "/admin/jobs", icon: Briefcase },
-    { name: "AI Optimizer", href: "/admin/ai-optimizer", icon: Brain },
+    { name: "AI CareerCatalyst", href: "/admin/ai-optimizer", icon: Brain },
     { name: "Contacts", href: "/admin/contacts", icon: Mail },
     { name: "Activity", href: "/admin/activity", icon: Clock },
     { name: "Billing", href: "/admin/billing", icon: CreditCard },
@@ -389,7 +389,7 @@ export default function AdminDashboard() {
                     <Brain className="h-5 w-5 text-primary" />
                   </CardHeader>
                   <CardContent>
-                    <CardTitle className="text-base">AI Optimizer</CardTitle>
+                    <CardTitle className="text-base">AI CareerCatalyst</CardTitle>
                     <CardDescription>
                       Monitor AI resume optimization activity
                     </CardDescription>
