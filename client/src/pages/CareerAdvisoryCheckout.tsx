@@ -98,6 +98,7 @@ const resumeUploadSchema = z.object({
   experience: z.string().min(1, "Experience level is required"),
   targetRole: z.string().min(1, "Target role is required"),
   targetSalary: z.string().optional(),
+  workAuthorization: z.string().min(1, "Work authorization status is required"),
   preferredLocation: z.string().optional(),
   additionalInfo: z.string().optional(),
 });
@@ -110,6 +111,16 @@ const experienceLevels = [
   { value: "senior", label: "Senior Level (6-10 years)" },
   { value: "lead", label: "Lead/Principal (10+ years)" },
   { value: "executive", label: "Executive/Director" },
+];
+
+const workAuthorizationOptions = [
+  { value: "us_citizen", label: "US Citizen" },
+  { value: "permanent_resident", label: "Permanent Resident (Green Card)" },
+  { value: "h1b", label: "H-1B Visa" },
+  { value: "opt", label: "OPT (F-1 Student)" },
+  { value: "ead", label: "Employment Authorization Document" },
+  { value: "other", label: "Other (specify in additional info)" },
+  { value: "require_sponsorship", label: "Will require work sponsorship" },
 ];
 
 const CheckoutForm = ({ plan, onSuccess }: { plan: Plan; onSuccess: (paymentIntentId: string) => void }) => {
@@ -260,6 +271,7 @@ export default function CareerAdvisoryCheckout() {
       experience: "",
       targetRole: "",
       targetSalary: "",
+      workAuthorization: "",
       preferredLocation: "",
       additionalInfo: "",
     },
@@ -689,6 +701,32 @@ export default function CareerAdvisoryCheckout() {
                                   )}
                                 />
                               </div>
+
+                              {/* Work Authorization */}
+                              <FormField
+                                control={form.control}
+                                name="workAuthorization"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Work Authorization</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                      <FormControl>
+                                        <SelectTrigger data-testid="select-work-authorization">
+                                          <SelectValue placeholder="Select your work authorization status" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        {workAuthorizationOptions.map((option) => (
+                                          <SelectItem key={option.value} value={option.value}>
+                                            {option.label}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
 
                               {/* Location & Additional Info */}
                               <FormField
