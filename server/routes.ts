@@ -1711,67 +1711,20 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     });
   });
 
-  // Clean PDF generation endpoint (NO SCORES OR WATERMARKS)
+  // DOCX-First PDF generation endpoint (Template → PDF)
   app.post("/api/optimizer/generate-pdf", async (req, res) => {
     try {
-      const { resumeText, fileName = 'enhanced-resume' } = req.body;
+      const { resumeText, score = 90 } = req.body;
       
       if (!resumeText) {
         return res.status(400).json({ message: "Resume text is required" });
       }
 
-      // Create HTML template for PDF generation
-      const htmlTemplate = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="UTF-8">
-          <style>
-            body {
-              font-family: 'Arial', sans-serif;
-              line-height: 1.6;
-              color: #333;
-              max-width: 800px;
-              margin: 0 auto;
-              padding: 40px 20px;
-            }
-            .header {
-              text-align: center;
-              margin-bottom: 30px;
-              border-bottom: 2px solid #2563eb;
-              padding-bottom: 20px;
-            }
-            .section {
-              margin-bottom: 25px;
-            }
-            .section-title {
-              font-size: 18px;
-              font-weight: bold;
-              color: #2563eb;
-              margin-bottom: 10px;
-              border-bottom: 1px solid #e5e7eb;
-              padding-bottom: 5px;
-            }
-            .content {
-              white-space: pre-wrap;
-              line-height: 1.5;
-            }
-            @page {
-              margin: 0.75in;
-            }
-          </style>
-        </head>
-        <body>
-          <!-- NO SCORES OR WATERMARKS - Clean resume content only -->
-          <div class="content">${resumeText}</div>
-        </body>
-        </html>
-      `;
-
-      // Import clean PDF generation and quality gates
-      const { generateEnterprisePDF, passesQualityGate } = await import('./services/enterprisePdfGenerator.js');
+      // Import DOCX template engine and quality gates
+      const { DocxTemplateEngine, parseResumeTextToStructuredData } = await import('./services/docxTemplateEngine.js');
+      const { passesQualityGate } = await import('./services/enterprisePdfGenerator.js');
       
-      // Apply quality gate before PDF generation
+      // Apply quality gate before template injection
       const qualityCheck = passesQualityGate(resumeText);
       let finalResumeText = resumeText;
       
@@ -1781,27 +1734,25 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         // For now, proceed with original text - could implement AI rewrite loop here
       }
       
-      // Extract candidate name for clean filename
-      const lines = finalResumeText.split('\n').filter(line => line.trim());
-      const candidateName = lines[0]?.trim().replace(/[^a-zA-Z\s]/g, '').trim() || 'Candidate';
+      // Parse resume text into structured data for template injection
+      const structuredData = parseResumeTextToStructuredData(finalResumeText, score);
       
-      // Generate clean PDF with WorkNovas branding only (NO SCORES)
-      const pdfBuffer = await generateEnterprisePDF(finalResumeText, {
-        candidateName: candidateName
-        // Note: NO score parameter - completely removed
-      });
+      // Initialize DOCX template engine
+      const templateEngine = new DocxTemplateEngine();
       
-      // Generate clean filename without score
-      const safeFileName = candidateName.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
-      const cleanFileName = `WorkNovas_EnhancedResume_${safeFileName}.pdf`;
+      // Generate PDF using DOCX template (preserves WorkNovas branding)
+      const pdfBuffer = await templateEngine.generateEnhancedResumePDF(structuredData);
       
-      // Set response headers for clean PDF download
+      // Generate filename with score for metadata (score NOT in resume content)
+      const fileName = templateEngine.generateFilename(structuredData.header.name, score);
+      
+      // Set response headers for PDF download
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="${cleanFileName}"`);
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
       res.setHeader('Content-Length', pdfBuffer.length);
       
-      // Send clean PDF buffer (NO WATERMARKS OR SCORES)
-      res.send(Buffer.from(pdfBuffer));
+      // Send PDF buffer (from DOCX template with embedded WorkNovas branding)
+      res.send(pdfBuffer);
 
     } catch (error: any) {
       console.error("PDF generation error:", error);
