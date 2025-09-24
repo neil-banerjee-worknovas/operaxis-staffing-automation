@@ -224,21 +224,21 @@ const ContactDetailsDialog = ({ contact }: { contact: Contact }) => {
 
         {/* Quick Actions */}
         <div className="flex flex-wrap gap-2 pt-4 border-t">
-          <Button size="sm" variant="outline" asChild>
+          <Button size="sm" variant="secondary" asChild>
             <a href={`mailto:${contact.email}?subject=Re: ${contact.subject}`}>
               <Mail className="w-4 h-4 mr-2" />
               Reply via Email
             </a>
           </Button>
           {contact.phone && (
-            <Button size="sm" variant="outline" asChild>
+            <Button size="sm" variant="secondary" asChild>
               <a href={`tel:${contact.phone}`}>
                 <Phone className="w-4 h-4 mr-2" />
                 Call
               </a>
             </Button>
           )}
-          <Button size="sm" variant="outline">
+          <Button size="sm" variant="secondary">
             <Star className="w-4 h-4 mr-2" />
             Mark as Priority
           </Button>

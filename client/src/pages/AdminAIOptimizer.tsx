@@ -298,7 +298,7 @@ const ScanDetailsDialog = ({ scan }: { scan: AIOptimizerScan }) => {
             </Badge>
           </div>
           {scan.status === 'completed' && (
-            <Button size="sm" variant="outline">
+            <Button size="sm" variant="secondary">
               <Download className="w-4 h-4 mr-2" />
               Download Report
             </Button>

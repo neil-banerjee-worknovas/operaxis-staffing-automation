@@ -824,6 +824,27 @@ export const insertOptimizerScanSchema = createInsertSchema(optimizerScans).omit
   createdAt: true,
 });
 
+// Activity Logs table - Comprehensive admin activity tracking
+export const activityLogs = pgTable("activity_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  entityType: text("entity_type").notNull(), // 'contact', 'enrollment', 'job', 'optimizer_scan', 'job_application', 'user'
+  entityId: varchar("entity_id").notNull(),
+  action: text("action").notNull(), // 'created', 'updated', 'status_changed', 'downloaded', 'viewed', 'deleted'
+  actor: text("actor"), // admin username or 'system'
+  metadata: jsonb("metadata").$type<{
+    oldValue?: any;
+    newValue?: any;
+    userAgent?: string;
+    ipAddress?: string;
+    details?: string;
+  }>().default(sql`'{}'::jsonb`),
+  description: text("description"), // Human readable description
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Create the activity logs insert schema
+export const insertActivityLogSchema = createInsertSchema(activityLogs);
+
 // AI Career OS Types
 export type InsertProfile = z.infer<typeof insertProfileSchema>;
 export type Profile = typeof profiles.$inferSelect;
@@ -860,3 +881,6 @@ export type UsageLog = typeof usageLog.$inferSelect;
 
 export type InsertOptimizerScan = z.infer<typeof insertOptimizerScanSchema>;
 export type OptimizerScan = typeof optimizerScans.$inferSelect;
+
+export type InsertActivityLog = z.infer<typeof insertActivityLogSchema>;
+export type ActivityLog = typeof activityLogs.$inferSelect;

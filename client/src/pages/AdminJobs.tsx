@@ -404,7 +404,7 @@ Flexible PTO"
             </div>
 
             <div className="flex justify-end space-x-2">
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="secondary" onClick={onClose}>
                 Cancel
               </Button>
               <Button type="submit" disabled={createJobMutation.isPending}>
@@ -457,7 +457,7 @@ const JobDetailsDialog = ({ job }: { job: Job }) => {
             </Badge>
             <Button
               size="sm"
-              variant={job.active ? "outline" : "default"}
+              variant={job.active ? "secondary" : "primary"}
               onClick={handleToggleActive}
             >
               {job.active ? "Deactivate" : "Activate"}

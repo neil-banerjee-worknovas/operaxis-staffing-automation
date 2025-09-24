@@ -4,7 +4,7 @@ import {
   candidateStories, blogPosts,
   // AI Career OS Tables
   profiles, authTokens, sessions, resumes, atsScans, aiDocuments, linkedinOptimizations,
-  interviewSessions, skillAssessments, subscriptions, usageLog, optimizerScans,
+  interviewSessions, skillAssessments, subscriptions, usageLog, optimizerScans, activityLogs,
   type User, type InsertUser, type Service, type InsertService,
   type Specialty, type InsertSpecialty, type Logo, type InsertLogo,
   type Testimonial, type InsertTestimonial, type CaseStudy, type InsertCaseStudy,
@@ -20,7 +20,7 @@ import {
   type LinkedinOptimization, type InsertLinkedinOptimization,
   type InterviewSession, type InsertInterviewSession, type SkillAssessment, type InsertSkillAssessment,
   type Subscription, type InsertSubscription, type UsageLog, type InsertUsageLog,
-  type OptimizerScan, type InsertOptimizerScan
+  type OptimizerScan, type InsertOptimizerScan, type ActivityLog, type InsertActivityLog
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, like, or, sql } from "drizzle-orm";
@@ -129,6 +129,21 @@ export interface IStorage {
   storeEnhancedResume(rid: string, enhancedText: string, projectedScore: number): Promise<void>;
   verifyPaymentForDownload(rid: string): Promise<boolean>;
   markPaymentVerified(rid: string, paymentIntentId: string): Promise<boolean>;
+  
+  // Activity tracking methods
+  createActivityLog(activity: InsertActivityLog): Promise<ActivityLog>;
+  getActivityLogs(filters?: { 
+    entityType?: string; 
+    entityId?: string;
+    action?: string;
+    actor?: string;
+    startDate?: Date;
+    endDate?: Date;
+    limit?: number;
+  }): Promise<ActivityLog[]>;
+  
+  // Enhanced resume download methods
+  getResumeFileData(resumeId: string): Promise<{ fileName: string; fileData: Buffer; mimeType: string } | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -524,6 +539,72 @@ export class DatabaseStorage implements IStorage {
       updatedAt: sql`now()`
     });
     return !!result;
+  }
+
+  // Activity tracking methods
+  async createActivityLog(insertActivity: InsertActivityLog): Promise<ActivityLog> {
+    const [activity] = await db.insert(activityLogs).values(insertActivity).returning();
+    return activity;
+  }
+
+  async getActivityLogs(filters?: { 
+    entityType?: string; 
+    entityId?: string;
+    action?: string;
+    actor?: string;
+    startDate?: Date;
+    endDate?: Date;
+    limit?: number;
+  }): Promise<ActivityLog[]> {
+    let query = db.select().from(activityLogs);
+    
+    if (filters) {
+      const conditions = [];
+      
+      if (filters.entityType) {
+        conditions.push(eq(activityLogs.entityType, filters.entityType));
+      }
+      if (filters.entityId) {
+        conditions.push(eq(activityLogs.entityId, filters.entityId));
+      }
+      if (filters.action) {
+        conditions.push(eq(activityLogs.action, filters.action));
+      }
+      if (filters.actor) {
+        conditions.push(eq(activityLogs.actor, filters.actor));
+      }
+      if (filters.startDate) {
+        conditions.push(sql`${activityLogs.createdAt} >= ${filters.startDate}`);
+      }
+      if (filters.endDate) {
+        conditions.push(sql`${activityLogs.createdAt} <= ${filters.endDate}`);
+      }
+      
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions));
+      }
+    }
+    
+    const limit = filters?.limit || 100;
+    return await query.orderBy(desc(activityLogs.createdAt)).limit(limit);
+  }
+
+  // Enhanced resume download methods
+  async getResumeFileData(resumeId: string): Promise<{ fileName: string; fileData: Buffer; mimeType: string } | undefined> {
+    // Note: This is a placeholder - actual file storage would depend on implementation
+    // Files could be stored in database as BYTEA, filesystem, or cloud storage
+    const resume = await this.getResume(resumeId);
+    if (!resume || !resume.fileName) {
+      return undefined;
+    }
+    
+    // For now, return a placeholder implementation
+    // In real implementation, you'd fetch the actual file data
+    return {
+      fileName: resume.fileName,
+      fileData: Buffer.from('Resume file content would be here'),
+      mimeType: resume.mimeType || 'application/pdf'
+    };
   }
 }
 
