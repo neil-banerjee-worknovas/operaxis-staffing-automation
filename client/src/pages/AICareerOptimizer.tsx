@@ -700,7 +700,7 @@ export default function AICareerOptimizer() {
                 className="mt-6 p-4 bg-wn-green/10 rounded-lg border border-wn-green/20"
               >
                 <p className="text-sm text-wn-green text-center">
-                  ✅ File ready for analysis
+                  File ready for analysis
                 </p>
               </motion.div>
             )}
