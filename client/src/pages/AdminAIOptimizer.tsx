@@ -28,130 +28,43 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-// Mock data structure for AI Optimizer scans
-interface AIOptimizerScan {
-  id: string;
-  profileId?: string;
-  fileName: string;
-  originalScore: number;
-  optimizedScore: number;
-  improvementPercentage: number;
-  status: 'pending' | 'analyzing' | 'completed' | 'failed';
-  scanDate: Date;
-  completedAt?: Date;
-  issues: Array<{
-    type: 'keyword' | 'format' | 'content' | 'structure';
-    severity: 'low' | 'medium' | 'high' | 'critical';
-    title: string;
-    description: string;
-    suggestion: string;
-  }>;
-  optimizations: Array<{
-    category: string;
-    applied: boolean;
-    impact: number;
-    description: string;
-  }>;
-  userEmail?: string;
-  downloadCount: number;
+// Real data structure matching database schema
+interface OptimizerScan {
+  id: string; // This is the 'rid'
+  filename: string;
+  mimeType: string;
+  fileSize: number;
+  extractedText?: string;
+  enhancedText?: string;
+  projectedScore?: number; // 0-100
+  paymentVerified: boolean;
+  paymentIntentId?: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-// Mock data for demonstration
-const mockScans: AIOptimizerScan[] = [
-  {
-    id: "1",
-    profileId: "user1",
-    fileName: "john_doe_resume.pdf",
-    originalScore: 72,
-    optimizedScore: 91,
-    improvementPercentage: 26.4,
-    status: "completed",
-    scanDate: new Date("2024-01-15"),
-    completedAt: new Date("2024-01-15"),
-    userEmail: "john.doe@email.com",
-    downloadCount: 3,
-    issues: [
-      {
-        type: "keyword",
-        severity: "high",
-        title: "Missing Industry Keywords",
-        description: "Your resume lacks key industry-specific terms",
-        suggestion: "Add relevant technical keywords like 'React', 'Node.js', 'AWS'"
-      },
-      {
-        type: "format",
-        severity: "medium", 
-        title: "Inconsistent Formatting",
-        description: "Date formats and bullet points are inconsistent",
-        suggestion: "Standardize all date formats and use consistent bullet styles"
-      }
-    ],
-    optimizations: [
-      {
-        category: "Keywords",
-        applied: true,
-        impact: 15,
-        description: "Added industry-specific keywords and technical terms"
-      },
-      {
-        category: "Structure",
-        applied: true,
-        impact: 8,
-        description: "Reorganized sections for better ATS parsing"
-      }
-    ]
-  },
-  {
-    id: "2",
-    profileId: "user2",
-    fileName: "sarah_smith_cv.pdf",
-    originalScore: 68,
-    optimizedScore: 85,
-    improvementPercentage: 25.0,
-    status: "completed",
-    scanDate: new Date("2024-01-14"),
-    completedAt: new Date("2024-01-14"),
-    userEmail: "sarah.smith@email.com",
-    downloadCount: 1,
-    issues: [
-      {
-        type: "content",
-        severity: "high",
-        title: "Weak Achievement Descriptions",
-        description: "Accomplishments lack quantifiable metrics",
-        suggestion: "Add specific numbers, percentages, and measurable outcomes"
-      }
-    ],
-    optimizations: [
-      {
-        category: "Content Enhancement",
-        applied: true,
-        impact: 12,
-        description: "Enhanced achievement descriptions with quantifiable metrics"
-      }
-    ]
-  },
-  {
-    id: "3",
-    profileId: "user3",
-    fileName: "mike_johnson_resume.docx",
-    originalScore: 45,
-    optimizedScore: 78,
-    improvementPercentage: 73.3,
-    status: "analyzing",
-    scanDate: new Date("2024-01-16"),
-    userEmail: "mike.johnson@email.com",
-    downloadCount: 0,
-    issues: [],
-    optimizations: []
-  }
-];
+// Helper functions for processing data
+const getStatusFromScan = (scan: OptimizerScan): 'pending' | 'analyzing' | 'completed' | 'failed' => {
+  if (scan.enhancedText) return 'completed';
+  if (scan.extractedText) return 'analyzing';
+  return 'pending';
+};
+
+const getDisplayScore = (score?: number): number => {
+  return score || 0;
+};
+
+const formatFileSize = (bytes: number): string => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
 
 const statusColors = {
-  pending: "bg-gray-100 text-gray-800",
-  analyzing: "bg-blue-100 text-blue-800",
-  completed: "bg-green-100 text-green-800",
-  failed: "bg-red-100 text-red-800"
+  pending: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300",
+  analyzing: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
+  completed: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+  failed: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 };
 
 const statusIcons = {
@@ -168,123 +81,91 @@ const severityColors = {
   critical: "bg-red-100 text-red-800"
 };
 
-const ScanDetailsDialog = ({ scan }: { scan: AIOptimizerScan }) => {
+const ScanDetailsDialog = ({ scan }: { scan: OptimizerScan }) => {
+  const status = getStatusFromScan(scan);
+  const score = getDisplayScore(scan.projectedScore);
+  
   return (
     <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <Brain className="w-5 h-5 text-primary" />
-          AI Optimization Report: {scan.fileName}
+          AI Optimizer Scan: {scan.filename}
         </DialogTitle>
       </DialogHeader>
       
       <div className="space-y-6">
-        {/* Score Improvement */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card>
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-red-500">{scan.originalScore}</div>
-              <div className="text-xs text-muted-foreground">Original Score</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-green-500">{scan.optimizedScore}</div>
-              <div className="text-xs text-muted-foreground">Optimized Score</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-primary">+{scan.improvementPercentage}%</div>
-              <div className="text-xs text-muted-foreground">Improvement</div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* User Information */}
+        {/* Scan Information */}
         <div>
-          <h3 className="font-semibold text-sm text-muted-foreground mb-2">Scan Information</h3>
+          <h3 className="font-semibold text-sm text-muted-foreground mb-2">Scan Details</h3>
           <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-muted-foreground">User Email:</span>
-                <span className="ml-2 font-medium">{scan.userEmail}</span>
-              </div>
-              <div>
                 <span className="text-muted-foreground">File:</span>
-                <span className="ml-2 font-medium">{scan.fileName}</span>
+                <span className="ml-2 font-medium">{scan.filename}</span>
               </div>
               <div>
-                <span className="text-muted-foreground">Scan Date:</span>
-                <span className="ml-2">{scan.scanDate.toLocaleDateString()}</span>
+                <span className="text-muted-foreground">File Size:</span>
+                <span className="ml-2">{formatFileSize(scan.fileSize)}</span>
               </div>
               <div>
-                <span className="text-muted-foreground">Downloads:</span>
-                <span className="ml-2">{scan.downloadCount}</span>
+                <span className="text-muted-foreground">Upload Date:</span>
+                <span className="ml-2">{new Date(scan.createdAt).toLocaleDateString()}</span>
               </div>
+              <div>
+                <span className="text-muted-foreground">Payment Status:</span>
+                <span className="ml-2">
+                  <Badge className={scan.paymentVerified ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
+                    {scan.paymentVerified ? "Verified" : "Pending"}
+                  </Badge>
+                </span>
+              </div>
+              {scan.projectedScore && (
+                <div>
+                  <span className="text-muted-foreground">Projected Score:</span>
+                  <span className="ml-2 font-medium text-primary">{scan.projectedScore}/100</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Progress Bar */}
+        {/* Processing Status */}
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium">Score Progress</span>
-            <span className="text-sm text-muted-foreground">
-              {scan.originalScore} → {scan.optimizedScore}
-            </span>
-          </div>
-          <Progress value={(scan.optimizedScore / 100) * 100} className="h-3" />
-        </div>
-
-        {/* Issues Found */}
-        {scan.issues.length > 0 && (
-          <div>
-            <h3 className="font-semibold text-sm text-muted-foreground mb-3">Issues Identified</h3>
-            <div className="space-y-3">
-              {scan.issues.map((issue, index) => (
-                <div key={index} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-medium text-sm">{issue.title}</h4>
-                      <Badge className={severityColors[issue.severity]}>
-                        {issue.severity.toUpperCase()}
-                      </Badge>
-                    </div>
-                    <Badge variant="outline" className="text-xs">
-                      {issue.type}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-2">{issue.description}</p>
-                  <div className="text-sm bg-blue-50 dark:bg-blue-900/20 p-2 rounded border-l-4 border-blue-400">
-                    <span className="font-medium text-blue-700 dark:text-blue-300">Suggestion: </span>
-                    {issue.suggestion}
-                  </div>
-                </div>
-              ))}
+          <h3 className="font-semibold text-sm text-muted-foreground mb-2">Processing Status</h3>
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <div className={`w-3 h-3 rounded-full ${
+                scan.extractedText ? 'bg-green-500' : 'bg-gray-300'
+              }`} />
+              <span className="text-sm">Text Extraction</span>
+              {scan.extractedText && <CheckCircle className="w-4 h-4 text-green-500" />}
+            </div>
+            <div className="flex items-center gap-3">
+              <div className={`w-3 h-3 rounded-full ${
+                scan.enhancedText ? 'bg-green-500' : scan.extractedText ? 'bg-yellow-500' : 'bg-gray-300'
+              }`} />
+              <span className="text-sm">AI Enhancement</span>
+              {scan.enhancedText && <CheckCircle className="w-4 h-4 text-green-500" />}
+            </div>
+            <div className="flex items-center gap-3">
+              <div className={`w-3 h-3 rounded-full ${
+                scan.paymentVerified ? 'bg-green-500' : 'bg-yellow-500'
+              }`} />
+              <span className="text-sm">Payment Verification</span>
+              {scan.paymentVerified && <CheckCircle className="w-4 h-4 text-green-500" />}
             </div>
           </div>
-        )}
+        </div>
 
-        {/* Applied Optimizations */}
-        {scan.optimizations.length > 0 && (
+        {/* Content Preview */}
+        {scan.extractedText && (
           <div>
-            <h3 className="font-semibold text-sm text-muted-foreground mb-3">Applied Optimizations</h3>
-            <div className="space-y-2">
-              {scan.optimizations.map((opt, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <CheckCircle className="w-4 h-4 text-green-500" />
-                    <div>
-                      <div className="text-sm font-medium">{opt.category}</div>
-                      <div className="text-xs text-muted-foreground">{opt.description}</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs">+{opt.impact} pts</Badge>
-                  </div>
-                </div>
-              ))}
+            <h3 className="font-semibold text-sm text-muted-foreground mb-2">Extracted Content Preview</h3>
+            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg max-h-40 overflow-y-auto">
+              <pre className="text-xs whitespace-pre-wrap text-muted-foreground">
+                {scan.extractedText.substring(0, 500)}{scan.extractedText.length > 500 ? '...' : ''}
+              </pre>
             </div>
           </div>
         )}
@@ -293,14 +174,14 @@ const ScanDetailsDialog = ({ scan }: { scan: AIOptimizerScan }) => {
         <div className="flex items-center justify-between pt-4 border-t">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">Status:</span>
-            <Badge className={statusColors[scan.status]}>
-              {scan.status.toUpperCase()}
+            <Badge className={statusColors[status]}>
+              {status.toUpperCase()}
             </Badge>
           </div>
-          {scan.status === 'completed' && (
+          {scan.enhancedText && scan.paymentVerified && (
             <Button size="sm" variant="secondary">
               <Download className="w-4 h-4 mr-2" />
-              Download Report
+              Download Enhanced Resume
             </Button>
           )}
         </div>
@@ -313,35 +194,75 @@ export default function AdminAIOptimizer() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  // Using mock data for demonstration
-  const scans = mockScans;
+  // Fetch real optimizer scans data
+  const { data: scans, isLoading, error } = useQuery<OptimizerScan[]>({
+    queryKey: ["/api/admin/optimizer-scans"],
+    refetchInterval: 30000, // Refresh every 30 seconds for real-time updates
+  });
+
+  // Handle loading and error states
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <AlertTriangle className="w-5 h-5 text-red-500" />
+              <span>Error Loading Scans</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              Unable to load optimizer scans. Please try again later.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const scanList = scans || [];
 
   // Filter scans
-  const filteredScans = scans.filter(scan => {
+  const filteredScans = scanList.filter(scan => {
     const matchesSearch = !searchTerm || 
-      scan.fileName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      scan.userEmail?.toLowerCase().includes(searchTerm.toLowerCase());
+      scan.filename.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesStatus = statusFilter === "all" || scan.status === statusFilter;
+    const scanStatus = getStatusFromScan(scan);
+    const matchesStatus = statusFilter === "all" || scanStatus === statusFilter;
     
     return matchesSearch && matchesStatus;
   });
 
-  const statusCounts = scans.reduce((acc, scan) => {
-    acc[scan.status] = (acc[scan.status] || 0) + 1;
+  // Calculate status counts
+  const statusCounts = scanList.reduce((acc, scan) => {
+    const status = getStatusFromScan(scan);
+    acc[status] = (acc[status] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
 
-  // Calculate averages
-  const completedScans = scans.filter(s => s.status === 'completed');
-  const avgOriginalScore = completedScans.length > 0 
-    ? completedScans.reduce((sum, s) => sum + s.originalScore, 0) / completedScans.length
+  // Calculate averages from scans with projected scores
+  const scansWithScores = scanList.filter(s => s.projectedScore && s.projectedScore > 0);
+  const avgProjectedScore = scansWithScores.length > 0
+    ? scansWithScores.reduce((sum, s) => sum + (s.projectedScore || 0), 0) / scansWithScores.length
     : 0;
-  const avgOptimizedScore = completedScans.length > 0
-    ? completedScans.reduce((sum, s) => sum + s.optimizedScore, 0) / completedScans.length 
+  
+  // Calculate file size statistics
+  const avgFileSize = scanList.length > 0
+    ? scanList.reduce((sum, s) => sum + s.fileSize, 0) / scanList.length
     : 0;
-  const avgImprovement = completedScans.length > 0
-    ? completedScans.reduce((sum, s) => sum + s.improvementPercentage, 0) / completedScans.length
+  
+  // Calculate payment verification rate
+  const paymentVerificationRate = scanList.length > 0
+    ? (scanList.filter(s => s.paymentVerified).length / scanList.length) * 100
     : 0;
 
   return (
@@ -374,7 +295,7 @@ export default function AdminAIOptimizer() {
             <CardContent className="p-4">
               <div className="flex items-center justify-center gap-2 mb-1">
                 <FileText className="w-4 h-4 text-primary" />
-                <div className="text-2xl font-bold">{scans.length}</div>
+                <div className="text-2xl font-bold">{scanList.length}</div>
               </div>
               <div className="text-xs text-muted-foreground">Total Scans</div>
             </CardContent>
@@ -383,27 +304,27 @@ export default function AdminAIOptimizer() {
             <CardContent className="p-4">
               <div className="flex items-center justify-center gap-2 mb-1">
                 <Target className="w-4 h-4 text-blue-500" />
-                <div className="text-2xl font-bold">{avgOriginalScore.toFixed(0)}</div>
+                <div className="text-2xl font-bold">{avgProjectedScore.toFixed(0)}</div>
               </div>
-              <div className="text-xs text-muted-foreground">Avg Original Score</div>
+              <div className="text-xs text-muted-foreground">Avg Projected Score</div>
             </CardContent>
           </Card>
           <Card className="text-center">
             <CardContent className="p-4">
               <div className="flex items-center justify-center gap-2 mb-1">
                 <BarChart className="w-4 h-4 text-green-500" />
-                <div className="text-2xl font-bold">{avgOptimizedScore.toFixed(0)}</div>
+                <div className="text-2xl font-bold">{formatFileSize(avgFileSize)}</div>
               </div>
-              <div className="text-xs text-muted-foreground">Avg Optimized Score</div>
+              <div className="text-xs text-muted-foreground">Avg File Size</div>
             </CardContent>
           </Card>
           <Card className="text-center">
             <CardContent className="p-4">
               <div className="flex items-center justify-center gap-2 mb-1">
                 <TrendingUp className="w-4 h-4 text-primary" />
-                <div className="text-2xl font-bold">+{avgImprovement.toFixed(1)}%</div>
+                <div className="text-2xl font-bold">{paymentVerificationRate.toFixed(1)}%</div>
               </div>
-              <div className="text-xs text-muted-foreground">Avg Improvement</div>
+              <div className="text-xs text-muted-foreground">Payment Verified</div>
             </CardContent>
           </Card>
         </div>
@@ -437,7 +358,7 @@ export default function AdminAIOptimizer() {
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
-                    placeholder="Search by filename or email..."
+                    placeholder="Search by filename..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10"
@@ -475,18 +396,19 @@ export default function AdminAIOptimizer() {
               <TableHeader>
                 <TableRow>
                   <TableHead>File</TableHead>
-                  <TableHead>User</TableHead>
-                  <TableHead>Original Score</TableHead>
-                  <TableHead>Optimized Score</TableHead>
-                  <TableHead>Improvement</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Scan Date</TableHead>
+                  <TableHead>File Size</TableHead>
+                  <TableHead>Projected Score</TableHead>
+                  <TableHead>Payment Status</TableHead>
+                  <TableHead>Processing Status</TableHead>
+                  <TableHead>Upload Date</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredScans.map((scan) => {
-                  const StatusIcon = statusIcons[scan.status];
+                  const status = getStatusFromScan(scan);
+                  const StatusIcon = statusIcons[status];
+                  const projectedScore = getDisplayScore(scan.projectedScore);
                   
                   return (
                     <TableRow key={scan.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
@@ -494,72 +416,69 @@ export default function AdminAIOptimizer() {
                         <div className="flex items-center gap-2">
                           <FileText className="w-4 h-4 text-muted-foreground" />
                           <div>
-                            <div className="font-medium text-sm">{scan.fileName}</div>
-                            {scan.downloadCount > 0 && (
-                              <div className="text-xs text-muted-foreground">
-                                Downloaded {scan.downloadCount} times
-                              </div>
-                            )}
+                            <div className="font-medium text-sm">{scan.filename}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {scan.mimeType}
+                            </div>
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <span className="text-sm">{scan.userEmail}</span>
+                        <span className="text-sm">{formatFileSize(scan.fileSize)}</span>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <div className={`text-sm font-medium ${scan.originalScore < 60 ? 'text-red-500' : scan.originalScore < 80 ? 'text-yellow-500' : 'text-green-500'}`}>
-                            {scan.originalScore}
-                          </div>
+                          {projectedScore > 0 ? (
+                            <div className={`text-sm font-medium ${
+                              projectedScore < 60 ? 'text-red-500' : 
+                              projectedScore < 80 ? 'text-yellow-500' : 
+                              'text-green-500'
+                            }`}>
+                              {projectedScore}/100
+                            </div>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">Not analyzed</span>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <div className={`text-sm font-medium ${scan.optimizedScore < 60 ? 'text-red-500' : scan.optimizedScore < 80 ? 'text-yellow-500' : 'text-green-500'}`}>
-                            {scan.optimizedScore}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <TrendingUp className="w-4 h-4 text-green-500" />
-                          <span className="text-sm font-medium text-green-600">
-                            +{scan.improvementPercentage}%
-                          </span>
+                          <Badge className={scan.paymentVerified ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"}>
+                            {scan.paymentVerified ? "Verified" : "Pending"}
+                          </Badge>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <StatusIcon className="w-4 h-4" />
-                          <Badge className={statusColors[scan.status]}>
-                            {scan.status}
+                          <Badge className={statusColors[status]}>
+                            {status}
                           </Badge>
                         </div>
                       </TableCell>
                       <TableCell>
                         <span className="text-sm">
-                          {scan.scanDate.toLocaleDateString()}
+                          {new Date(scan.createdAt).toLocaleDateString()}
                         </span>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center gap-1">
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            data-testid={`download-scan-${scan.id}`}
-                            onClick={() => {
-                              // Create and trigger download for optimized resume
-                              const element = document.createElement('a');
-                              element.setAttribute('href', `data:text/plain;charset=utf-8,${encodeURIComponent(`Optimized Resume for ${scan.userEmail}\nOriginal Score: ${scan.originalScore}\nOptimized Score: ${scan.optimizedScore}\nImprovement: +${scan.improvementPercentage}%\n\nOptimized on: ${scan.scanDate.toLocaleDateString()}`)}`);
-                              element.setAttribute('download', `${scan.fileName.replace('.pdf', '')}_optimized.txt`);
-                              element.style.display = 'none';
-                              document.body.appendChild(element);
-                              element.click();
-                              document.body.removeChild(element);
-                            }}
-                          >
-                            <Download className="w-4 h-4" />
-                          </Button>
+                          {scan.enhancedText && scan.paymentVerified && (
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              data-testid={`download-scan-${scan.id}`}
+                              onClick={() => {
+                                // Create and trigger download for enhanced resume
+                                const element = document.createElement('a');
+                                element.setAttribute('href', `/api/optimizer/download/${scan.id}`);
+                                element.setAttribute('download', `${scan.filename.replace(/\.[^/.]+$/, '')}_enhanced.pdf`);
+                                element.click();
+                              }}
+                            >
+                              <Download className="w-4 h-4" />
+                            </Button>
+                          )}
                           <Dialog>
                             <DialogTrigger asChild>
                               <Button variant="ghost" size="sm" data-testid={`view-scan-${scan.id}`}>

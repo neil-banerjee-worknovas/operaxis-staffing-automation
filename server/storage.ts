@@ -124,6 +124,7 @@ export interface IStorage {
   createOptimizerScan(scan: InsertOptimizerScan): Promise<OptimizerScan>;
   getOptimizerScan(id: string): Promise<OptimizerScan | undefined>;
   updateOptimizerScan(id: string, updates: Partial<OptimizerScan>): Promise<OptimizerScan | undefined>;
+  getAllOptimizerScans(options?: { limit?: number; offset?: number }): Promise<OptimizerScan[]>;
   
   // Payment verification methods for enhanced resumes
   storeEnhancedResume(rid: string, enhancedText: string, projectedScore: number): Promise<void>;
@@ -525,6 +526,20 @@ export class DatabaseStorage implements IStorage {
       .where(eq(optimizerScans.id, id))
       .returning();
     return scan || undefined;
+  }
+
+  async getAllOptimizerScans(options?: { limit?: number; offset?: number }): Promise<OptimizerScan[]> {
+    let query = db.select().from(optimizerScans).orderBy(desc(optimizerScans.createdAt));
+    
+    if (options?.limit) {
+      query = query.limit(options.limit);
+    }
+    
+    if (options?.offset) {
+      query = query.offset(options.offset);
+    }
+    
+    return await query;
   }
 
   // Payment verification methods for enhanced resumes

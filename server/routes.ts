@@ -2889,6 +2889,41 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     }
   });
 
+  // Admin: Get all optimizer scans with pagination
+  app.get("/api/admin/optimizer-scans", authenticateAdmin, async (req: any, res) => {
+    try {
+      const { limit = "50", offset = "0" } = req.query;
+      
+      // Validate pagination parameters
+      const limitNum = Math.min(parseInt(limit as string) || 50, 100); // Max 100 items per request
+      const offsetNum = Math.min(parseInt(offset as string) || 0, 10000); // Max offset 10000
+      
+      const scans = await storage.getAllOptimizerScans({
+        limit: limitNum,
+        offset: offsetNum
+      });
+      
+      // Log the activity
+      await storage.createActivityLog({
+        entityType: "optimizer_scan",
+        entityId: "admin_view_all",
+        action: "viewed",
+        actor: req.user.username,
+        metadata: {
+          userAgent: req.get("User-Agent"),
+          ipAddress: req.ip,
+          details: `Viewed optimizer scans list (limit: ${limitNum}, offset: ${offsetNum})`
+        },
+        description: `Admin ${req.user.username} viewed optimizer scans list`
+      });
+      
+      res.json(scans);
+    } catch (error) {
+      console.error("Get optimizer scans error:", error);
+      res.status(500).json({ message: "Failed to fetch optimizer scans" });
+    }
+  });
+
   app.get("/api/admin/activity-logs", authenticateAdmin, async (req: any, res) => {
     try {
       const { 
