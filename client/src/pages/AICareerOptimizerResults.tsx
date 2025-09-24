@@ -486,9 +486,33 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
               <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-white">
                 Enhancing Your Resume
               </h3>
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
                 Our AI is analyzing and improving your resume to target higher scores...
               </p>
+              
+              {/* Loading Bar */}
+              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-4">
+                <motion.div
+                  className="bg-gradient-to-r from-wn-blue to-wn-green h-2 rounded-full"
+                  initial={{ width: "0%" }}
+                  animate={{ width: "100%" }}
+                  transition={{
+                    duration: 8,
+                    ease: "easeInOut",
+                    repeat: Infinity,
+                    repeatType: "reverse"
+                  }}
+                />
+              </div>
+              
+              {/* Progress Text */}
+              <motion.p
+                className="text-sm text-gray-500 dark:text-gray-400"
+                animate={{ opacity: [0.5, 1, 0.5] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              >
+                Processing your resume with AI...
+              </motion.p>
             </motion.div>
           </motion.div>
         )}
