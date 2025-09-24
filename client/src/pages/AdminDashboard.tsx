@@ -108,7 +108,6 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
     { name: "Jobs", href: "/admin/jobs", icon: Briefcase },
     { name: "AI CareerCatalyst", href: "/admin/ai-optimizer", icon: Brain },
     { name: "Contacts", href: "/admin/contacts", icon: Mail },
-    { name: "Activity", href: "/admin/activity", icon: Clock },
     { name: "Billing", href: "/admin/billing", icon: CreditCard },
     { name: "Security", href: "/admin/security", icon: Shield },
     { name: "Analytics", href: "/admin/analytics", icon: TrendingUp },
@@ -161,6 +160,12 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
 
       {/* Footer */}
       <div className="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
+        <Link href="/admin/activity">
+          <Button variant="ghost" className="w-full justify-start" size="sm" onClick={onClose}>
+            <Clock className="w-4 h-4 mr-3" />
+            Activity
+          </Button>
+        </Link>
         <Link href="/admin/security">
           <Button variant="ghost" className="w-full justify-start" size="sm" onClick={onClose}>
             <Settings className="w-4 h-4 mr-3" />
