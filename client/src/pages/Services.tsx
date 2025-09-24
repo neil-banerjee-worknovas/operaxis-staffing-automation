@@ -199,10 +199,12 @@ export default function Services() {
                           <div className="bg-muted/50 p-6 rounded-lg">
                             <h4 className="font-semibold mb-4">Best For</h4>
                             <p className="text-sm text-muted-foreground mb-4">{service.benefits}</p>
-                            <Button className="w-full">
-                              Get Started
-                              <ArrowRight className="w-4 h-4 ml-2" />
-                            </Button>
+                            <Link href="/contact">
+                              <Button className="w-full">
+                                Get Started
+                                <ArrowRight className="w-4 h-4 ml-2" />
+                              </Button>
+                            </Link>
                           </div>
                         </div>
                       </CardContent>
