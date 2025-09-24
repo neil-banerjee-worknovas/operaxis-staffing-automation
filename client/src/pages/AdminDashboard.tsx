@@ -24,6 +24,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import logoSrc from "@assets/worknovas-logo_1758639732999.png";
 
 interface AnalyticsData {
   overview: {
@@ -141,10 +142,12 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
       <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
         <Link href="/">
           <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-primary rounded flex items-center justify-center">
-              <span className="text-white font-bold text-sm">W</span>
-            </div>
-            <span className="font-bold text-lg text-ink">WorkNovas Admin</span>
+            <img
+              src={logoSrc}
+              alt="WorkNovas"
+              className="h-8 w-auto object-contain"
+            />
+            <span className="font-bold text-lg text-ink">Admin</span>
           </div>
         </Link>
         {onClose && (
