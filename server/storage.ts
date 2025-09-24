@@ -4,8 +4,8 @@ import {
   candidateStories, blogPosts,
   // AI Career OS Tables
   profiles, authTokens, sessions, resumes, atsScans, aiDocuments, linkedinOptimizations,
-  interviewSessions, skillAssessments, subscriptions, usageLog, optimizerScans, activityLogs,
-  type User, type InsertUser, type Service, type InsertService,
+  interviewSessions, skillAssessments, subscriptions, usageLog, optimizerScans, activityLogs, adminSessions,
+  type User, type InsertUser, type AdminSession, type InsertAdminSession, type Service, type InsertService,
   type Specialty, type InsertSpecialty, type Logo, type InsertLogo,
   type Testimonial, type InsertTestimonial, type CaseStudy, type InsertCaseStudy,
   type Job, type InsertJob, type JobApplication, type InsertJobApplication,
@@ -140,10 +140,19 @@ export interface IStorage {
     startDate?: Date;
     endDate?: Date;
     limit?: number;
+    offset?: number;
   }): Promise<ActivityLog[]>;
   
   // Enhanced resume download methods
   getResumeFileData(resumeId: string): Promise<{ fileName: string; fileData: Buffer; mimeType: string } | undefined>;
+  
+  // Admin session management methods
+  createAdminSession(session: InsertAdminSession): Promise<AdminSession>;
+  getAdminSessionByToken(token: string): Promise<AdminSession | undefined>;
+  updateAdminSession(id: string, updates: Partial<AdminSession>): Promise<AdminSession | undefined>;
+  deleteAdminSession(id: string): Promise<boolean>;
+  cleanupExpiredSessions(): Promise<number>;
+  updateUserFailedLogins(userId: string, attempts: number, lockedUntil?: Date): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -555,6 +564,7 @@ export class DatabaseStorage implements IStorage {
     startDate?: Date;
     endDate?: Date;
     limit?: number;
+    offset?: number;
   }): Promise<ActivityLog[]> {
     let query = db.select().from(activityLogs);
     
@@ -586,7 +596,12 @@ export class DatabaseStorage implements IStorage {
     }
     
     const limit = filters?.limit || 100;
-    return await query.orderBy(desc(activityLogs.createdAt)).limit(limit);
+    const offset = filters?.offset || 0;
+    
+    return await query
+      .orderBy(desc(activityLogs.createdAt))
+      .limit(limit)
+      .offset(offset);
   }
 
   // Enhanced resume download methods
@@ -605,6 +620,59 @@ export class DatabaseStorage implements IStorage {
       fileData: Buffer.from('Resume file content would be here'),
       mimeType: resume.mimeType || 'application/pdf'
     };
+  }
+
+  // Admin session management methods
+  async createAdminSession(insertSession: InsertAdminSession): Promise<AdminSession> {
+    const [session] = await db.insert(adminSessions).values(insertSession).returning();
+    return session;
+  }
+
+  async getAdminSessionByToken(token: string): Promise<AdminSession | undefined> {
+    const [session] = await db
+      .select()
+      .from(adminSessions)
+      .where(and(
+        eq(adminSessions.token, token),
+        eq(adminSessions.isActive, true),
+        sql`${adminSessions.expiresAt} > now()`
+      ));
+    return session;
+  }
+
+  async updateAdminSession(id: string, updates: Partial<AdminSession>): Promise<AdminSession | undefined> {
+    const [updated] = await db
+      .update(adminSessions)
+      .set(updates)
+      .where(eq(adminSessions.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteAdminSession(id: string): Promise<boolean> {
+    const result = await db
+      .update(adminSessions)
+      .set({ isActive: false })
+      .where(eq(adminSessions.id, id));
+    return result.rowCount > 0;
+  }
+
+  async cleanupExpiredSessions(): Promise<number> {
+    const result = await db
+      .update(adminSessions)
+      .set({ isActive: false })
+      .where(sql`${adminSessions.expiresAt} <= now()`);
+    return result.rowCount;
+  }
+
+  async updateUserFailedLogins(userId: string, attempts: number, lockedUntil?: Date): Promise<void> {
+    await db
+      .update(users)
+      .set({ 
+        failedLoginAttempts: attempts,
+        lockedUntil: lockedUntil 
+      })
+      .where(eq(users.id, userId));
   }
 }
 

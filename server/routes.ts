@@ -54,6 +54,31 @@ function generateSlug(): string {
   return crypto.randomBytes(16).toString('hex');
 }
 
+function generateCSRFToken(): string {
+  // Generate cryptographically secure CSRF token
+  return crypto.randomBytes(32).toString('hex');
+}
+
+// CSRF protection middleware for admin endpoints
+async function validateCSRF(req: any, res: any, next: any) {
+  // Only validate CSRF for state-changing operations (POST, PUT, DELETE, PATCH)
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    return next();
+  }
+
+  const tokenFromHeader = req.headers['x-csrf-token'];
+  const tokenFromCookie = req.cookies?.csrf_token;
+
+  if (!tokenFromHeader || !tokenFromCookie || tokenFromHeader !== tokenFromCookie) {
+    return res.status(403).json({ 
+      message: "CSRF token mismatch",
+      code: "CSRF_INVALID"
+    });
+  }
+
+  next();
+}
+
 // Configure multer for file uploads
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -203,6 +228,167 @@ async function authenticateUser(req: any, res: any, next: any) {
   }
 }
 
+// Secure admin authentication middleware with proper session management
+async function authenticateAdmin(req: any, res: any, next: any) {
+  try {
+    // Check for admin session token in Authorization header or cookie
+    let token = req.cookies?.admin_session;
+    if (!token) {
+      const authHeader = req.headers.authorization;
+      token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    }
+    
+    if (!token) {
+      return res.status(401).json({ message: "Admin authentication required" });
+    }
+
+    // Validate session token in database with expiration and active status
+    const session = await storage.getAdminSessionByToken(token);
+    if (!session) {
+      return res.status(401).json({ message: "Invalid or expired session" });
+    }
+
+    // Additional check for expiration and active status (defense in depth)
+    if (!session.isActive || session.expiresAt <= new Date()) {
+      // Deactivate expired session
+      await storage.deleteAdminSession(session.id);
+      return res.status(401).json({ message: "Session expired, please login again" });
+    }
+
+    // Get admin user and verify role
+    const adminUser = await storage.getUser(session.userId);
+    if (!adminUser || adminUser.role !== 'admin') {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    // Check if user is locked
+    if (adminUser.lockedUntil && adminUser.lockedUntil > new Date()) {
+      return res.status(423).json({ message: "Account temporarily locked due to failed login attempts" });
+    }
+
+    req.adminUser = adminUser;
+    req.session = session;
+    next();
+
+  } catch (error) {
+    console.error("Admin authentication error:", error);
+    res.status(500).json({ message: "Admin authentication error" });
+  }
+}
+
+// Secure admin login endpoint with rate limiting and password hashing
+async function adminLogin(req: any, res: any) {
+  try {
+    const { username, password } = req.body;
+    
+    if (!username || !password) {
+      return res.status(400).json({ message: "Username and password required" });
+    }
+
+    const adminUser = await storage.getUserByUsername(username);
+    if (!adminUser || adminUser.role !== 'admin') {
+      return res.status(401).json({ message: "Invalid admin credentials" });
+    }
+
+    // Check if user is locked
+    if (adminUser.lockedUntil && adminUser.lockedUntil > new Date()) {
+      const lockTimeRemaining = Math.ceil((adminUser.lockedUntil.getTime() - Date.now()) / 1000 / 60);
+      return res.status(423).json({ 
+        message: `Account locked. Try again in ${lockTimeRemaining} minutes.` 
+      });
+    }
+
+    // Import bcrypt for secure password verification
+    const bcrypt = await import('bcrypt');
+    const isValidPassword = await bcrypt.compare(password, adminUser.password);
+    
+    if (!isValidPassword) {
+      // Increment failed login attempts
+      const newAttempts = (adminUser.failedLoginAttempts || 0) + 1;
+      const maxAttempts = 5;
+      
+      if (newAttempts >= maxAttempts) {
+        // Lock account for 30 minutes
+        const lockUntil = new Date(Date.now() + 30 * 60 * 1000);
+        await storage.updateUserFailedLogins(adminUser.id, newAttempts, lockUntil);
+        return res.status(423).json({ 
+          message: "Too many failed attempts. Account locked for 30 minutes." 
+        });
+      } else {
+        await storage.updateUserFailedLogins(adminUser.id, newAttempts);
+        return res.status(401).json({ 
+          message: `Invalid credentials. ${maxAttempts - newAttempts} attempts remaining.` 
+        });
+      }
+    }
+
+    // Reset failed login attempts on successful login
+    if (adminUser.failedLoginAttempts > 0) {
+      await storage.updateUserFailedLogins(adminUser.id, 0);
+    }
+
+    // Generate secure session token
+    const crypto = await import('crypto');
+    const token = crypto.randomBytes(64).toString('hex');
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    
+    // Create session in database
+    const session = await storage.createAdminSession({
+      userId: adminUser.id,
+      token,
+      userAgent: req.headers['user-agent'] || '',
+      ipAddress: req.ip || '',
+      expiresAt
+    });
+    
+    // Generate CSRF token for double-submit cookie pattern
+    const csrfToken = generateCSRFToken();
+    
+    // Set secure cookies
+    res.cookie('admin_session', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    });
+    
+    res.cookie('csrf_token', csrfToken, {
+      httpOnly: false, // Allow JavaScript access for CSRF header
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    });
+
+    // Log successful admin login
+    await storage.createActivityLog({
+      entityType: 'user',
+      entityId: adminUser.id,
+      action: 'login',
+      actor: adminUser.username,
+      description: `Admin user ${adminUser.username} logged in successfully`,
+      metadata: {
+        userAgent: req.headers['user-agent'],
+        ipAddress: req.ip
+      }
+    });
+
+    res.json({
+      success: true,
+      user: {
+        id: adminUser.id,
+        username: adminUser.username,
+        email: adminUser.email,
+        role: adminUser.role
+      },
+      csrfToken: csrfToken
+    });
+
+  } catch (error) {
+    console.error("Admin login error:", error);
+    res.status(500).json({ message: "Login error" });
+  }
+}
+
 // Mock email service
 async function sendMagicLinkEmail(email: string, magicLink: string) {
   // In production, integrate with SendGrid, AWS SES, or similar
@@ -211,6 +397,41 @@ async function sendMagicLinkEmail(email: string, magicLink: string) {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Admin Authentication Routes
+  app.post("/api/admin/login", adminLogin);
+  
+  // Admin logout endpoint with secure session cleanup
+  app.post("/api/admin/logout", authenticateAdmin, validateCSRF, async (req: any, res) => {
+    try {
+      // Deactivate the session in database
+      if (req.session) {
+        await storage.deleteAdminSession(req.session.id);
+      }
+      
+      // Log logout activity
+      await storage.createActivityLog({
+        entityType: 'user',
+        entityId: req.adminUser.id,
+        action: 'logout',
+        actor: req.adminUser.username,
+        description: `Admin user ${req.adminUser.username} logged out`,
+        metadata: {
+          sessionId: req.session?.id,
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip
+        }
+      });
+      
+      res.clearCookie('admin_session');
+      res.clearCookie('csrf_token');
+      res.json({ success: true, message: "Logged out successfully" });
+    } catch (error) {
+      console.error("Admin logout error:", error);
+      res.clearCookie('admin_session'); // Clear cookie anyway
+      res.json({ success: true, message: "Logged out successfully" });
+    }
+  });
   
   // AI Career OS Authentication Routes
   
@@ -1629,28 +1850,30 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
       });
 
       // Send final result
-      send('result', {
+      res.write(`data: ${JSON.stringify({
+        type: 'result',
         ok: true,
-        enhancedResume: enhancedResult,
+        enhancedResume: combinedResult,
         score: evaluationResult.overall || 85,
         subscores: evaluationResult.subscores,
         percent: 100
-      });
+      })}\n\n`);
 
-      end();
+      res.end();
 
     } catch (error: any) {
       console.error('SSE Enhancement error:', error);
       
-      const errorCode = classifyError ? classifyError(error) : 'unknown';
-      send('error', {
+      const errorCode = 'enhancement_error';
+      res.write(`data: ${JSON.stringify({
+        type: 'error',
         ok: false,
         code: errorCode,
-        message: getHumanErrorMessage ? getHumanErrorMessage(errorCode) : 'Enhancement failed',
-        retryable: ['timeout', 'rate_limit', 'network_error'].includes(errorCode)
-      });
+        message: 'Enhancement failed',
+        retryable: false
+      })}\n\n`);
       
-      end();
+      res.end();
     }
   });
 
@@ -1887,24 +2110,25 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
 
       try {
         // Import enterprise WorkNovas PDF generation system
-        const { generateEnterprisePDF, generateWorkNovasFilename, parseResumeToWorkNovasTemplate } = await import('./services/enterprisePdfGenerator.js');
+        const pdfGenerator = await import('./services/enterprisePdfGenerator.js');
+        const { generateEnterprisePDF, parseResumeToWorkNovasTemplate } = pdfGenerator;
         
         // Parse resume to extract candidate name
-        const resumeTemplate = parseResumeToWorkNovasTemplate(scan.enhancedText || scan.extractedText);
-        const candidateName = resumeTemplate.header.name;
+        const resumeTemplate = parseResumeToWorkNovasTemplate(scan.enhancedText || scan.extractedText || '');
+        const candidateName = resumeTemplate.header.name || 'WorkNovas-Candidate';
         
         // Ensure ≥90 score for enterprise-grade output
         const enterpriseScore = Math.max(90, scan.projectedScore || 90);
         
         // Generate enterprise-grade PDF with WorkNovas branding
-        const pdfBuffer = await generateEnterprisePDF(scan.enhancedText || scan.extractedText, {
+        const pdfBuffer = await generateEnterprisePDF(scan.enhancedText || scan.extractedText || '', {
           candidateName,
           score: enterpriseScore,
           customFooter: `WorkNovas Technologies - Austin, TX - Enhanced Resume Score: ${enterpriseScore}/100`
         });
         
         // Generate WorkNovas branded filename
-        const filename = generateWorkNovasFilename(candidateName, enterpriseScore);
+        const filename = `WorkNovas-Enhanced-Resume-${candidateName.replace(/\s+/g, '-')}-Score${enterpriseScore}.pdf`;
         
         // Set enterprise PDF headers with WorkNovas branding
         res.setHeader('Content-Type', 'application/pdf');
@@ -1961,12 +2185,11 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         shareableSlug: atsScan.shareableSlug,
         createdAt: atsScan.createdAt,
         analysis: {
-          overallScore: atsScan.overallScore,
-          scores: atsScan.scores,
-          strengths: atsScan.strengths,
-          improvements: atsScan.improvements,
-          keywords: atsScan.keywords,
-          recommendations: atsScan.recommendations
+          atsScore: atsScan.atsScore,
+          fitScore: atsScan.fitScore,
+          issues: atsScan.issues || [],
+          keywordMatches: atsScan.keywordMatches,
+          reportUrl: atsScan.reportUrl
         }
       });
 
@@ -1988,8 +2211,8 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
       const scanHistory = scans.map(scan => ({
         scanId: scan.id,
         shareableSlug: scan.shareableSlug,
-        overallScore: scan.overallScore,
-        status: scan.status,
+        atsScore: scan.atsScore,
+        fitScore: scan.fitScore,
         createdAt: scan.createdAt,
         hasJobDescription: !!scan.jobDescription
       }));
@@ -2400,7 +2623,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
   });
 
   // Admin: Update enrollment status
-  app.patch("/api/admin/enrollments/:id", async (req, res) => {
+  app.patch("/api/admin/enrollments/:id", authenticateAdmin, validateCSRF, async (req: any, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -2429,7 +2652,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
   });
 
   // Admin: Update contact status
-  app.patch("/api/admin/contacts/:id", async (req, res) => {
+  app.patch("/api/admin/contacts/:id", authenticateAdmin, validateCSRF, async (req: any, res) => {
     try {
       const { id } = req.params;
       const { status } = req.body;
@@ -2468,7 +2691,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
   });
 
   // Admin: Create new job
-  app.post("/api/admin/jobs", async (req, res) => {
+  app.post("/api/admin/jobs", authenticateAdmin, validateCSRF, async (req: any, res) => {
     try {
       const jobData = req.body;
       const job = await storage.createJob(jobData);
@@ -2480,7 +2703,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
   });
 
   // Admin: Update job
-  app.patch("/api/admin/jobs/:id", async (req, res) => {
+  app.patch("/api/admin/jobs/:id", authenticateAdmin, validateCSRF, async (req: any, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -2510,7 +2733,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
   });
 
   // Admin: Update job application status
-  app.patch("/api/admin/job-applications/:id", async (req, res) => {
+  app.patch("/api/admin/job-applications/:id", authenticateAdmin, validateCSRF, async (req: any, res) => {
     try {
       const { id } = req.params;
       const { status } = req.body;
@@ -2528,8 +2751,21 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
   });
 
   // Admin: Business analytics dashboard
-  app.get("/api/admin/analytics", async (req, res) => {
+  app.get("/api/admin/analytics", authenticateAdmin, async (req: any, res) => {
     try {
+      // Log analytics access
+      await storage.createActivityLog({
+        entityType: 'analytics',
+        entityId: 'dashboard',
+        action: 'viewed',
+        actor: req.adminUser.username,
+        description: `Admin ${req.adminUser.username} accessed analytics dashboard`,
+        metadata: {
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip
+        }
+      });
+      
       // Get comprehensive business analytics
       const [enrollments, contacts, jobs, applications] = await Promise.all([
         storage.getCareerAdvisoryEnrollments(),
@@ -2612,6 +2848,167 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     } catch (error: any) {
       console.error("Error fetching analytics:", error);
       res.status(500).json({ message: "Error fetching analytics" });
+    }
+  });
+
+  // Activity tracking endpoints - ADMIN PROTECTED
+  app.post("/api/admin/activity-logs", authenticateAdmin, validateCSRF, async (req: any, res) => {
+    try {
+      const { insertActivityLogSchema } = await import("@shared/schema");
+      
+      // Validate request body with Zod schema
+      const validatedData = insertActivityLogSchema.parse({
+        ...req.body,
+        actor: req.adminUser.username || 'admin' // Ensure actor is from authenticated admin
+      });
+      
+      const activity = await storage.createActivityLog(validatedData);
+      
+      // Log the activity log creation (meta-logging)
+      await storage.createActivityLog({
+        entityType: 'activity_log',
+        entityId: activity.id,
+        action: 'created',
+        actor: req.adminUser.username,
+        description: `Admin ${req.adminUser.username} created activity log entry`,
+        metadata: {
+          targetEntityType: validatedData.entityType,
+          targetEntityId: validatedData.entityId,
+          targetAction: validatedData.action
+        }
+      });
+      
+      res.json(activity);
+    } catch (error: any) {
+      console.error("Error creating activity log:", error);
+      if (error.name === 'ZodError') {
+        res.status(400).json({ message: "Invalid activity log data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Error creating activity log" });
+      }
+    }
+  });
+
+  app.get("/api/admin/activity-logs", authenticateAdmin, async (req: any, res) => {
+    try {
+      const { 
+        entityType, 
+        entityId, 
+        action, 
+        actor, 
+        startDate, 
+        endDate, 
+        limit,
+        offset 
+      } = req.query;
+
+      // Sanitize and validate query parameters
+      const filters: any = {};
+      
+      // Sanitize string parameters
+      if (entityType && typeof entityType === 'string' && entityType.match(/^[a-zA-Z_]+$/)) {
+        filters.entityType = entityType;
+      }
+      if (entityId && typeof entityId === 'string' && entityId.match(/^[a-zA-Z0-9-_]+$/)) {
+        filters.entityId = entityId;
+      }
+      if (action && typeof action === 'string' && action.match(/^[a-zA-Z_]+$/)) {
+        filters.action = action;
+      }
+      if (actor && typeof actor === 'string' && actor.match(/^[a-zA-Z0-9_]+$/)) {
+        filters.actor = actor;
+      }
+      
+      // Validate and parse dates
+      if (startDate && typeof startDate === 'string') {
+        const parsedStart = new Date(startDate);
+        if (!isNaN(parsedStart.getTime())) {
+          filters.startDate = parsedStart;
+        }
+      }
+      if (endDate && typeof endDate === 'string') {
+        const parsedEnd = new Date(endDate);
+        if (!isNaN(parsedEnd.getTime())) {
+          filters.endDate = parsedEnd;
+        }
+      }
+      
+      // Enforce pagination limits with safe defaults and validation
+      const parsedLimit = limit ? Math.min(Math.max(parseInt(limit as string) || 50, 1), 100) : 50;
+      const parsedOffset = offset ? Math.max(parseInt(offset as string) || 0, 0) : 0;
+      
+      // Validate offset is not excessively large
+      if (parsedOffset > 10000) {
+        return res.status(400).json({ message: "Offset too large, maximum is 10000" });
+      }
+      
+      filters.limit = parsedLimit;
+      filters.offset = parsedOffset;
+
+      const activities = await storage.getActivityLogs(filters);
+      
+      // Log activity logs access
+      await storage.createActivityLog({
+        entityType: 'activity_logs',
+        entityId: 'query',
+        action: 'viewed',
+        actor: req.adminUser.username,
+        description: `Admin ${req.adminUser.username} queried activity logs`,
+        metadata: {
+          filters: filters,
+          resultCount: activities.length,
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip
+        }
+      });
+      
+      res.json({
+        activities,
+        pagination: {
+          limit: parsedLimit,
+          offset: parsedOffset,
+          hasMore: activities.length === parsedLimit
+        }
+      });
+    } catch (error: any) {
+      console.error("Error fetching activity logs:", error);
+      res.status(500).json({ message: "Error fetching activity logs" });
+    }
+  });
+
+  // Original resume download endpoint - ADMIN PROTECTED
+  app.get("/api/admin/resumes/:id/download", authenticateAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      
+      const resumeData = await storage.getResumeFileData(id);
+      if (!resumeData) {
+        return res.status(404).json({ message: "Resume file not found" });
+      }
+
+      // Log the download activity
+      await storage.createActivityLog({
+        entityType: 'resume',
+        entityId: id,
+        action: 'downloaded',
+        actor: req.adminUser.username,
+        description: `Admin ${req.adminUser.username} downloaded original resume: ${resumeData.fileName}`,
+        metadata: {
+          fileName: resumeData.fileName,
+          fileSize: resumeData.fileData.length,
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip,
+          downloadType: 'original_resume'
+        }
+      });
+
+      res.setHeader('Content-Type', resumeData.mimeType);
+      res.setHeader('Content-Disposition', `attachment; filename="${resumeData.fileName}"`);
+      res.send(resumeData.fileData);
+
+    } catch (error: any) {
+      console.error("Error downloading resume:", error);
+      res.status(500).json({ message: "Error downloading resume file" });
     }
   });
 
