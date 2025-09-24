@@ -303,13 +303,13 @@ const StepByStepLoader = ({ currentStep, progress }: {
 }) => {
   const currentStepRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to current step when it changes
+  // Auto-scroll to current step when it changes - reverse direction to show completed steps above
   useEffect(() => {
     if (currentStepRef.current) {
-      // Use scrollIntoView for reliable positioning relative to container
+      // Position current step at the bottom to keep completed steps visible above
       currentStepRef.current.scrollIntoView({
         behavior: 'smooth',
-        block: 'nearest', // Only scroll if not fully visible
+        block: 'end', // Position current step at bottom to show completed green checkmarks above
         inline: 'nearest'
       });
     }
