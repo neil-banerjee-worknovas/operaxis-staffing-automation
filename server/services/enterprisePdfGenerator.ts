@@ -7,11 +7,10 @@ import {
   WORKNOVAS_BRANDING 
 } from './worknovasTemplate.js';
 
-// Enterprise-grade PDF generation options
+// Clean PDF generation options (NO SCORES OR WATERMARKS)
 export interface EnterprisePdfOptions {
   candidateName: string;
-  score: number;
-  includeWatermark?: boolean;
+  includeWatermark?: false; // Always false - no watermarks allowed
   customFooter?: string;
 }
 
@@ -166,12 +165,12 @@ export function parseResumeToWorkNovasTemplate(resumeText: string): WorkNovasRes
   return template;
 }
 
-// Generate enterprise-grade PDF with WorkNovas branding
+// Generate clean PDF with WorkNovas branding only (NO SCORES)
 export async function generateEnterprisePDF(
   resumeText: string, 
   options: EnterprisePdfOptions
 ): Promise<Uint8Array> {
-  const { candidateName, score, customFooter } = options;
+  const { candidateName, customFooter } = options;
   
   try {
     // Parse resume into WorkNovas template
@@ -188,7 +187,7 @@ export async function generateEnterprisePDF(
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>WorkNovas Enhanced Resume - ${candidateName} - Score: ${score}</title>
+        <title>WorkNovas Enhanced Resume - ${candidateName}</title>
         <style>
           ${resumeCSS}
           
@@ -217,11 +216,7 @@ export async function generateEnterprisePDF(
       </head>
       <body>
         ${resumeHTML}
-        
-        <!-- Enterprise watermark -->
-        <div style="position: fixed; bottom: 5mm; right: 5mm; font-size: 8pt; color: #888; opacity: 0.7;">
-          Enhanced by ${WORKNOVAS_BRANDING.companyName} AI Career Optimizer
-        </div>
+        <!-- NO WATERMARKS OR SCORES - Clean resume content only -->
       </body>
       </html>
     `;
@@ -249,14 +244,13 @@ export async function generateEnterprisePDF(
       preferCSSPageSize: true,
       displayHeaderFooter: true,
       headerTemplate: `
-        <div style="font-size: 8pt; color: #666; width: 100%; text-align: center; margin-top: 5mm;">
-          <span style="float: left;">${WORKNOVAS_BRANDING.companyName}</span>
-          <span style="float: right;">${WORKNOVAS_BRANDING.tagline}</span>
+        <div style="font-size: 9pt; color: #333; width: 100%; text-align: center; margin-top: 8mm; padding: 0 10mm;">
+          <span style="font-weight: 600;">${WORKNOVAS_BRANDING.companyName} – ${WORKNOVAS_BRANDING.tagline}</span>
         </div>
       `,
       footerTemplate: `
-        <div style="font-size: 8pt; color: #666; width: 100%; text-align: center; margin-bottom: 5mm;">
-          <span style="float: left;">${customFooter || WORKNOVAS_BRANDING.footer}</span>
+        <div style="font-size: 8pt; color: #666; width: 100%; text-align: center; margin-bottom: 8mm; padding: 0 10mm;">
+          <span style="float: left;">© ${WORKNOVAS_BRANDING.companyName} • Austin, TX • worknovas.com</span>
           <span style="float: right;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
         </div>
       `,
@@ -353,6 +347,61 @@ function htmlToText(html: string): string {
     .replace(/&#39;/g, "'")
     .replace(/\s+/g, ' ') // Normalize whitespace
     .trim();
+}
+
+// Quality gate to block weak outputs and ensure professional standards
+export function passesQualityGate(resumeText: string): {
+  passed: boolean;
+  findings: string[];
+  fixes: string[];
+} {
+  const findings: string[] = [];
+  const fixes: string[] = [];
+  
+  // Check for weak bullet openers
+  const weakOpeners = ['responsible for', 'helped', 'worked on', 'assisted', 'involved in', 'participated in'];
+  weakOpeners.forEach(weak => {
+    if (resumeText.toLowerCase().includes(weak)) {
+      findings.push(`Weak opener detected: "${weak}"`);
+      fixes.push(`Replace "${weak}" with strong action verbs like "spearheaded", "orchestrated", "executed"`);
+    }
+  });
+  
+  // Check bullet length (max 2 lines ~90 chars)
+  const bullets = resumeText.match(/^[•*-].+$/gm) || [];
+  bullets.forEach((bullet, idx) => {
+    if (bullet.length > 90) {
+      findings.push(`Bullet ${idx + 1} exceeds 90 characters`);
+      fixes.push(`Tighten bullet ${idx + 1} to ≤90 characters for ATS compatibility`);
+    }
+  });
+  
+  // Check for verb redundancy (same verb ≥3 times in a role)
+  const verbs = resumeText.match(/\b(led|managed|developed|created|implemented|designed|built|coordinated)\b/gi) || [];
+  const verbCounts: Record<string, number> = {};
+  verbs.forEach(verb => {
+    const key = verb.toLowerCase();
+    verbCounts[key] = (verbCounts[key] || 0) + 1;
+    if (verbCounts[key] >= 3) {
+      findings.push(`Verb "${key}" used ${verbCounts[key]} times - diversify`);
+      fixes.push(`Replace some instances of "${key}" with synonyms to avoid repetition`);
+    }
+  });
+  
+  // Check tense consistency (should be past for previous roles, present for current)
+  const presentTenseVerbs = resumeText.match(/\b(leads?|manages?|develops?|creates?|implements?|designs?|builds?|coordinates?)\b/gi) || [];
+  const pastTenseVerbs = resumeText.match(/\b(led|managed|developed|created|implemented|designed|built|coordinated)\b/gi) || [];
+  
+  if (presentTenseVerbs.length > 0 && pastTenseVerbs.length > 0) {
+    findings.push('Mixed tense detected - ensure consistency');
+    fixes.push('Use present tense for current role, past tense for previous roles');
+  }
+  
+  return {
+    passed: findings.length === 0,
+    findings,
+    fixes
+  };
 }
 
 // Validate PDF for ATS compatibility
