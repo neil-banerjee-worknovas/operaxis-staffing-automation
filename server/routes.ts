@@ -344,18 +344,18 @@ async function adminLogin(req: any, res: any) {
     // Generate CSRF token for double-submit cookie pattern
     const csrfToken = generateCSRFToken();
     
-    // Set secure cookies
+    // Set secure cookies with proper development settings
     res.cookie('admin_session', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax', // More permissive for development
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
     
     res.cookie('csrf_token', csrfToken, {
       httpOnly: false, // Allow JavaScript access for CSRF header
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax', // More permissive for development
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
 
@@ -2785,8 +2785,8 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         entityType: 'analytics',
         entityId: 'dashboard',
         action: 'viewed',
-        actor: req.user.username,
-        description: `Admin ${req.user.username} accessed analytics dashboard`,
+        actor: req.adminUser.username,
+        description: `Admin ${req.adminUser.username} accessed analytics dashboard`,
         metadata: {
           userAgent: req.headers['user-agent'],
           ipAddress: req.ip
@@ -2896,8 +2896,8 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         entityType: 'activity_log',
         entityId: activity.id,
         action: 'created',
-        actor: req.user.username,
-        description: `Admin ${req.user.username} created activity log entry`,
+        actor: req.adminUser.username,
+        description: `Admin ${req.adminUser.username} created activity log entry`,
         metadata: {
           targetEntityType: validatedData.entityType,
           targetEntityId: validatedData.entityId,
@@ -2935,13 +2935,13 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         entityType: "optimizer_scan",
         entityId: "admin_view_all",
         action: "viewed",
-        actor: req.user.username,
+        actor: req.adminUser.username,
         metadata: {
           userAgent: req.get("User-Agent"),
           ipAddress: req.ip,
           details: `Viewed optimizer scans list (limit: ${limitNum}, offset: ${offsetNum})`
         },
-        description: `Admin ${req.user.username} viewed optimizer scans list`
+        description: `Admin ${req.adminUser.username} viewed optimizer scans list`
       });
       
       res.json(scans);
@@ -2967,13 +2967,13 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         entityType: "optimizer_scan",
         entityId: scanId,
         action: "downloaded_original",
-        actor: req.user.username,
+        actor: req.adminUser.username,
         metadata: {
           userAgent: req.get("User-Agent"),
           ipAddress: req.ip,
           details: `Downloaded original resume file: ${fileData.fileName}`
         },
-        description: `Admin ${req.user.username} downloaded original resume file: ${fileData.fileName}`
+        description: `Admin ${req.adminUser.username} downloaded original resume file: ${fileData.fileName}`
       });
       
       // Set appropriate headers for file download
