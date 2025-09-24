@@ -2365,6 +2365,237 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     res.json({ received: true });
   });
 
+  // =================================
+  // ADMIN API ENDPOINTS
+  // =================================
+
+  // Admin: Get all career advisory enrollments
+  app.get("/api/admin/enrollments", async (req, res) => {
+    try {
+      const enrollments = await storage.getCareerAdvisoryEnrollments();
+      res.json(enrollments);
+    } catch (error: any) {
+      console.error("Error fetching enrollments:", error);
+      res.status(500).json({ message: "Error fetching enrollments" });
+    }
+  });
+
+  // Admin: Update enrollment status
+  app.patch("/api/admin/enrollments/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const enrollment = await storage.updateCareerAdvisoryEnrollment(id, updates);
+      if (!enrollment) {
+        return res.status(404).json({ message: "Enrollment not found" });
+      }
+      
+      res.json(enrollment);
+    } catch (error: any) {
+      console.error("Error updating enrollment:", error);
+      res.status(500).json({ message: "Error updating enrollment" });
+    }
+  });
+
+  // Admin: Get all contacts
+  app.get("/api/admin/contacts", async (req, res) => {
+    try {
+      const contacts = await storage.getContacts();
+      res.json(contacts);
+    } catch (error: any) {
+      console.error("Error fetching contacts:", error);
+      res.status(500).json({ message: "Error fetching contacts" });
+    }
+  });
+
+  // Admin: Update contact status
+  app.patch("/api/admin/contacts/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+      
+      const contact = await storage.updateContactStatus(id, status);
+      if (!contact) {
+        return res.status(404).json({ message: "Contact not found" });
+      }
+      
+      res.json(contact);
+    } catch (error: any) {
+      console.error("Error updating contact:", error);
+      res.status(500).json({ message: "Error updating contact" });
+    }
+  });
+
+  // Admin: Get all jobs with applications
+  app.get("/api/admin/jobs", async (req, res) => {
+    try {
+      const jobs = await storage.getJobs();
+      const jobsWithApplications = await Promise.all(
+        jobs.map(async (job) => {
+          const applications = await storage.getJobApplications(job.id);
+          return {
+            ...job,
+            applicationCount: applications.length,
+            applications
+          };
+        })
+      );
+      res.json(jobsWithApplications);
+    } catch (error: any) {
+      console.error("Error fetching jobs:", error);
+      res.status(500).json({ message: "Error fetching jobs" });
+    }
+  });
+
+  // Admin: Create new job
+  app.post("/api/admin/jobs", async (req, res) => {
+    try {
+      const jobData = req.body;
+      const job = await storage.createJob(jobData);
+      res.json(job);
+    } catch (error: any) {
+      console.error("Error creating job:", error);
+      res.status(500).json({ message: "Error creating job" });
+    }
+  });
+
+  // Admin: Update job
+  app.patch("/api/admin/jobs/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const job = await storage.updateJob(id, updates);
+      if (!job) {
+        return res.status(404).json({ message: "Job not found" });
+      }
+      
+      res.json(job);
+    } catch (error: any) {
+      console.error("Error updating job:", error);
+      res.status(500).json({ message: "Error updating job" });
+    }
+  });
+
+  // Admin: Get job applications
+  app.get("/api/admin/job-applications", async (req, res) => {
+    try {
+      const { jobId } = req.query;
+      const applications = await storage.getJobApplications(jobId as string);
+      res.json(applications);
+    } catch (error: any) {
+      console.error("Error fetching job applications:", error);
+      res.status(500).json({ message: "Error fetching job applications" });
+    }
+  });
+
+  // Admin: Update job application status
+  app.patch("/api/admin/job-applications/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+      
+      const application = await storage.updateJobApplicationStatus(id, status);
+      if (!application) {
+        return res.status(404).json({ message: "Application not found" });
+      }
+      
+      res.json(application);
+    } catch (error: any) {
+      console.error("Error updating application:", error);
+      res.status(500).json({ message: "Error updating application" });
+    }
+  });
+
+  // Admin: Business analytics dashboard
+  app.get("/api/admin/analytics", async (req, res) => {
+    try {
+      // Get comprehensive business analytics
+      const [enrollments, contacts, jobs, applications] = await Promise.all([
+        storage.getCareerAdvisoryEnrollments(),
+        storage.getContacts(),
+        storage.getJobs(),
+        storage.getJobApplications()
+      ]);
+
+      // Calculate metrics
+      const totalEnrollments = enrollments.length;
+      const activeEnrollments = enrollments.filter(e => e.status === 'active').length;
+      const totalRevenue = enrollments.reduce((sum, e) => sum + Number(e.paidAmount || 0), 0);
+      
+      const contactsByType = contacts.reduce((acc: any, contact) => {
+        acc[contact.inquiryType] = (acc[contact.inquiryType] || 0) + 1;
+        return acc;
+      }, {});
+
+      const jobApplicationsByStatus = applications.reduce((acc: any, app) => {
+        acc[app.status] = (acc[app.status] || 0) + 1;
+        return acc;
+      }, {});
+
+      // Monthly trends (last 12 months)
+      const monthlyEnrollments = Array.from({ length: 12 }, (_, i) => {
+        const date = new Date();
+        date.setMonth(date.getMonth() - i);
+        const month = date.toISOString().slice(0, 7); // YYYY-MM format
+        
+        const count = enrollments.filter(e => 
+          e.createdAt && e.createdAt.toISOString().slice(0, 7) === month
+        ).length;
+        
+        return {
+          month: date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+          enrollments: count,
+          revenue: enrollments
+            .filter(e => e.createdAt && e.createdAt.toISOString().slice(0, 7) === month)
+            .reduce((sum, e) => sum + Number(e.paidAmount || 0), 0)
+        };
+      }).reverse();
+
+      const analytics = {
+        overview: {
+          totalEnrollments,
+          activeEnrollments,
+          totalRevenue,
+          totalContacts: contacts.length,
+          totalJobs: jobs.length,
+          totalApplications: applications.length
+        },
+        enrollments: {
+          byStatus: enrollments.reduce((acc: any, e) => {
+            acc[e.status] = (acc[e.status] || 0) + 1;
+            return acc;
+          }, {}),
+          byPlan: enrollments.reduce((acc: any, e) => {
+            acc[e.planId] = (acc[e.planId] || 0) + 1;
+            return acc;
+          }, {}),
+          monthlyTrends: monthlyEnrollments
+        },
+        contacts: {
+          byType: contactsByType,
+          byStatus: contacts.reduce((acc: any, c) => {
+            acc[c.status] = (acc[c.status] || 0) + 1;
+            return acc;
+          }, {})
+        },
+        jobs: {
+          byCategory: jobs.reduce((acc: any, j) => {
+            acc[j.category] = (acc[j.category] || 0) + 1;
+            return acc;
+          }, {}),
+          applicationsByStatus: jobApplicationsByStatus
+        }
+      };
+
+      res.json(analytics);
+    } catch (error: any) {
+      console.error("Error fetching analytics:", error);
+      res.status(500).json({ message: "Error fetching analytics" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -154,7 +154,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createService(insertService: InsertService): Promise<Service> {
-    const [service] = await db.insert(services).values([insertService]).returning();
+    const [service] = await db.insert(services).values(insertService).returning();
     return service;
   }
 
@@ -164,7 +164,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createSpecialty(insertSpecialty: InsertSpecialty): Promise<Specialty> {
-    const [specialty] = await db.insert(specialties).values([insertSpecialty]).returning();
+    const [specialty] = await db.insert(specialties).values(insertSpecialty).returning();
     return specialty;
   }
 
@@ -194,7 +194,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createCaseStudy(insertCaseStudy: InsertCaseStudy): Promise<CaseStudy> {
-    const [caseStudy] = await db.insert(caseStudies).values([insertCaseStudy]).returning();
+    const [caseStudy] = await db.insert(caseStudies).values(insertCaseStudy).returning();
     return caseStudy;
   }
 
@@ -230,7 +230,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createJob(insertJob: InsertJob): Promise<Job> {
-    const [job] = await db.insert(jobs).values([insertJob]).returning();
+    const [job] = await db.insert(jobs).values(insertJob).returning();
     return job;
   }
 
@@ -333,7 +333,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createCandidateStory(insertStory: InsertCandidateStory): Promise<CandidateStory> {
-    const [story] = await db.insert(candidateStories).values([insertStory]).returning();
+    const [story] = await db.insert(candidateStories).values(insertStory).returning();
     return story;
   }
 
@@ -349,7 +349,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createBlogPost(insertPost: InsertBlogPost): Promise<BlogPost> {
-    const [post] = await db.insert(blogPosts).values([insertPost]).returning();
+    const [post] = await db.insert(blogPosts).values(insertPost).returning();
     return post;
   }
 
