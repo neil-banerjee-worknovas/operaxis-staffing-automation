@@ -89,12 +89,31 @@ async function parseFile(file: Express.Multer.File): Promise<string> {
     switch (file.mimetype) {
       case 'application/pdf':
         try {
-          const pdfParse = (await import('pdf-parse')).default;
+          // Import pdf-parse with proper error handling
+          let pdfParse;
+          try {
+            pdfParse = (await import('pdf-parse')).default;
+          } catch (importError) {
+            console.error('Failed to import pdf-parse:', importError);
+            throw new Error('PDF processing library not available');
+          }
+          
+          // Ensure we have a valid buffer
+          if (!file.buffer || file.buffer.length === 0) {
+            throw new Error('Empty PDF file');
+          }
+          
+          // Parse PDF with minimal options to avoid library bugs
           const pdfData = await pdfParse(file.buffer);
+          
+          if (!pdfData || !pdfData.text || pdfData.text.trim().length === 0) {
+            throw new Error('Could not extract text from PDF - file may contain only images or be password protected');
+          }
+          
           rawText = pdfData.text;
         } catch (pdfError) {
           console.error('PDF parsing error:', pdfError);
-          throw new Error('Failed to parse PDF file. Please ensure the file is not corrupted.');
+          throw new Error('Failed to parse PDF file. The file may be corrupted, password-protected, or contain only images. Please try uploading a text-based PDF or convert it to a Word document.');
         }
         break;
       case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':

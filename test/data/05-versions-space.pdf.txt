@@ -1,0 +1,52 @@
+
+
+Shivaansh Agarwal
++91 7007650866|agarwal.shivansh620@gmail.com|linkedin.com/in/shivansh|github.com/shivansh
+Education
+•
+Bachelor of Technology, Minor in Computer ScienceBharti Vidyapeeth, College of Engineering
+2022
+Experience
+•
+Testing AnalystJuly 2023 – November 2024
+WorksNovas, LLC
+–Designed and prepared test documentation, including design docs and Statements of Work (SOW), ensuring
+alignment with client requirements.
+–Conducted discovery analysis to assess hardware availability, space requirements, and client resources for
+efficient project execution.
+–Collaborated with project managers to define timelines, identify risks, and allocate necessary resources.
+–Led test planning and execution, identifying and eliminating inefficiencies in the existing testing process.
+–Streamlined workflows and enhanced test coverage, leading to improved efficiency and accuracy.
+–Worked closely with technical SMEs to refine discovery documentation and optimize testing strategies.
+•
+Associate EngineerAugust 2022 – July 2023
+AllState India Private Limited
+–Collected client requirements for data type, frequency, and presentation.
+–Developed secure connections and extracted data from source apps via APIs.
+–Performed rigorous software testing, including manual testing and vulnerability checks using DataDog.
+–Designed and implemented user-friendly UI for data visualization and analysis.
+–Coordinated with customer-side testers and implementation teams to validate test cases.
+–Led production deployment and provided ongoing technical support.
+•
+Summer InternJune 2021 – July 2021
+Pie Infocomm
+–Trained in Python and developed a web-based fake news detection system using Machine Learning (TF-IDF
+Vectorizer with SVM, achieving 92.8% accuracy).
+Projects
+•
+Gitlytics|Python, Flask, React, PostgreSQL, DockerJune 2020 – July 2020
+–Built a full-stack web app using Flask (backend API) and React (frontend UI).
+–Implemented GitHub OAuth authentication to retrieve user repository data.
+–Visualized GitHub data to demonstrate developer collaboration insights.
+–Used Celery and Redis for handling asynchronous background tasks.
+•
+Simple Paintball|Spigot API, Java, Maven, TravisCI, GitMay 2018 – May 2020
+–Developed a Minecraft server plugin that entertained kids, downloaded over 2K times.
+–Automated builds and continuous delivery using TravisCI.
+–Received an average rating of 4.5/5 from users on multiple platforms.
+Technical Skills
+Languages:  Java, HTML, CSS, JavaScript, SQL
+Frameworks:  React.js, Node.js, Spring Boot
+Developer Tools:  Git, Docker, Jenkins, VS Code, IntelliJ, Eclipse
+Libraries:  pandas, NumPy, Matplotlib, Material-UI
+Others:  MS Office, CI/CD, PCF, Tableau, Power BI
