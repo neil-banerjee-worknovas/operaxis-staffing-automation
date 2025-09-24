@@ -14,6 +14,8 @@ export default {
       },
       boxShadow: {
         card: '0 6px 24px rgba(2, 6, 23, 0.06)',
+        'wn-glow': '0 0 0 3px rgba(96,165,250,.15)',
+        'wn-done': '0 0 24px 2px rgba(37,99,235,.20)',
       },
       colors: {
         background: "var(--background)",
@@ -68,13 +70,18 @@ export default {
         },
         // BRAND-COMPLIANT WORKNOVAS COLORS
         wn: {
-          blue: '#0D47A1',        // FIXED: Now matches brand
-          text: '#000000',     // FIXED: Pure black
-          subtle: 'rgba(13, 71, 161, 0.6)',           // Brand blue with opacity
-          surface: '#FFFFFF',           // FIXED: Pure white
-          border: 'rgba(13, 71, 161, 0.2)',           // Brand blue border
-          mute: 'rgba(13, 71, 161, 0.05)',            // Very light brand blue
-          green: '#22c55e',       // FIXED: Use proper green color for strengths
+          blue: '#0D47A1',        // Original brand blue
+          text: '#000000',        // Pure black
+          subtle: 'rgba(13, 71, 161, 0.6)',
+          surface: '#FFFFFF',
+          border: 'rgba(13, 71, 161, 0.2)',
+          mute: 'rgba(13, 71, 161, 0.05)',
+          green: '#22c55e',
+          // New dark theme colors
+          navy: '#0B1220',
+          darkSurface: '#0E1629',
+          blueAccent: '#2563EB',
+          blueSoft: '#60A5FA',
         },
         // BRAND-COMPLIANT COLOR SCALE
         brand: {
@@ -121,10 +128,25 @@ export default {
             height: "0",
           },
         },
+        spin: {
+          '0%': { transform: 'rotate(0deg)' },
+          '100%': { transform: 'rotate(360deg)' },
+        },
+        pulse: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.6' },
+        },
+        'glow-success': {
+          '0%': { boxShadow: '0 0 24px 2px rgba(37,99,235,.4)' },
+          '100%': { boxShadow: '0 0 24px 2px transparent' },
+        }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        'spin': 'spin 1.2s linear infinite',
+        'pulse': 'pulse 1.6s ease-in-out infinite', 
+        'glow-success': 'glow-success 300ms ease-out',
       },
     },
   },

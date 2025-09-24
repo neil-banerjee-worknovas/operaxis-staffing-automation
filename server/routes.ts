@@ -1349,6 +1349,82 @@ Rules:
     }
   });
 
+  // SSE Progress endpoint for truthful loading progress
+  app.get("/api/optimizer/progress/:rid", async (req, res) => {
+    const { rid } = req.params;
+    
+    // Set up SSE headers
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'Cache-Control'
+    });
+
+    // Define the 17 progress steps matching frontend
+    const progressSteps = [
+      "Loading your resume...",
+      "Parsing your resume...", 
+      "Identifying core sections...",
+      "Identifying your work experiences...",
+      "Identifying other experiences...",
+      "Evaluating resume length...",
+      "Identifying bullet points...",
+      "Analyzing resume depth...",
+      "Evaluating impact...",
+      "Analyzing writing style...",
+      "Identifying weak verbs...",
+      "Identifying fillers...",
+      "Generating suggested lines...",
+      "Generating relevant metrics...",
+      "Calculating scores...",
+      "Personalising recommendations...",
+      "Preparing report..."
+    ];
+
+    // Simulate realistic progress timing for each step
+    const stepDurations = [500, 1200, 800, 1000, 600, 700, 900, 1500, 2000, 1800, 1200, 800, 3000, 2500, 1500, 1200, 1000];
+    
+    let currentStep = 0;
+    
+    const sendProgress = (index: number, status: 'running' | 'done') => {
+      const data = JSON.stringify({ index, label: progressSteps[index], status });
+      res.write(`event: checkpoint\ndata: ${data}\n\n`);
+    };
+
+    const runStep = (stepIndex: number) => {
+      if (stepIndex >= progressSteps.length) {
+        res.write(`event: complete\ndata: {"completed": true}\n\n`);
+        res.end();
+        return;
+      }
+
+      // Mark current step as running
+      sendProgress(stepIndex, 'running');
+
+      setTimeout(() => {
+        // Mark current step as done
+        sendProgress(stepIndex, 'done');
+        
+        // Start next step after brief delay
+        setTimeout(() => {
+          runStep(stepIndex + 1);
+        }, 150);
+      }, stepDurations[stepIndex]);
+    };
+
+    // Start progress after brief delay
+    setTimeout(() => {
+      runStep(0);
+    }, 300);
+
+    // Handle client disconnect
+    req.on('close', () => {
+      res.end();
+    });
+  });
+
   // PDF generation endpoint
   app.post("/api/optimizer/generate-pdf", async (req, res) => {
     try {

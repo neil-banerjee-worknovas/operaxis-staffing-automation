@@ -1,7 +1,12 @@
 import { useState, useEffect } from "react";
-import { motion, useAnimation } from "framer-motion";
+import { motion, useAnimation, AnimatePresence } from "framer-motion";
+import LoadingScreen from "@/components/loading/LoadingScreen";
+import { FloatingCompareOverlay } from "@/components/preview/FloatingCompareOverlay";
+import { A4Page } from "@/components/preview/A4Page";
+import { EnhancedContentTemplate } from "@/components/preview/EnhancedContentTemplate";
+import { useCheckpointStream } from "@/hooks/useCheckpointStream";
 import { useLocation, useParams } from "wouter";
-import { Share2, RotateCcw, CheckCircle, AlertTriangle, Users, Star, BarChart3, FileText, Eye, Target, Lightbulb, TrendingUp, Copy, Edit3, Lock, CreditCard, Download, TrendingDown, Wand2, Loader2 } from "lucide-react";
+import { Share2, RotateCcw, CheckCircle, AlertTriangle, Users, Star, BarChart3, FileText, Eye, Target, Lightbulb, TrendingUp, Copy, Edit3, Lock, CreditCard, Download, TrendingDown, Wand2, Loader2, Maximize2 } from "lucide-react";
 import StripeCheckout from "@/components/StripeCheckout";
 import Button from "@/components/ui/button";
 import Header from "@/components/layout/Header";
@@ -311,7 +316,7 @@ const DetailedReportTab = ({ bulletAnalysis, microPenalties, topFixes }: {
   );
 };
 
-// Complete Resume Preview with Split-Screen Layout and Stripe Paywall
+// Complete Resume Preview with Dark Loading and A4 Floating Preview
 const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; rid: string }) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [enhancedResume, setEnhancedResume] = useState<string | null>(null);
@@ -321,11 +326,19 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
   const [showPaywall, setShowPaywall] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
   const [paymentProcessing, setPaymentProcessing] = useState(false);
+  const [showFloatingPreview, setShowFloatingPreview] = useState(false);
+  const [showLoadingScreen, setShowLoadingScreen] = useState(false);
   const { toast } = useToast();
 
-  // Function to generate AI-enhanced resume
+  // Function to generate AI-enhanced resume with dark loading
   const generateEnhancedResume = async () => {
     setIsGenerating(true);
+    setShowLoadingScreen(true);
+    setEnhancedResume(null);
+    setEnhancedScore(null);
+    setOriginalText(null);
+    setComprehensiveResults(null);
+    
     try {
       // Get the rid from URL params for context
       const urlParams = new URLSearchParams(window.location.search);
@@ -358,8 +371,9 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
           title: "Enhanced Resume Generated",
           description: `Score: ${result.projectedScore}/100 - Ready for preview!`,
         });
-        // Show paywall if score is 90+ and enhancement successful
-        if (result.projectedScore >= 90) {
+        
+        // If no enhanced content returned (null), show paywall  
+        if (!result.enhancedText || result.enhancedText === null) {
           setShowPaywall(true);
         }
       } else {
@@ -379,7 +393,22 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
       });
     } finally {
       setIsGenerating(false);
+      setShowLoadingScreen(false);
     }
+  };
+
+  // Handler for loading screen completion
+  const handleLoadingComplete = () => {
+    setShowLoadingScreen(false);
+  };
+
+  // Handler for floating preview
+  const handleShowPreview = () => {
+    setShowFloatingPreview(true);
+  };
+
+  const handleClosePreview = () => {
+    setShowFloatingPreview(false);
   };
 
   // Handle payment success with server-side verification and content fetching
@@ -508,13 +537,39 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="space-y-6"
-    >
-      {/* AI-Enhanced Suggestions - moved to top */}
-      {oneClickRewrites && (
+    <>
+      {/* Dark Loading Screen */}
+      <AnimatePresence>
+        {showLoadingScreen && (
+          <LoadingScreen 
+            rid={rid}
+            onComplete={handleLoadingComplete}
+            total={17}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Floating A4 Preview Overlay */}
+      <FloatingCompareOverlay
+        isOpen={showFloatingPreview}
+        onClose={handleClosePreview}
+        originalContent={
+          <EnhancedContentTemplate content={originalText || "No original content available"} />
+        }
+        enhancedContent={
+          <EnhancedContentTemplate content={enhancedResume || "Enhanced content protected - payment required"} />
+        }
+        originalTitle="Original Resume"
+        enhancedTitle="AI-Enhanced Resume (90+ Target)"
+      />
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="space-y-6"
+      >
+        {/* AI-Enhanced Suggestions - moved to top */}
+        {oneClickRewrites && (
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
           <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
             <Edit3 className="h-5 w-5 text-wn-blue" />
@@ -745,6 +800,7 @@ const ResumePreviewTab = ({ oneClickRewrites, rid }: { oneClickRewrites?: any; r
         )}
       </div>
     </motion.div>
+    </>
   );
 };
 

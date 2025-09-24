@@ -1,0 +1,317 @@
+Title: Dark Checklist Loading + A4 Floating Preview (Brand-Aligned, Truthful Progress)
+Objective
+
+Create two cohesive UI flows:
+
+Loading: Full-screen dark loading view with a centered vertical checklist, subtle progress bar, and tasteful animations. Steps advance only on real backend events (SSE/WebSocket). Any delay is from animation easing, not simulated progress.
+
+Preview: Full-screen floating overlay that presents two A4 boxes (Original vs AI-Enhanced). Both are scrollable, read-only, and can float in/out; either panel can be “popped out” while the other floats off-screen. Use your WorkNovas template look on the enhanced side. Remove any promo/info box above the preview.
+
+Brand & Visual Language
+
+Primary navy background: #0B1220
+
+Surface card: #0E1629 with bg-white/5 + border-white/10
+
+Accent blue (primary): #2563EB
+
+Accent blue (soft): #60A5FA
+
+Text: primary #F8FAFC (~white/95), secondary #C7D2FE
+
+Success/done accent uses brand blue (not green): solid #2563EB, glow #60A5FA33
+
+Typography: Inter/SF; 16px body, 12px captions
+
+Tailwind tokens (extend)
+
+// tailwind.config.js
+theme: {
+  extend: {
+    colors: {
+      wn: {
+        navy: '#0B1220',
+        surface: '#0E1629',
+        blue: '#2563EB',
+        blueSoft: '#60A5FA',
+      }
+    },
+    boxShadow: {
+      'wn-glow': '0 0 0 3px rgba(96,165,250,.15)',
+      'wn-done': '0 0 24px 2px rgba(37,99,235,.20)',
+    }
+  }
+}
+
+Part A — Loading Screen (Truthful Progress)
+Data Contract
+
+Backend emits SSE/WebSocket messages:
+
+event: checkpoint
+data: {"index": 0..16, "label": "Evaluating resume length...", "status": "running" | "done"}
+
+
+Front-end state per step: pending | running | done.
+
+Steps (exact labels, index 0..16)
+
+Loading your resume...
+
+Parsing your resume...
+
+Identifying core sections...
+
+Identifying your work experiences...
+
+Identifying other experiences...
+
+Evaluating resume length...
+
+Identifying bullet points...
+
+Analyzing resume depth...
+
+Evaluating impact...
+
+Analyzing writing style...
+
+Identifying weak verbs...
+
+Identifying fillers...
+
+Generating suggested lines...
+
+Generating relevant metrics...
+
+Calculating scores...
+
+Personalising recommendations...
+
+Preparing report...
+
+Visual Spec
+
+Canvas: full screen, bg-[#0B1220], subtle center radial spotlight: radial-gradient(800px 500px at 50% 35%, rgba(96,165,250,.10), transparent).
+
+Card: max-w-[720px], centered, rounded-xl, bg-white/5, border-white/10, backdrop-blur-sm.
+
+Progress bar: 8px, rounded; track white/10; fill gradient #60A5FA → #2563EB; width = doneCount / total.
+
+Row: 28×28 icon; label letter-spacing +0.2px; faint divider white/5.
+
+pending: ring white/20
+
+running: blue spinning ring + soft pulse
+
+done: solid blue circle with white check; adds shadow-wn-done
+
+Motion Principles (no fake progress)
+
+Row enter: fade + 8px up over 240ms.
+
+running → done: check scales 0.94→1.0 (spring); 300ms glow then settle.
+
+Active row shows CSS three-dot ellipsis.
+
+After a real event, delay the visual class change by 120–180ms (readable motion). Never advance a step without its corresponding event.
+
+Accessibility
+
+Container role="status", aria-live="polite".
+
+On each state change: announce “Step {n} of {total}: {label}”.
+
+Tailwind Classes (quick reference)
+
+Background: bg-[#0B1220]
+
+Card: bg-white/5 border border-white/10 shadow-2xl backdrop-blur-sm
+
+Text: text-white/90 primary, text-white/60 secondary
+
+Success blue: bg-[#2563EB] text-white, glow shadow-wn-done
+
+Components
+
+<LoadingScreen steps total onComplete />
+
+<ProgressBar value max />
+
+<StepRow state label index /> with icons: SpinnerIcon, CheckIcon, RingIcon
+
+useCheckpointStream(rid) hook: connects SSE/WS, exposes { steps, doneCount }
+
+CSS Animations
+
+@keyframes spin (1.2s linear infinite)
+
+@keyframes pulse (1.6s ease-in-out infinite)
+
+@keyframes dots (ellipsis; cycles width 0 → .6em → 1.2em → 0 every 900ms)
+
+.glow-success transient box-shadow from rgba(37,99,235,.4) to transparent over 300ms
+
+Pseudocode
+const TOTAL = 17;
+
+function LoadingScreen() {
+  const { steps, doneCount } = useCheckpointStream(rid); // [{label, state}, ...]
+  return (
+    <div className="min-h-screen relative overflow-hidden bg-[#0B1220]">
+      <div className="pointer-events-none absolute inset-0"
+           style={{background: 'radial-gradient(800px 500px at 50% 35%, rgba(96,165,250,.10), transparent)'}} />
+      <div className="relative flex items-center justify-center min-h-screen p-6">
+        <div className="w-full max-w-3xl rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm p-6">
+          <Header done={doneCount} total={TOTAL} />
+          <ProgressBar value={doneCount} max={TOTAL} />
+          <ul className="mt-6 space-y-3">
+            {steps.map((s, i) => <StepRow key={i} index={i} label={s.label} state={s.state} />)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Micro-Delays (truthful but elegant)
+
+On each incoming event, update state immediately; use setTimeout(150) before switching running → done.
+
+Do not mark any future step as done until its event arrives.
+
+QA Checklist (Loading)
+
+Progress width equals done/17 precisely.
+
+Steps never jump ahead of backend.
+
+Animations stay under 60 FPS (use opacity/transform only).
+
+Screen readers announce each change.
+
+Visuals match brand palette and spacing across mobile/desktop.
+
+Part B — A4 Side-by-Side Floating Preview (Original vs AI-Enhanced)
+Goals
+
+Full-screen overlay with two A4 boxes (210mm × 297mm), both scrollable and read-only.
+
+On open: left panel slides in from left; right from right.
+
+“Pop out” either panel → the other floats out of screen; focused panel recenters (can be single-column).
+
+On close: both float out (reverse animation).
+
+Remove any promo/info box above the preview grid (do not render it).
+
+Libraries
+
+React + Tailwind
+
+Framer Motion (npm i framer-motion)
+
+PDF.js (for original PDF) or DOCX→HTML pipeline (for original Docx)
+
+Your WorkNovas template styles for the enhanced HTML
+
+A4 Page Component
+export function A4Page({ children, scale = 1 }: { children: React.ReactNode; scale?: number }) {
+  return (
+    <div className="relative mx-auto shadow-2xl border border-neutral-200 bg-white select-none"
+         style={{ width: '210mm', height: '297mm', transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+      <div className="absolute inset-0" style={{ padding: '20mm 18mm' }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+Floating Overlay (enter/exit + pop-out)
+
+Use the previously provided FloatingCompareOverlay (with Framer Motion) that:
+
+Locks body scroll.
+
+Shows toolbar with Compare / Pop out Original / Pop out AI-Enhanced / Zoom / Close.
+
+Animates panels with variants: hidden → show, floatOut, exit.
+
+Hosts each A4 page inside a scrollable card.
+
+Ensure the promo box (“Generate AI-Enhanced Resume…”) is deleted from the overlay page (remove its JSX block entirely).
+
+Enhanced Resume Rendering (in “this doc” look)
+
+Build a template HTML that mirrors your DOCX typography (heading sizes/weights, section spacing, bullet indent).
+
+Render the AI-enhanced JSON into that template HTML inside <A4Page> (right panel).
+
+Mark preview surface as read-only:
+
+/* global.css */
+.preview-surface { user-select: none; -webkit-user-select: none; pointer-events: none; }
+
+Original Rendering
+
+If PDF: paint with PDF.js scaled to A4 area.
+
+If DOCX: convert to HTML server-side, then mount inside <A4Page>.
+
+PDF Export (server)
+
+Export the same enhanced HTML to PDF via wkhtmltopdf/WeasyPrint so the download matches the A4 preview pixel-for-pixel and remains ATS-parsable.
+
+QA Checklist (Preview)
+
+A4 size exact; margins match template.
+
+Readability at 100% scale; zoom to 125% works.
+
+Smooth scroll; optional scroll sync (if you include it) remains accurate.
+
+Panels float in/out correctly; no layout jank.
+
+No promo/info box appears above the preview.
+
+Exported PDF matches preview; re-upload preserves formatting for scoring.
+
+Deliverables
+
+Loading
+
+useCheckpointStream.(ts|js) (SSE/WS client)
+
+LoadingScreen.(tsx|jsx) with ProgressBar, StepRow, icons
+
+loading.css (spin, pulse, dots, glow-success keyframes)
+
+A11y announcements on step transitions
+
+Preview
+
+A4Page.(tsx|jsx)
+
+FloatingCompareOverlay.(tsx|jsx) (Framer Motion)
+
+OriginalPDF.(tsx|jsx) (PDF.js wrapper) or OriginalDocxHtml.(tsx|jsx)
+
+EnhancedContentTemplate.(tsx|jsx) (template-accurate HTML for AI JSON)
+
+global.css with .preview-surface read-only rule
+
+Server route to render enhanced HTML → PDF
+
+Acceptance Criteria
+
+Loading progress changes only on real events; timing polish is animation-only.
+
+Brand palette is applied (navy/white/blue) with accessible contrast.
+
+Two A4 panels float in, can pop out, and float out on close.
+
+No promo/info box is rendered in the overlay.
+
+Enhanced preview matches WorkNovas template look; exported PDF equals the preview.
+
+Re-uploaded enhanced PDF maintains structure suitable for ATS/scoring.
