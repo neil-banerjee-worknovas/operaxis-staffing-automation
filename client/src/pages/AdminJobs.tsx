@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
@@ -99,11 +99,33 @@ const experienceColors = {
   'lead': "bg-red-100 text-red-800"
 };
 
-const CreateJobDialog = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) => {
+const CreateJobDialog = ({ 
+  isOpen, 
+  onClose, 
+  editJob 
+}: { 
+  isOpen: boolean, 
+  onClose: () => void,
+  editJob?: Job
+}) => {
   const { toast } = useToast();
   const form = useForm<JobFormData>({
     resolver: zodResolver(jobSchema),
-    defaultValues: {
+    defaultValues: editJob ? {
+      title: editJob.title,
+      company: editJob.company,
+      location: editJob.location,
+      description: editJob.description,
+      requirements: editJob.requirements?.join('\n') || "",
+      responsibilities: editJob.responsibilities?.join('\n') || "",
+      type: editJob.type,
+      category: editJob.category,
+      experience: editJob.experience,
+      remote: editJob.remote || false,
+      salaryRange: editJob.salaryRange || "",
+      technologies: editJob.technologies?.join(', ') || "",
+      benefits: editJob.benefits?.join('\n') || "",
+    } : {
       remote: false,
     },
   });
@@ -116,29 +138,56 @@ const CreateJobDialog = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => 
         responsibilities: data.responsibilities.split('\n').filter(r => r.trim()),
         technologies: data.technologies ? data.technologies.split(',').map(t => t.trim()).filter(t => t) : [],
         benefits: data.benefits ? data.benefits.split('\n').filter(b => b.trim()) : [],
-        active: true
+        active: editJob ? editJob.active : true
       };
       
-      const response = await apiRequest("POST", "/api/admin/jobs", jobData);
+      const method = editJob ? "PATCH" : "POST";
+      const url = editJob ? `/api/admin/jobs/${editJob.id}` : "/api/admin/jobs";
+      const response = await apiRequest(method, url, jobData);
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/jobs"] });
       toast({
-        title: "Job Created",
-        description: "New job posting created successfully",
+        title: editJob ? "Job Updated" : "Job Created",
+        description: editJob ? "Job updated successfully" : "New job posting created successfully",
       });
       form.reset();
       onClose();
     },
     onError: (error: any) => {
       toast({
-        title: "Creation Failed", 
-        description: error.message || "Failed to create job",
+        title: editJob ? "Update Failed" : "Creation Failed", 
+        description: error.message || (editJob ? "Failed to update job" : "Failed to create job"),
         variant: "destructive",
       });
     }
   });
+
+  // Reset form when editJob changes
+  useEffect(() => {
+    if (editJob) {
+      form.reset({
+        title: editJob.title,
+        company: editJob.company,
+        location: editJob.location,
+        description: editJob.description,
+        requirements: editJob.requirements?.join('\n') || "",
+        responsibilities: editJob.responsibilities?.join('\n') || "",
+        type: editJob.type,
+        category: editJob.category,
+        experience: editJob.experience,
+        remote: editJob.remote || false,
+        salaryRange: editJob.salaryRange || "",
+        technologies: editJob.technologies?.join(', ') || "",
+        benefits: editJob.benefits?.join('\n') || "",
+      });
+    } else {
+      form.reset({
+        remote: false,
+      });
+    }
+  }, [editJob, form]);
 
   const handleSubmit = (data: JobFormData) => {
     createJobMutation.mutate(data);
@@ -148,7 +197,7 @@ const CreateJobDialog = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => 
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create New Job Posting</DialogTitle>
+          <DialogTitle>{editJob ? "Edit Job Posting" : "Create New Job Posting"}</DialogTitle>
         </DialogHeader>
         
         <Form {...form}>
@@ -408,7 +457,10 @@ Flexible PTO"
                 Cancel
               </Button>
               <Button type="submit" disabled={createJobMutation.isPending}>
-                {createJobMutation.isPending ? "Creating..." : "Create Job"}
+                {createJobMutation.isPending 
+                  ? (editJob ? "Updating..." : "Creating...") 
+                  : (editJob ? "Update Job" : "Create Job")
+                }
               </Button>
             </div>
           </form>
@@ -418,7 +470,7 @@ Flexible PTO"
   );
 };
 
-const JobDetailsDialog = ({ job }: { job: Job }) => {
+const JobDetailsDialog = ({ job, onEdit }: { job: Job, onEdit: (job: Job) => void }) => {
   const { toast } = useToast();
 
   const updateJobMutation = useMutation({
@@ -457,8 +509,18 @@ const JobDetailsDialog = ({ job }: { job: Job }) => {
             </Badge>
             <Button
               size="sm"
+              variant="secondary"
+              onClick={() => onEdit(job)}
+              data-testid={`edit-job-${job.id}`}
+            >
+              <Edit className="w-4 h-4 mr-1" />
+              Edit
+            </Button>
+            <Button
+              size="sm"
               variant={job.active ? "secondary" : "primary"}
               onClick={handleToggleActive}
+              data-testid={`toggle-job-${job.id}`}
             >
               {job.active ? "Deactivate" : "Activate"}
             </Button>
@@ -597,6 +659,7 @@ export default function AdminJobs() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [editingJob, setEditingJob] = useState<Job | null>(null);
 
   const { data: jobs, isLoading } = useQuery<Job[]>({
     queryKey: ["/api/admin/jobs"],
@@ -809,7 +872,13 @@ export default function AdminJobs() {
                             <MoreHorizontal className="w-4 h-4" />
                           </Button>
                         </DialogTrigger>
-                        <JobDetailsDialog job={job} />
+                        <JobDetailsDialog 
+                          job={job} 
+                          onEdit={(job) => {
+                            setEditingJob(job);
+                            setShowCreateDialog(true);
+                          }}
+                        />
                       </Dialog>
                     </TableCell>
                   </TableRow>
@@ -826,10 +895,14 @@ export default function AdminJobs() {
           </CardContent>
         </Card>
 
-        {/* Create Job Dialog */}
+        {/* Create/Edit Job Dialog */}
         <CreateJobDialog 
           isOpen={showCreateDialog}
-          onClose={() => setShowCreateDialog(false)}
+          onClose={() => {
+            setShowCreateDialog(false);
+            setEditingJob(null);
+          }}
+          editJob={editingJob}
         />
       </div>
     </div>
