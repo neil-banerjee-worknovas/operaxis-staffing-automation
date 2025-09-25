@@ -266,7 +266,7 @@ const ApplicationDetailsDialog = ({ application, job }: { application: JobApplic
 
 export default function AdminJobApplications() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedStatus, setSelectedStatus] = useState<string>("");
+  const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [jobSearchTerm, setJobSearchTerm] = useState<string>("");
 
   const { data: applications = [], isLoading: isLoadingApplications } = useQuery<JobApplication[]>({
@@ -285,7 +285,7 @@ export default function AdminJobApplications() {
       app.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       app.email.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesStatus = selectedStatus === "" || app.status === selectedStatus;
+    const matchesStatus = selectedStatus === "all" || app.status === selectedStatus;
     const job = getJobById(app.jobId);
     const matchesJob = jobSearchTerm === "" || 
       (job && (
@@ -375,7 +375,7 @@ export default function AdminJobApplications() {
                 <SelectValue placeholder="All Statuses" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Statuses</SelectItem>
+                <SelectItem value="all">All Statuses</SelectItem>
                 {Object.keys(statusColors).map((status) => (
                   <SelectItem key={status} value={status}>
                     {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -395,7 +395,7 @@ export default function AdminJobApplications() {
               variant="secondary" 
               onClick={() => {
                 setSearchTerm("");
-                setSelectedStatus("");
+                setSelectedStatus("all");
                 setJobSearchTerm("");
               }}
               data-testid="button-clear-filters"
