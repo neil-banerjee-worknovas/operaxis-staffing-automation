@@ -78,6 +78,7 @@ function Router() {
           <Route path="/ats-scanner" component={ATSScanner} />
           <Route path="/ats-report/:slug" component={ATSReport} />
           <Route path="/optimizer" component={AICareerOptimizer} />
+          <Route path="/ai-career-optimizer" component={AICareerOptimizer} />
           <Route path="/optimizer/results" component={AICareerOptimizerResults} />
           
           {/* Admin Dashboard Routes */}
