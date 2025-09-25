@@ -23,7 +23,7 @@ import {
   type OptimizerScan, type InsertOptimizerScan, type ActivityLog, type InsertActivityLog
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, like, or, sql } from "drizzle-orm";
+import { eq, desc, and, like, or, sql, isNotNull, isNull } from "drizzle-orm";
 
 export interface IStorage {
   // User methods
@@ -126,6 +126,19 @@ export interface IStorage {
   updateOptimizerScan(id: string, updates: Partial<OptimizerScan>): Promise<OptimizerScan | undefined>;
   getAllOptimizerScans(options?: { limit?: number; offset?: number }): Promise<OptimizerScan[]>;
   updateContactExtraction(id: string, contactData: {
+    candidateName?: string | null;
+    candidatePhone?: string | null;
+    candidateEmails?: string[];
+    candidateLinkedinUrl?: string | null;
+    originalResumeFile?: string | null;
+  }): Promise<OptimizerScan | undefined>;
+  
+  // Background extraction methods
+  updateExtractionStatus(id: string, status: 'pending' | 'processing' | 'completed' | 'failed', error?: string): Promise<OptimizerScan | undefined>;
+  getScansForExtraction(limit?: number): Promise<OptimizerScan[]>;
+  getStuckExtractions(timeoutMinutes?: number): Promise<OptimizerScan[]>;
+  markExtractionStarted(id: string): Promise<OptimizerScan | undefined>;
+  markExtractionCompleted(id: string, contactData: {
     candidateName?: string | null;
     candidatePhone?: string | null;
     candidateEmails?: string[];
@@ -586,6 +599,84 @@ export class DatabaseStorage implements IStorage {
   }): Promise<OptimizerScan | undefined> {
     const [scan] = await db.update(optimizerScans)
       .set({
+        candidateName: contactData.candidateName,
+        candidatePhone: contactData.candidatePhone,
+        candidateEmails: contactData.candidateEmails || [],
+        candidateLinkedinUrl: contactData.candidateLinkedinUrl,
+        originalResumeFile: contactData.originalResumeFile,
+        updatedAt: sql`now()`
+      })
+      .where(eq(optimizerScans.id, id))
+      .returning();
+    return scan || undefined;
+  }
+
+  // Background extraction methods
+  async updateExtractionStatus(id: string, status: 'pending' | 'processing' | 'completed' | 'failed', error?: string): Promise<OptimizerScan | undefined> {
+    const [scan] = await db.update(optimizerScans)
+      .set({
+        extractionStatus: status,
+        extractionError: error || null,
+        extractionCompletedAt: status === 'completed' || status === 'failed' ? sql`now()` : null,
+        updatedAt: sql`now()`
+      })
+      .where(eq(optimizerScans.id, id))
+      .returning();
+    return scan || undefined;
+  }
+
+  async getScansForExtraction(limit = 10): Promise<OptimizerScan[]> {
+    const scans = await db.select()
+      .from(optimizerScans)
+      .where(
+        and(
+          eq(optimizerScans.extractionStatus, 'pending'),
+          isNotNull(optimizerScans.extractedText),
+          isNull(optimizerScans.candidateName)
+        )
+      )
+      .orderBy(optimizerScans.createdAt)
+      .limit(limit);
+    return scans;
+  }
+
+  async getStuckExtractions(timeoutMinutes = 10): Promise<OptimizerScan[]> {
+    const timeoutThreshold = new Date(Date.now() - timeoutMinutes * 60 * 1000);
+    const scans = await db.select()
+      .from(optimizerScans)
+      .where(
+        and(
+          eq(optimizerScans.extractionStatus, 'processing'),
+          sql`${optimizerScans.extractionStartedAt} < ${timeoutThreshold}`
+        )
+      )
+      .orderBy(optimizerScans.extractionStartedAt);
+    return scans;
+  }
+
+  async markExtractionStarted(id: string): Promise<OptimizerScan | undefined> {
+    const [scan] = await db.update(optimizerScans)
+      .set({
+        extractionStatus: 'processing',
+        extractionStartedAt: sql`now()`,
+        updatedAt: sql`now()`
+      })
+      .where(eq(optimizerScans.id, id))
+      .returning();
+    return scan || undefined;
+  }
+
+  async markExtractionCompleted(id: string, contactData: {
+    candidateName?: string | null;
+    candidatePhone?: string | null;
+    candidateEmails?: string[];
+    candidateLinkedinUrl?: string | null;
+    originalResumeFile?: string | null;
+  }): Promise<OptimizerScan | undefined> {
+    const [scan] = await db.update(optimizerScans)
+      .set({
+        extractionStatus: 'completed',
+        extractionCompletedAt: sql`now()`,
         candidateName: contactData.candidateName,
         candidatePhone: contactData.candidatePhone,
         candidateEmails: contactData.candidateEmails || [],

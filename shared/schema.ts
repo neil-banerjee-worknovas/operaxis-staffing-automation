@@ -503,6 +503,11 @@ export const optimizerScans = pgTable("optimizer_scans", {
   candidateEmails: jsonb("candidate_emails").$type<string[]>().default(sql`'[]'::jsonb`), // Array of email addresses
   candidateLinkedinUrl: text("candidate_linkedin_url"), // Canonical LinkedIn profile URL
   originalResumeFile: text("original_resume_file"), // Reference to original uploaded file
+  // Background extraction status tracking
+  extractionStatus: text("extraction_status").default("pending"), // pending, processing, completed, failed
+  extractionError: text("extraction_error"), // Error message if extraction fails
+  extractionStartedAt: timestamp("extraction_started_at"), // When extraction began
+  extractionCompletedAt: timestamp("extraction_completed_at"), // When extraction finished
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

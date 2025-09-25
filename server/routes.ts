@@ -23,6 +23,149 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 // Initialize OpenAI (lazy for optimizer route)
 let openai: OpenAI | null = null;
 
+// Background extraction queue processor
+let isProcessingQueue = false;
+
+async function processExtractionQueue() {
+  if (isProcessingQueue) {
+    return; // Prevent multiple concurrent processing
+  }
+  
+  isProcessingQueue = true;
+  
+  try {
+    // First, recover stuck jobs (processing for more than 10 minutes)
+    await recoverStuckExtractions();
+    
+    // Get scans that need extraction (process only 1 at a time to stay under 10k TPM)
+    const scansToProcess = await storage.getScansForExtraction(1);
+    
+    if (scansToProcess.length === 0) {
+      return;
+    }
+    
+    console.log(`Processing ${scansToProcess.length} contact extraction...`);
+    
+    // Initialize OpenAI if not already done
+    if (!openai) {
+      const { OpenAI } = await import('openai');
+      openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    }
+    
+    // Process single scan to respect TPM limits
+    const scan = scansToProcess[0];
+    try {
+      // Mark as processing
+      await storage.markExtractionStarted(scan.id);
+      
+      // Extract contact information
+      const contactData = await extractContactFromText(scan.extractedText!, scan.filename);
+      
+      // Mark as completed with results
+      await storage.markExtractionCompleted(scan.id, contactData);
+      
+      console.log(`✅ Extracted contact for scan ${scan.id}`);
+      
+    } catch (error: any) {
+      console.error(`❌ Failed to extract contact for scan ${scan.id}:`, error);
+      
+      // Mark as failed
+      await storage.updateExtractionStatus(scan.id, 'failed', error.message);
+    }
+    
+  } catch (error) {
+    console.error('Background extraction queue error:', error);
+  } finally {
+    isProcessingQueue = false;
+  }
+}
+
+// Recover scans stuck in processing state
+async function recoverStuckExtractions() {
+  try {
+    const stuckScans = await storage.getStuckExtractions(10); // 10 minute timeout
+    if (stuckScans.length > 0) {
+      console.log(`Recovering ${stuckScans.length} stuck extractions...`);
+      for (const scan of stuckScans) {
+        await storage.updateExtractionStatus(scan.id, 'pending');
+        console.log(`🔄 Reset stuck extraction for scan ${scan.id}`);
+      }
+    }
+  } catch (error) {
+    console.error('Error recovering stuck extractions:', error);
+  }
+}
+
+async function extractContactFromText(extractedText: string, filename: string) {
+  // Truncate text to stay under token limits (keep first ~6000 chars for contact info)
+  const maxTextLength = 6000;
+  const truncatedText = extractedText.length > maxTextLength 
+    ? extractedText.substring(0, maxTextLength) + "\n[...resume truncated for contact extraction...]"
+    : extractedText;
+  
+  // Extract contact information using OpenAI with optimized prompt
+  const contactPrompt = `Extract contact information from this resume text. Return only what you find.
+
+Contact details to find:
+- name: Full candidate name
+- phone: Phone number (normalize to +1XXXXXXXXXX if US)
+- emails: All email addresses found  
+- linkedin_url: LinkedIn profile URL if present
+
+Resume Text:
+"""
+${truncatedText}
+"""
+
+Respond with JSON only:
+{
+  "name": "<name or null>",
+  "phone": "<phone or null>",
+  "emails": ["<emails array>"],
+  "linkedin_url": "<url or null>",
+  "original_resume_file": "file://uploads/${filename}"
+}`;
+
+  const response = await openai.chat.completions.create({
+    model: "gpt-3.5-turbo", // Faster, higher TPM limits
+    messages: [
+      {
+        role: "system",
+        content: "Extract contact info from resumes. Return valid JSON only."
+      },
+      {
+        role: "user",
+        content: contactPrompt
+      }
+    ],
+    temperature: 0.1,
+    max_tokens: 300 // Reduced for efficiency
+  });
+  
+  // Clean the response to handle markdown-wrapped JSON
+  let responseContent = response.choices[0]?.message?.content || '{}';
+  
+  // Remove markdown code block wrapper if present
+  if (responseContent.includes('```json')) {
+    responseContent = responseContent.replace(/```json\s*/, '').replace(/\s*```$/, '');
+  } else if (responseContent.includes('```')) {
+    responseContent = responseContent.replace(/```\s*/, '').replace(/\s*```$/, '');
+  }
+  
+  const contactData = JSON.parse(responseContent.trim());
+  
+  return {
+    candidateName: contactData.name,
+    candidatePhone: contactData.phone,
+    candidateEmails: contactData.emails || [],
+    candidateLinkedinUrl: contactData.linkedin_url,
+    originalResumeFile: contactData.original_resume_file
+  };
+}
+
+// Start background processing every 15 seconds (conservative rate for TPM compliance)
+setInterval(processExtractionQueue, 15000);
+
 function getOpenAI(): OpenAI {
   if (!openai) {
     if (!process.env.OPENAI_API_KEY) {
@@ -2916,7 +3059,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     }
   });
 
-  // Admin: Extract contact information from resume
+  // Admin: Queue contact extraction for background processing
   app.post("/api/admin/optimizer-scans/:id/extract-contact", authenticateAdmin, async (req: any, res) => {
     try {
       const { id } = req.params;
@@ -2931,104 +3074,93 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         return res.status(400).json({ message: "No extracted text available for contact extraction" });
       }
       
-      // Initialize OpenAI if not already done
-      if (!openai) {
-        const { OpenAI } = await import('openai');
-        openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      // Check if extraction is already in progress or completed
+      if (scan.extractionStatus === 'processing') {
+        return res.json({
+          success: true,
+          status: 'processing',
+          message: 'Contact extraction is already in progress'
+        });
       }
       
-      // Truncate text to stay under token limits (keep first ~6000 chars for contact info)
-      const maxTextLength = 6000;
-      const truncatedText = scan.extractedText.length > maxTextLength 
-        ? scan.extractedText.substring(0, maxTextLength) + "\n[...resume truncated for contact extraction...]"
-        : scan.extractedText;
-      
-      // Extract contact information using OpenAI with optimized prompt
-      const contactPrompt = `Extract contact information from this resume text. Return only what you find.
-
-Contact details to find:
-- name: Full candidate name
-- phone: Phone number (normalize to +1XXXXXXXXXX if US)
-- emails: All email addresses found  
-- linkedin_url: LinkedIn profile URL if present
-
-Resume Text:
-"""
-${truncatedText}
-"""
-
-Respond with JSON only:
-{
-  "name": "<name or null>",
-  "phone": "<phone or null>",
-  "emails": ["<emails array>"],
-  "linkedin_url": "<url or null>",
-  "original_resume_file": "file://uploads/${scan.filename}"
-}`;
-
-      const response = await openai.chat.completions.create({
-        model: "gpt-3.5-turbo", // Faster, higher TPM limits
-        messages: [
-          {
-            role: "system",
-            content: "Extract contact info from resumes. Return valid JSON only."
-          },
-          {
-            role: "user",
-            content: contactPrompt
+      if (scan.extractionStatus === 'completed' && scan.candidateName) {
+        return res.json({
+          success: true,
+          status: 'completed',
+          contactData: {
+            name: scan.candidateName,
+            phone: scan.candidatePhone,
+            emails: scan.candidateEmails || [],
+            linkedin_url: scan.candidateLinkedinUrl,
+            original_resume_file: scan.originalResumeFile
           }
-        ],
-        temperature: 0.1,
-        max_tokens: 300 // Reduced for efficiency
-      });
+        });
+      }
       
-      const contactData = JSON.parse(response.choices[0]?.message?.content || '{}');
+      // Queue the extraction for background processing
+      await storage.updateExtractionStatus(id, 'pending');
       
-      // Update the scan with extracted contact information
-      const updatedScan = await storage.updateContactExtraction(id, {
-        candidateName: contactData.name,
-        candidatePhone: contactData.phone,
-        candidateEmails: contactData.emails || [],
-        candidateLinkedinUrl: contactData.linkedin_url,
-        originalResumeFile: contactData.original_resume_file
-      });
+      // Trigger background extraction immediately
+      processExtractionQueue();
       
       // Log admin activity
       await storage.createActivityLog({
         entityType: 'optimizer_scan',
         entityId: id,
-        action: 'contact_extracted',
+        action: 'extraction_queued',
         actor: req.adminUser.username,
         metadata: {
           userAgent: req.get('User-Agent'),
           ipAddress: req.ip,
-          extractedContact: {
-            name: contactData.name,
-            phone: contactData.phone,
-            emailCount: contactData.emails?.length || 0,
-            hasLinkedIn: !!contactData.linkedin_url
-          },
-          details: `Extracted contact information from resume`
+          details: `Queued contact extraction for background processing`
         },
-        description: `Admin extracted contact information for scan ${scan.filename}`
+        description: `Admin queued contact extraction for scan ${scan.filename}`
       });
       
       res.json({
         success: true,
-        contactData: {
-          name: contactData.name,
-          phone: contactData.phone,
-          emails: contactData.emails || [],
-          linkedin_url: contactData.linkedin_url,
-          original_resume_file: contactData.original_resume_file
-        },
-        scan: updatedScan
+        status: 'queued',
+        message: 'Contact extraction has been queued for background processing',
+        extractionStatus: 'pending'
       });
       
     } catch (error: any) {
-      console.error("Contact extraction error:", error);
+      console.error("Contact extraction queue error:", error);
       res.status(500).json({ 
-        message: "Failed to extract contact information",
+        message: "Failed to queue contact extraction",
+        error: error.message 
+      });
+    }
+  });
+
+  // Admin: Get extraction status
+  app.get("/api/admin/optimizer-scans/:id/extraction-status", authenticateAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      
+      const scan = await storage.getOptimizerScan(id);
+      if (!scan) {
+        return res.status(404).json({ message: "Optimizer scan not found" });
+      }
+      
+      res.json({
+        status: scan.extractionStatus || 'pending',
+        error: scan.extractionError,
+        startedAt: scan.extractionStartedAt,
+        completedAt: scan.extractionCompletedAt,
+        contactData: scan.extractionStatus === 'completed' ? {
+          name: scan.candidateName,
+          phone: scan.candidatePhone,
+          emails: scan.candidateEmails || [],
+          linkedin_url: scan.candidateLinkedinUrl,
+          original_resume_file: scan.originalResumeFile
+        } : null
+      });
+      
+    } catch (error: any) {
+      console.error("Get extraction status error:", error);
+      res.status(500).json({ 
+        message: "Failed to get extraction status",
         error: error.message 
       });
     }
