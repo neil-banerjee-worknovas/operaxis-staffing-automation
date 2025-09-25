@@ -241,7 +241,7 @@ export default function AdminAIOptimizer() {
   // Fetch real optimizer scans data
   const { data: scans, isLoading, isError } = useQuery<OptimizerScan[]>({
     queryKey: ["/api/admin/optimizer-scans"],
-    refetchInterval: 30 * 1000, // Refresh every 30 seconds to track background extraction
+    refetchInterval: 5 * 1000, // Refresh every 5 seconds for faster status updates
     retry: 3,
     retryDelay: 2000,
   });

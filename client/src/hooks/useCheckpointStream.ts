@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 export interface CheckpointStep {
   index: number;
@@ -36,6 +37,7 @@ const LOADING_STEPS = [
 ];
 
 export function useCheckpointStream(rid: string): CheckpointStreamData {
+  const queryClient = useQueryClient();
   const [steps, setSteps] = useState<CheckpointStep[]>(() => 
     LOADING_STEPS.map((label, index) => ({
       index,
@@ -93,6 +95,9 @@ export function useCheckpointStream(rid: string): CheckpointStreamData {
         setEnhancedResult(data);
         setIsComplete(true);
         setPercent(100);
+        
+        // Immediately invalidate admin optimizer scans cache for instant status updates
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/optimizer-scans"] });
       } catch (error) {
         console.error('Failed to parse result event:', error);
       }
