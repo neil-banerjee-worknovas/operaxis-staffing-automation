@@ -501,14 +501,14 @@ async function adminLogin(req: any, res: any) {
     res.cookie('admin_session', token, {
       httpOnly: true,
       secure: false, // Allow HTTP in development
-      sameSite: 'none', // Most permissive for Replit iframe
+      sameSite: 'lax', // Works without secure flag, good for our use case
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
     
     res.cookie('csrf_token', csrfToken, {
       httpOnly: false, // Allow JavaScript access for CSRF header
       secure: false, // Allow HTTP in development  
-      sameSite: 'none', // Most permissive for Replit iframe
+      sameSite: 'lax', // Works without secure flag
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
 
