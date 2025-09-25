@@ -11,8 +11,8 @@ export async function initializeProductionDatabase(): Promise<void> {
   // Detect production environment using multiple indicators
   const isProduction = process.env.REPLIT_DEPLOYMENT === "1" || 
                        process.env.NODE_ENV === "production" ||
-                       process.env.DATABASE_URL?.includes("neon.tech") ||
-                       !process.env.DATABASE_URL?.includes("localhost");
+                       (process.env.DATABASE_URL?.includes("neon.tech")) ||
+                       (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("localhost"));
   
   const environment = isProduction ? "Production" : "Development";
   console.log(`🔍 Environment detected: ${environment}`);
