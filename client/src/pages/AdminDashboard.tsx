@@ -19,8 +19,7 @@ import {
   X,
   CreditCard,
   Shield,
-  Clock,
-  AlertTriangle
+  Clock
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -107,7 +106,6 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
     { name: "Overview", href: "/admin", icon: BarChart3 },
     { name: "Enrollments", href: "/admin/enrollments", icon: Users },
     { name: "Jobs", href: "/admin/jobs", icon: Briefcase },
-    { name: "Urgent Hiring", href: "/admin/urgent-hiring", icon: AlertTriangle },
     { name: "AI CareerCatalyst", href: "/admin/ai-optimizer", icon: Brain },
     { name: "Contacts", href: "/admin/contacts", icon: Mail },
     { name: "Billing", href: "/admin/billing", icon: CreditCard },

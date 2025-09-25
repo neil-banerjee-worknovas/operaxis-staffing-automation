@@ -45,7 +45,6 @@ const AdminBilling = lazy(() => import("@/pages/AdminBilling"));
 const AdminSecurity = lazy(() => import("@/pages/AdminSecurity"));
 const AdminAnalytics = lazy(() => import("@/pages/AdminAnalytics"));
 const AdminJobApplications = lazy(() => import("@/pages/AdminJobApplications"));
-const AdminUrgentHiring = lazy(() => import("@/pages/AdminUrgentHiring"));
 
 // Loading component
 const PageLoader = () => (
@@ -155,13 +154,6 @@ function Router() {
             {() => (
               <AdminProtectedRoute>
                 <AdminJobApplications />
-              </AdminProtectedRoute>
-            )}
-          </Route>
-          <Route path="/admin/urgent-hiring">
-            {() => (
-              <AdminProtectedRoute>
-                <AdminUrgentHiring />
               </AdminProtectedRoute>
             )}
           </Route>
