@@ -3021,6 +3021,105 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     }
   });
 
+  // Public: Submit job application with resume upload
+  app.post("/api/job-applications", upload.single('resume'), async (req, res) => {
+    try {
+      const { 
+        jobId, 
+        firstName, 
+        lastName, 
+        email, 
+        phone,
+        coverLetter,
+        linkedinUrl,
+        portfolioUrl,
+        yearsExperience,
+        currentSalary,
+        expectedSalary,
+        availabilityDate
+      } = req.body;
+
+      // Validate required fields
+      if (!jobId || !firstName || !lastName || !email || !phone || !coverLetter || !expectedSalary || !availabilityDate) {
+        return res.status(400).json({ 
+          message: "Missing required fields" 
+        });
+      }
+
+      // Check if job exists
+      const job = await storage.getJobById(jobId);
+      if (!job) {
+        return res.status(404).json({ 
+          message: "Job not found" 
+        });
+      }
+
+      let resumeUrl = null;
+      
+      // Handle resume file upload if provided
+      if (req.file) {
+        try {
+          // Save file to a persistent location (you might want to use cloud storage)
+          const fs = require('fs').promises;
+          const path = require('path');
+          
+          // Create uploads directory if it doesn't exist
+          const uploadsDir = path.join(process.cwd(), 'uploads', 'resumes');
+          await fs.mkdir(uploadsDir, { recursive: true });
+          
+          // Generate unique filename
+          const filename = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}-${req.file.originalname}`;
+          const filepath = path.join(uploadsDir, filename);
+          
+          // Save file
+          await fs.writeFile(filepath, req.file.buffer);
+          resumeUrl = `/uploads/resumes/${filename}`;
+          
+          console.log(`Resume uploaded: ${resumeUrl}`);
+        } catch (uploadError) {
+          console.error("Error saving resume file:", uploadError);
+          return res.status(500).json({ 
+            message: "Failed to save resume file" 
+          });
+        }
+      }
+
+      // Create application data
+      const applicationData = {
+        jobId,
+        firstName,
+        lastName,
+        email,
+        phone,
+        resumeUrl,
+        coverLetter,
+        linkedinUrl: linkedinUrl || null,
+        portfolioUrl: portfolioUrl || null,
+        yearsExperience: parseInt(yearsExperience) || 0,
+        currentSalary: currentSalary || null,
+        expectedSalary,
+        availabilityDate: new Date(availabilityDate),
+        status: 'submitted'
+      };
+
+      // Create the application
+      const application = await storage.createJobApplication(applicationData);
+      
+      console.log(`New job application submitted: ${application.id} for job ${jobId}`);
+      
+      res.status(201).json({
+        message: "Application submitted successfully",
+        applicationId: application.id
+      });
+      
+    } catch (error: any) {
+      console.error("Error submitting job application:", error);
+      res.status(500).json({ 
+        message: "Failed to submit application. Please try again." 
+      });
+    }
+  });
+
   // Admin: Get job applications
   app.get("/api/admin/job-applications", async (req, res) => {
     try {

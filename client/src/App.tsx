@@ -20,6 +20,7 @@ const CareerAdvisoryCheckout = lazy(() => import("@/pages/CareerAdvisoryCheckout
 const CareerAdvisorySuccessFee = lazy(() => import("@/pages/CareerAdvisorySuccessFee"));
 const CaseStudies = lazy(() => import("@/pages/CaseStudies"));
 const Jobs = lazy(() => import("@/pages/Jobs"));
+const JobApplication = lazy(() => import("@/pages/JobApplication"));
 const About = lazy(() => import("@/pages/About"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const Privacy = lazy(() => import("@/pages/PrivacyPolicy"));
@@ -43,6 +44,7 @@ const AdminActivity = lazy(() => import("@/pages/AdminActivity"));
 const AdminBilling = lazy(() => import("@/pages/AdminBilling"));
 const AdminSecurity = lazy(() => import("@/pages/AdminSecurity"));
 const AdminAnalytics = lazy(() => import("@/pages/AdminAnalytics"));
+const AdminJobApplications = lazy(() => import("@/pages/AdminJobApplications"));
 
 // Loading component
 const PageLoader = () => (
@@ -69,6 +71,7 @@ function Router() {
           <Route path="/career-advisory/success-fee" component={CareerAdvisorySuccessFee} />
           <Route path="/case-studies" component={CaseStudies} />
           <Route path="/jobs" component={Jobs} />
+          <Route path="/jobs/:jobId/apply" component={JobApplication} />
           <Route path="/about" component={About} />
           <Route path="/contact" component={Contact} />
           <Route path="/legal/privacy" component={Privacy} />
@@ -144,6 +147,13 @@ function Router() {
             {() => (
               <AdminProtectedRoute>
                 <AdminAnalytics />
+              </AdminProtectedRoute>
+            )}
+          </Route>
+          <Route path="/admin/job-applications">
+            {() => (
+              <AdminProtectedRoute>
+                <AdminJobApplications />
               </AdminProtectedRoute>
             )}
           </Route>

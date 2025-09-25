@@ -236,9 +236,11 @@ export default function Jobs() {
                                 <span className="text-muted-foreground">{getTypeLabel(job.type)}</span>
                                 <span className="font-semibold text-primary">{job.salaryRange}</span>
                               </div>
-                              <Button className="w-full bg-amber text-white hover:bg-amber/90" data-testid={`button-apply-${job.id}`}>
-                                Apply Now
-                              </Button>
+                              <Link href={`/jobs/${job.id}/apply`}>
+                                <Button className="w-full bg-amber text-white hover:bg-amber/90" data-testid={`button-apply-${job.id}`}>
+                                  Apply Now
+                                </Button>
+                              </Link>
                             </div>
                           </CardContent>
                         </Card>
@@ -436,10 +438,12 @@ export default function Jobs() {
                                 <Separator />
 
                                 <div className="space-y-2">
-                                  <Button className="w-full bg-primary text-primary-foreground" data-testid={`button-apply-job-${job.id}`}>
-                                    Apply Now
-                                    <ArrowRight className="w-4 h-4 ml-2" />
-                                  </Button>
+                                  <Link href={`/jobs/${job.id}/apply`}>
+                                    <Button className="w-full bg-primary text-primary-foreground" data-testid={`button-apply-job-${job.id}`}>
+                                      Apply Now
+                                      <ArrowRight className="w-4 h-4 ml-2" />
+                                    </Button>
+                                  </Link>
                                   <Button variant="secondary" className="w-full" data-testid={`button-save-job-${job.id}`}>
                                     Save Job
                                   </Button>

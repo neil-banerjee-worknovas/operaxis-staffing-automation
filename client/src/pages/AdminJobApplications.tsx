@@ -1,0 +1,493 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import { Link } from "wouter";
+import { 
+  Users, 
+  Search, 
+  Filter, 
+  MoreHorizontal,
+  Mail,
+  Phone,
+  FileText,
+  Calendar,
+  ArrowLeft,
+  CheckCircle,
+  Clock,
+  AlertTriangle,
+  Eye,
+  Download,
+  Building2
+} from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+
+interface JobApplication {
+  id: string;
+  jobId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  resumeUrl?: string;
+  coverLetter?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  yearsExperience?: number;
+  currentSalary?: string;
+  expectedSalary?: string;
+  availabilityDate?: Date;
+  status: string;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface Job {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  type: string;
+}
+
+const statusColors = {
+  submitted: "bg-blue-100 text-blue-800",
+  reviewing: "bg-yellow-100 text-yellow-800", 
+  interviewing: "bg-purple-100 text-purple-800",
+  rejected: "bg-red-100 text-red-800",
+  hired: "bg-green-100 text-green-800"
+};
+
+const statusIcons = {
+  submitted: Clock,
+  reviewing: Eye,
+  interviewing: Users,
+  rejected: AlertTriangle,
+  hired: CheckCircle
+};
+
+const ApplicationDetailsDialog = ({ application, job }: { application: JobApplication; job?: Job }) => {
+  const { toast } = useToast();
+
+  const updateApplicationMutation = useMutation({
+    mutationFn: async (data: { status: string; notes?: string }) => {
+      const response = await apiRequest("PATCH", `/api/admin/job-applications/${application.id}`, data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/job-applications"] });
+      toast({
+        title: "Application Updated",
+        description: "Status updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Update Failed",
+        description: error.message || "Failed to update application",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleStatusUpdate = (newStatus: string) => {
+    updateApplicationMutation.mutate({ status: newStatus });
+  };
+
+  return (
+    <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+      <DialogHeader>
+        <DialogTitle>
+          {application.firstName} {application.lastName}
+        </DialogTitle>
+        <DialogDescription>
+          Application for {job?.title || 'Unknown Position'} at {job?.company || 'Unknown Company'}
+        </DialogDescription>
+      </DialogHeader>
+      
+      <div className="space-y-6">
+        {/* Contact Information */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h4 className="font-semibold mb-2 flex items-center gap-2">
+              <Mail className="w-4 h-4" />
+              Contact Information
+            </h4>
+            <div className="space-y-2 text-sm">
+              <div>
+                <span className="font-medium">Email:</span>
+                <a href={`mailto:${application.email}`} className="text-blue-600 hover:underline ml-2">
+                  {application.email}
+                </a>
+              </div>
+              {application.phone && (
+                <div>
+                  <span className="font-medium">Phone:</span>
+                  <a href={`tel:${application.phone}`} className="text-blue-600 hover:underline ml-2">
+                    {application.phone}
+                  </a>
+                </div>
+              )}
+              {application.linkedinUrl && (
+                <div>
+                  <span className="font-medium">LinkedIn:</span>
+                  <a href={application.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-2">
+                    View Profile
+                  </a>
+                </div>
+              )}
+              {application.portfolioUrl && (
+                <div>
+                  <span className="font-medium">Portfolio:</span>
+                  <a href={application.portfolioUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-2">
+                    View Portfolio
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="font-semibold mb-2 flex items-center gap-2">
+              <Building2 className="w-4 h-4" />
+              Experience & Salary
+            </h4>
+            <div className="space-y-2 text-sm">
+              {application.yearsExperience !== undefined && (
+                <div>
+                  <span className="font-medium">Experience:</span>
+                  <span className="ml-2">{application.yearsExperience} years</span>
+                </div>
+              )}
+              {application.currentSalary && (
+                <div>
+                  <span className="font-medium">Current Salary:</span>
+                  <span className="ml-2">${application.currentSalary}</span>
+                </div>
+              )}
+              {application.expectedSalary && (
+                <div>
+                  <span className="font-medium">Expected Salary:</span>
+                  <span className="ml-2">${application.expectedSalary}</span>
+                </div>
+              )}
+              {application.availabilityDate && (
+                <div>
+                  <span className="font-medium">Available:</span>
+                  <span className="ml-2">
+                    {new Date(application.availabilityDate).toLocaleDateString()}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Resume */}
+        {application.resumeUrl && (
+          <div>
+            <h4 className="font-semibold mb-2 flex items-center gap-2">
+              <FileText className="w-4 h-4" />
+              Resume
+            </h4>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => window.open(application.resumeUrl, '_blank')}
+              className="flex items-center gap-2"
+            >
+              <Download className="w-4 h-4" />
+              Download Resume
+            </Button>
+          </div>
+        )}
+
+        {/* Cover Letter */}
+        {application.coverLetter && (
+          <div>
+            <h4 className="font-semibold mb-2">Cover Letter</h4>
+            <div className="bg-gray-50 p-4 rounded-lg text-sm whitespace-pre-wrap">
+              {application.coverLetter}
+            </div>
+          </div>
+        )}
+
+        {/* Status Management */}
+        <div>
+          <h4 className="font-semibold mb-3">Application Status</h4>
+          <div className="flex flex-wrap gap-2">
+            {Object.keys(statusColors).map((status) => {
+              const StatusIcon = statusIcons[status as keyof typeof statusIcons];
+              const isCurrentStatus = application.status === status;
+              
+              return (
+                <Button
+                  key={status}
+                  variant={isCurrentStatus ? "primary" : "secondary"}
+                  size="sm"
+                  onClick={() => !isCurrentStatus && handleStatusUpdate(status)}
+                  disabled={updateApplicationMutation.isPending || isCurrentStatus}
+                  className={`flex items-center gap-2 ${isCurrentStatus ? 'bg-primary' : ''}`}
+                >
+                  <StatusIcon className="w-4 h-4" />
+                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                </Button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Application Dates */}
+        <div className="pt-4 border-t text-sm text-gray-500">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <span className="font-medium">Applied:</span>
+              <span className="ml-2">{new Date(application.createdAt).toLocaleString()}</span>
+            </div>
+            <div>
+              <span className="font-medium">Last Updated:</span>
+              <span className="ml-2">{new Date(application.updatedAt).toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </DialogContent>
+  );
+};
+
+export default function AdminJobApplications() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState<string>("");
+  const [selectedJobId, setSelectedJobId] = useState<string>("");
+
+  const { data: applications = [], isLoading: isLoadingApplications } = useQuery<JobApplication[]>({
+    queryKey: ["/api/admin/job-applications"],
+  });
+
+  const { data: jobs = [] } = useQuery<Job[]>({
+    queryKey: ["/api/admin/jobs"],
+  });
+
+  const filteredApplications = applications.filter(app => {
+    const matchesSearch = 
+      app.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      app.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      app.email.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = selectedStatus === "" || app.status === selectedStatus;
+    const matchesJob = selectedJobId === "" || app.jobId === selectedJobId;
+    
+    return matchesSearch && matchesStatus && matchesJob;
+  });
+
+  const getJobById = (jobId: string) => jobs.find(job => job.id === jobId);
+
+  const statusCount = applications.reduce((acc: any, app) => {
+    acc[app.status] = (acc[app.status] || 0) + 1;
+    return acc;
+  }, {});
+
+  if (isLoadingApplications) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <Link href="/admin">
+            <Button variant="ghost" size="sm" className="mb-2">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Dashboard
+            </Button>
+          </Link>
+          <h1 className="text-3xl font-bold text-navy">Job Applications</h1>
+          <p className="text-muted-foreground">
+            Manage and review job applications from candidates
+          </p>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+        {Object.entries(statusCount).map(([status, count]) => {
+          const StatusIcon = statusIcons[status as keyof typeof statusIcons];
+          return (
+            <Card key={status}>
+              <CardContent className="flex items-center p-6">
+                <StatusIcon className="h-8 w-8 text-muted-foreground" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-muted-foreground">
+                    {status.charAt(0).toUpperCase() + status.slice(1)}
+                  </p>
+                  <p className="text-2xl font-bold">{count as number}</p>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Search and Filters */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Filter className="w-5 h-5" />
+            Filters
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder="Search applicants..."
+                className="pl-10"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                data-testid="search-applications"
+              />
+            </div>
+
+            <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+              <SelectTrigger data-testid="filter-status">
+                <SelectValue placeholder="All Statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Statuses</SelectItem>
+                {Object.keys(statusColors).map((status) => (
+                  <SelectItem key={status} value={status}>
+                    {status.charAt(0).toUpperCase() + status.slice(1)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={selectedJobId} onValueChange={setSelectedJobId}>
+              <SelectTrigger data-testid="filter-job">
+                <SelectValue placeholder="All Jobs" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Jobs</SelectItem>
+                {jobs.map((job) => (
+                  <SelectItem key={job.id} value={job.id}>
+                    {job.title} - {job.company}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Button 
+              variant="secondary" 
+              onClick={() => {
+                setSearchTerm("");
+                setSelectedStatus("");
+                setSelectedJobId("");
+              }}
+              data-testid="button-clear-filters"
+            >
+              Clear Filters
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Applications Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center justify-between">
+            <span>Applications ({filteredApplications.length})</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {filteredApplications.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <Users className="w-12 h-12 mx-auto mb-2 opacity-50" />
+              <p>No applications found matching your criteria</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Applicant</TableHead>
+                  <TableHead>Position</TableHead>
+                  <TableHead>Experience</TableHead>
+                  <TableHead>Expected Salary</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Applied</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredApplications.map((application) => {
+                  const job = getJobById(application.jobId);
+                  const StatusIcon = statusIcons[application.status as keyof typeof statusIcons];
+                  
+                  return (
+                    <TableRow key={application.id} data-testid={`application-${application.id}`}>
+                      <TableCell>
+                        <div>
+                          <div className="font-medium">
+                            {application.firstName} {application.lastName}
+                          </div>
+                          <div className="text-sm text-muted-foreground">{application.email}</div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <div className="font-medium">{job?.title || 'Unknown Position'}</div>
+                          <div className="text-sm text-muted-foreground">{job?.company}</div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {application.yearsExperience !== undefined ? `${application.yearsExperience} years` : '-'}
+                      </TableCell>
+                      <TableCell>
+                        {application.expectedSalary ? `$${application.expectedSalary}` : '-'}
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={statusColors[application.status as keyof typeof statusColors]}>
+                          <StatusIcon className="w-3 h-3 mr-1" />
+                          {application.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-sm">
+                          {new Date(application.createdAt).toLocaleDateString()}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="ghost" size="sm" data-testid={`view-application-${application.id}`}>
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                          </DialogTrigger>
+                          <ApplicationDetailsDialog application={application} job={job} />
+                        </Dialog>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
