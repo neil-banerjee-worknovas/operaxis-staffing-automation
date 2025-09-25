@@ -229,7 +229,11 @@ const upload = multer({
     fileSize: 10 * 1024 * 1024, // 10MB limit
   },
   fileFilter: (req, file, cb) => {
-    const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+    const allowedTypes = [
+      'application/pdf', 
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain'
+    ];
     if (allowedTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
@@ -3089,6 +3093,8 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
           const fs = require('fs').promises;
           const path = require('path');
           
+          console.log(`Processing file upload: ${req.file.originalname}, size: ${req.file.size}, type: ${req.file.mimetype}`);
+          
           // Create uploads directory if it doesn't exist
           const uploadsDir = path.join(process.cwd(), 'uploads', 'resumes');
           await fs.mkdir(uploadsDir, { recursive: true });
@@ -3097,15 +3103,22 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
           const filename = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}-${req.file.originalname}`;
           const filepath = path.join(uploadsDir, filename);
           
+          console.log(`Saving file to: ${filepath}`);
+          
           // Save file
           await fs.writeFile(filepath, req.file.buffer);
           resumeUrl = `/uploads/resumes/${filename}`;
           
-          console.log(`Resume uploaded: ${resumeUrl}`);
+          console.log(`Resume uploaded successfully: ${resumeUrl}`);
         } catch (uploadError) {
           console.error("Error saving resume file:", uploadError);
+          console.error("Upload error details:", {
+            name: uploadError.name,
+            message: uploadError.message,
+            stack: uploadError.stack
+          });
           return res.status(500).json({ 
-            message: "Failed to save resume file" 
+            message: "Failed to save resume file: " + uploadError.message
           });
         }
       }

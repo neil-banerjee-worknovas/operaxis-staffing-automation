@@ -126,13 +126,13 @@ export default function JobApplication() {
     const file = event.target.files?.[0];
     if (file) {
       // Validate file type and size
-      const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+      const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
       const maxSize = 5 * 1024 * 1024; // 5MB
       
       if (!validTypes.includes(file.type)) {
         toast({
           title: "Invalid File Type",
-          description: "Please upload a PDF or Word document",
+          description: "Please upload a PDF or DOCX document",
           variant: "destructive",
         });
         return;
