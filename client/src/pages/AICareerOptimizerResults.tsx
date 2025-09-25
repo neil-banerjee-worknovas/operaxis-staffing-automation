@@ -1197,7 +1197,7 @@ export default function AICareerOptimizerResults() {
             className="text-center mb-12"
           >
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              AI CareerOptimizer Result
+              AI CareerCatalyst Result
             </h1>
             
             {/* Conditional Content Based on Document Type */}
