@@ -2937,40 +2937,41 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
       }
       
-      // Extract contact information using OpenAI
-      const contactPrompt = `You are the Admin Contact Extractor running inside the CareerOptimizer console.
-Return only trusted, structured contact data from the candidate's ORIGINAL resume.
+      // Truncate text to stay under token limits (keep first ~6000 chars for contact info)
+      const maxTextLength = 6000;
+      const truncatedText = scan.extractedText.length > maxTextLength 
+        ? scan.extractedText.substring(0, maxTextLength) + "\n[...resume truncated for contact extraction...]"
+        : scan.extractedText;
+      
+      // Extract contact information using OpenAI with optimized prompt
+      const contactPrompt = `Extract contact information from this resume text. Return only what you find.
 
-Parse contact details ONLY from the resume text:
-- name: Full candidate name, as written.
-- phone: Normalize to E.164 when possible (e.g., +1XXXXXXXXXX). If unclear, return null.
-- emails: All distinct emails found (lowercase, deduplicated). If none, return [].
-- linkedin_url: A valid LinkedIn profile link if present; prefer the canonical form
-  https://www.linkedin.com/in/<handle> (rewrite vanity/redirected forms to canonical if possible).
-  If LinkedIn is absent, return null.
-
-Do NOT hallucinate. If a field is missing in the text, return null (or [] for emails).
+Contact details to find:
+- name: Full candidate name
+- phone: Phone number (normalize to +1XXXXXXXXXX if US)
+- emails: All email addresses found  
+- linkedin_url: LinkedIn profile URL if present
 
 Resume Text:
 """
-${scan.extractedText}
+${truncatedText}
 """
 
-Output STRICT JSON (no commentary, no extra fields), matching this schema:
+Respond with JSON only:
 {
-  "name": "<string or null>",
-  "phone": "<E.164 phone or null>",
-  "emails": ["<email1>", "<email2>", "..."],
-  "linkedin_url": "<https://www.linkedin.com/in/... or null>",
+  "name": "<name or null>",
+  "phone": "<phone or null>",
+  "emails": ["<emails array>"],
+  "linkedin_url": "<url or null>",
   "original_resume_file": "file://uploads/${scan.filename}"
 }`;
 
       const response = await openai.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-3.5-turbo", // Faster, higher TPM limits
         messages: [
           {
             role: "system",
-            content: "You are an expert contact extractor. Always respond with valid JSON only."
+            content: "Extract contact info from resumes. Return valid JSON only."
           },
           {
             role: "user",
@@ -2978,7 +2979,7 @@ Output STRICT JSON (no commentary, no extra fields), matching this schema:
           }
         ],
         temperature: 0.1,
-        max_tokens: 500
+        max_tokens: 300 // Reduced for efficiency
       });
       
       const contactData = JSON.parse(response.choices[0]?.message?.content || '{}');
