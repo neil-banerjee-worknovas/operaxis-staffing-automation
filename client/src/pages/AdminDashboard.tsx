@@ -415,6 +415,20 @@ export default function AdminDashboard() {
                   </CardContent>
                 </Card>
               </Link>
+
+              <Link href="/admin/job-applications">
+                <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                  <CardHeader className="flex flex-row items-center space-y-0 pb-2">
+                    <Users className="h-5 w-5 text-primary" />
+                  </CardHeader>
+                  <CardContent>
+                    <CardTitle className="text-base">Job Applications</CardTitle>
+                    <CardDescription>
+                      Manage and review job applications from candidates
+                    </CardDescription>
+                  </CardContent>
+                </Card>
+              </Link>
             </div>
 
             {/* Enrollment Status Breakdown */}
