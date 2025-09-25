@@ -185,22 +185,24 @@ export default function Candidates() {
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
                 >
-                  <Card className="h-full">
-                    <CardHeader>
-                      <CardTitle>{path.title}</CardTitle>
-                      <Badge variant="secondary">{path.avgSalary}</Badge>
-                    </CardHeader>
-                    <CardContent>
-                      <ul className="space-y-2">
-                        {path.roles.map((role) => (
-                          <li key={role} className="flex items-center gap-2">
-                            <CheckCircle className="w-4 h-4 text-primary" />
-                            <span className="text-sm">{role}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </CardContent>
-                  </Card>
+                  <Link href="/jobs">
+                    <Card className="h-full cursor-pointer hover:shadow-lg transition-shadow duration-200">
+                      <CardHeader>
+                        <CardTitle>{path.title}</CardTitle>
+                        <Badge variant="secondary">{path.avgSalary}</Badge>
+                      </CardHeader>
+                      <CardContent>
+                        <ul className="space-y-2">
+                          {path.roles.map((role) => (
+                            <li key={role} className="flex items-center gap-2">
+                              <CheckCircle className="w-4 h-4 text-primary" />
+                              <span className="text-sm">{role}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
+                  </Link>
                 </motion.div>
               ))}
             </div>
