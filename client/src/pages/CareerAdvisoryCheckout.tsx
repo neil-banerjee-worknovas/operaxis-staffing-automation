@@ -255,6 +255,7 @@ export default function CareerAdvisoryCheckout() {
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [resumeId, setResumeId] = useState<string | null>(null);
+  const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
   const [successFee, setSuccessFee] = useState("15");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -371,9 +372,22 @@ export default function CareerAdvisoryCheckout() {
     { id: "success", title: "Success", completed: currentStep > 3, current: currentStep === 3 }
   ];
 
-  const nextStep = () => {
+  const nextStep = async () => {
     if (currentStep < steps.length - 1) {
-      setCurrentStep(currentStep + 1);
+      // Create enrollment when moving from step 1 (resume/form) to step 2 (checkout)
+      if (currentStep === 1) {
+        try {
+          const newEnrollmentId = await createInitialEnrollment();
+          if (newEnrollmentId) {
+            setCurrentStep(currentStep + 1);
+          }
+        } catch (error) {
+          // Error handling is done in createInitialEnrollment
+          return;
+        }
+      } else {
+        setCurrentStep(currentStep + 1);
+      }
     }
   };
 
@@ -435,6 +449,66 @@ export default function CareerAdvisoryCheckout() {
         description: error.message || "Failed to complete enrollment. Please contact support.",
         variant: "destructive",
       });
+    }
+  };
+
+  // Create initial enrollment before payment starts
+  const createInitialEnrollment = async () => {
+    try {
+      const formData = form.getValues();
+      
+      if (!selectedPlan) {
+        throw new Error("No plan selected");
+      }
+      
+      const response = await apiRequest("POST", "/api/create-initial-enrollment", {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        planId: selectedPlan.id,
+        successFee,
+        resumeId
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        setEnrollmentId(data.enrollmentId);
+        toast({
+          title: "Enrollment Created",
+          description: "Your enrollment has been created. Proceeding to payment...",
+        });
+        return data.enrollmentId;
+      } else {
+        throw new Error(data.message || "Failed to create enrollment");
+      }
+    } catch (error: any) {
+      console.error("Failed to create initial enrollment:", error);
+      toast({
+        title: "Enrollment Failed",
+        description: error.message || "Failed to create enrollment. Please try again.",
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  // Handle payment failure
+  const handlePaymentFailure = async (enrollmentId: string, error: any) => {
+    try {
+      await apiRequest("POST", "/api/update-enrollment-status", {
+        enrollmentId,
+        status: "payment_failed"
+      });
+      
+      toast({
+        title: "Payment Failed",
+        description: error.message || "Payment failed. Your enrollment has been saved with failed status.",
+        variant: "destructive",
+      });
+    } catch (updateError: any) {
+      console.error("Failed to update enrollment status:", updateError);
     }
   };
 
@@ -929,7 +1003,9 @@ export default function CareerAdvisoryCheckout() {
                             <StripeCheckoutWrapper 
                               plan={selectedPlan} 
                               successFee={successFee}
+                              enrollmentId={enrollmentId}
                               onSuccess={(paymentIntentId: string) => handlePaymentSuccess(paymentIntentId)}
+                              onFailure={handlePaymentFailure}
                             />
                           </CardContent>
                         </Card>

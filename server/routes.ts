@@ -2468,6 +2468,137 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     }
   });
 
+  // Create initial enrollment before payment (for tracking failed payments)
+  app.post("/api/create-initial-enrollment", async (req, res) => {
+    try {
+      const { 
+        firstName,
+        lastName,
+        email,
+        phone,
+        planId,
+        successFee,
+        resumeId
+      } = req.body;
+      
+      // Server-side price validation
+      const planPrices = {
+        "full": 1500,
+        "2x": 750, 
+        "3x": 500
+      };
+      
+      if (!planId || !planPrices[planId as keyof typeof planPrices]) {
+        return res.status(400).json({ message: "Invalid plan ID" });
+      }
+      
+      const amount = planPrices[planId as keyof typeof planPrices];
+      
+      // Create enrollment record with pending status
+      const enrollment = await storage.createCareerAdvisoryEnrollment({
+        firstName,
+        lastName,
+        email,
+        phone: phone || null,
+        planId,
+        successFee: successFee || "15",
+        resumeId: resumeId || null,
+        stripePaymentIntentId: null, // Will be set later when payment starts
+        totalAmount: amount.toString(),
+        paidAmount: "0",
+        paymentType: planId === "full" ? "full" : "installment",
+        status: "pending"
+      });
+      
+      res.json({ 
+        enrollmentId: enrollment.id,
+        message: "Initial enrollment created successfully"
+      });
+    } catch (error: any) {
+      console.error("Error creating initial enrollment:", error);
+      res.status(500).json({ 
+        message: "Error creating enrollment",
+        error: error.message 
+      });
+    }
+  });
+
+  // Update enrollment with payment intent ID
+  app.post("/api/update-enrollment-payment", async (req, res) => {
+    try {
+      const { enrollmentId, paymentIntentId } = req.body;
+      
+      if (!enrollmentId || !paymentIntentId) {
+        return res.status(400).json({ message: "Enrollment ID and Payment Intent ID required" });
+      }
+      
+      // Update enrollment with payment intent ID
+      const updatedEnrollment = await storage.updateCareerAdvisoryEnrollment(enrollmentId, {
+        stripePaymentIntentId: paymentIntentId,
+        status: "pending" // Keep as pending until payment completes
+      });
+      
+      if (!updatedEnrollment) {
+        return res.status(404).json({ message: "Enrollment not found" });
+      }
+      
+      res.json({ 
+        enrollmentId,
+        message: "Enrollment updated with payment intent"
+      });
+    } catch (error: any) {
+      console.error("Error updating enrollment payment:", error);
+      res.status(500).json({ 
+        message: "Error updating enrollment",
+        error: error.message 
+      });
+    }
+  });
+
+  // Update enrollment status after payment outcome
+  app.post("/api/update-enrollment-status", async (req, res) => {
+    try {
+      const { enrollmentId, status, paymentIntentId, paidAmount } = req.body;
+      
+      if (!enrollmentId || !status) {
+        return res.status(400).json({ message: "Enrollment ID and status required" });
+      }
+      
+      // Validate status
+      const validStatuses = ["pending", "confirmed", "active", "completed", "cancelled", "payment_failed"];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+      
+      // Update enrollment status
+      const updateData: any = { status };
+      if (paidAmount !== undefined) {
+        updateData.paidAmount = paidAmount.toString();
+      }
+      if (paymentIntentId) {
+        updateData.stripePaymentIntentId = paymentIntentId;
+      }
+      
+      const updatedEnrollment = await storage.updateCareerAdvisoryEnrollment(enrollmentId, updateData);
+      
+      if (!updatedEnrollment) {
+        return res.status(404).json({ message: "Enrollment not found" });
+      }
+      
+      res.json({ 
+        enrollmentId,
+        status,
+        message: "Enrollment status updated successfully"
+      });
+    } catch (error: any) {
+      console.error("Error updating enrollment status:", error);
+      res.status(500).json({ 
+        message: "Error updating enrollment status",
+        error: error.message 
+      });
+    }
+  });
+
   // Create enrollment after payment confirmation
   app.post("/api/create-enrollment", async (req, res) => {
     try {

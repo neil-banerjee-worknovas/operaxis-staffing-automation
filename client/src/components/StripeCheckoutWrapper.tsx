@@ -21,10 +21,12 @@ interface Plan {
 interface CheckoutFormProps {
   plan: Plan;
   successFee: string;
+  enrollmentId?: string;
   onSuccess: (paymentIntentId: string) => void;
+  onFailure?: (enrollmentId: string, error: any) => void;
 }
 
-const CheckoutForm = ({ plan, successFee, onSuccess }: CheckoutFormProps) => {
+const CheckoutForm = ({ plan, successFee, enrollmentId, onSuccess, onFailure }: CheckoutFormProps) => {
   const stripe = useStripe();
   const elements = useElements();
   const { toast } = useToast();
@@ -69,11 +71,16 @@ const CheckoutForm = ({ plan, successFee, onSuccess }: CheckoutFormProps) => {
         }
       }
 
-      toast({
-        title: errorTitle,
-        description: errorDescription,
-        variant: "destructive",
-      });
+      // Update enrollment status for failed payment
+      if (enrollmentId && onFailure) {
+        onFailure(enrollmentId, error);
+      } else {
+        toast({
+          title: errorTitle,
+          description: errorDescription,
+          variant: "destructive",
+        });
+      }
     } else if (paymentIntent && paymentIntent.status === 'succeeded') {
       onSuccess(paymentIntent.id);
       toast({

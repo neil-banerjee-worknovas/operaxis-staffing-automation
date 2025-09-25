@@ -204,11 +204,11 @@ export const careerAdvisoryEnrollments = pgTable("career_advisory_enrollments", 
   planId: text("plan_id").notNull(), // "full", "2x", "3x"
   successFee: text("success_fee").notNull().default("15"),
   resumeId: text("resume_id"),
-  stripePaymentIntentId: text("stripe_payment_intent_id").notNull(),
+  stripePaymentIntentId: text("stripe_payment_intent_id"), // Nullable - set after payment intent creation
   totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
-  paidAmount: decimal("paid_amount", { precision: 10, scale: 2 }).notNull(),
+  paidAmount: decimal("paid_amount", { precision: 10, scale: 2 }).default("0"),
   paymentType: text("payment_type").notNull(), // "full" or "installment"
-  status: text("status").notNull().default("pending"), // "pending", "confirmed", "active", "completed"
+  status: text("status").notNull().default("pending"), // "pending", "confirmed", "active", "completed", "cancelled", "payment_failed"
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
