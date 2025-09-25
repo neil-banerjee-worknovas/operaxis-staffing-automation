@@ -75,7 +75,7 @@ export default function About() {
       type: "Headquarters",
       description: "Strategic operations, client management, and executive leadership",
       icon: "primary",
-      established: "2019"
+      established: "2018"
     },
     {
       city: "Los Angeles, CA",
@@ -94,7 +94,7 @@ export default function About() {
   ];
 
   const milestones = [
-    { year: "2019", event: "Founded in Austin, TX", description: "Started with a vision to transform tech recruitment" },
+    { year: "2018", event: "Founded in Austin, TX", description: "Started with a vision to transform tech recruitment" },
     { year: "2020", event: "Expanded to India", description: "Opened development center in New Delhi" },
     { year: "2020", event: "Los Angeles Office", description: "Established West Coast presence for tech partnerships" },
     { year: "2022", event: "Career Advisory Launch", description: "Introduced comprehensive 180-day career program" },
