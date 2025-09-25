@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { 
   Briefcase, 
   Search, 
@@ -565,11 +565,13 @@ const JobDetailsDialog = ({ job, onEdit }: { job: Job, onEdit: (job: Job) => voi
             )}
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-muted-foreground" />
-              <Link href={`/admin/job-applications?jobId=${job.id}`} className="hover:underline">
-                <span className="cursor-pointer text-blue-600 hover:text-blue-800">
-                  {job.applicationCount || 0} applications
-                </span>
-              </Link>
+              <span 
+                className="cursor-pointer text-blue-600 hover:text-blue-800 hover:underline"
+                onClick={() => navigate(`/admin/job-applications?jobId=${job.id}`)}
+                data-testid={`view-applications-${job.id}`}
+              >
+                {job.applicationCount || 0} applications
+              </span>
             </div>
           </div>
         </div>
@@ -640,12 +642,15 @@ const JobDetailsDialog = ({ job, onEdit }: { job: Job, onEdit: (job: Job) => voi
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-sm text-muted-foreground">Recent Applications ({job.applications.length})</h3>
-              <Link href={`/admin/job-applications?jobId=${job.id}`}>
-                <Button variant="secondary" size="sm" data-testid={`view-all-applications-${job.id}`}>
-                  <Users className="w-4 h-4 mr-1" />
-                  View All Applications
-                </Button>
-              </Link>
+              <Button 
+                variant="secondary" 
+                size="sm" 
+                data-testid={`view-all-applications-${job.id}`}
+                onClick={() => navigate(`/admin/job-applications?jobId=${job.id}`)}
+              >
+                <Users className="w-4 h-4 mr-1" />
+                View All Applications
+              </Button>
             </div>
             <div className="space-y-3 max-h-48 overflow-y-auto">
               {job.applications.slice(0, 5).map((app) => (
@@ -681,11 +686,14 @@ const JobDetailsDialog = ({ job, onEdit }: { job: Job, onEdit: (job: Job) => voi
               ))}
               {job.applications.length > 5 && (
                 <div className="text-center pt-2">
-                  <Link href={`/admin/job-applications?jobId=${job.id}`}>
-                    <Button variant="ghost" size="sm" className="text-xs">
-                      View {job.applications.length - 5} more applications...
-                    </Button>
-                  </Link>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-xs"
+                    onClick={() => navigate(`/admin/job-applications?jobId=${job.id}`)}
+                  >
+                    View {job.applications.length - 5} more applications...
+                  </Button>
                 </div>
               )}
             </div>
@@ -702,6 +710,7 @@ export default function AdminJobs() {
   const [typeFilter, setTypeFilter] = useState("all");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | undefined>(undefined);
+  const [, navigate] = useLocation();
 
   const { data: jobs, isLoading } = useQuery<Job[]>({
     queryKey: ["/api/admin/jobs"],
@@ -774,15 +783,16 @@ export default function AdminJobs() {
               <div className="text-xs text-muted-foreground">Active Jobs</div>
             </CardContent>
           </Card>
-          <Link href="/admin/job-applications">
-            <Card className="text-center hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
-              <CardContent className="p-4">
-                <div className="text-2xl font-bold text-blue-600">{totalApplications}</div>
-                <div className="text-xs text-muted-foreground">Total Applications</div>
-                <div className="text-xs text-blue-600 mt-1">Click to view candidates</div>
-              </CardContent>
-            </Card>
-          </Link>
+          <Card 
+            className="text-center hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors"
+            onClick={() => navigate('/admin/job-applications')}
+          >
+            <CardContent className="p-4">
+              <div className="text-2xl font-bold text-blue-600">{totalApplications}</div>
+              <div className="text-xs text-muted-foreground">Total Applications</div>
+              <div className="text-xs text-blue-600 mt-1">Click to view candidates</div>
+            </CardContent>
+          </Card>
           <Card className="text-center">
             <CardContent className="p-4">
               <div className="text-2xl font-bold">
