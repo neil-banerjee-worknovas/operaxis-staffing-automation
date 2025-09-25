@@ -493,18 +493,18 @@ async function adminLogin(req: any, res: any) {
     // Generate CSRF token for double-submit cookie pattern
     const csrfToken = generateCSRFToken();
     
-    // Set secure cookies with proper development settings
+    // Set secure cookies with proper development settings for Replit
     res.cookie('admin_session', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax', // More permissive for development
+      secure: false, // Allow HTTP in development
+      sameSite: 'none', // Most permissive for Replit iframe
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
     
     res.cookie('csrf_token', csrfToken, {
       httpOnly: false, // Allow JavaScript access for CSRF header
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax', // More permissive for development
+      secure: false, // Allow HTTP in development  
+      sameSite: 'none', // Most permissive for Replit iframe
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     });
 
