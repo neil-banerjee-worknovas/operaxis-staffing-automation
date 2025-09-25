@@ -13,10 +13,10 @@ export default function Button({variant="primary", size="md", className="", ...p
     lg:"px-6 py-3.5 text-base"
   };
   const variants = {
-    primary:   "bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50",
-    secondary: "bg-white text-ink border border-line hover:bg-surface disabled:opacity-50",
-    ghost:     "bg-transparent text-ink hover:bg-black/5",
-    danger:    "bg-danger text-white hover:bg-rose-700"
+    primary: "bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50 shadow-md hover:shadow-lg",
+    secondary: "bg-white text-ink border border-line hover:bg-surface disabled:opacity-50 shadow-sm hover:shadow-md",
+    ghost: "bg-transparent text-ink hover:bg-brand-50 disabled:opacity-50",
+    danger: "bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
   } as const;
 
   return <button className={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...props} />;

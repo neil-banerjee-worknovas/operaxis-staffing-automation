@@ -64,6 +64,8 @@ export default function LogoCloud() {
                   <img 
                     src={logo.logo} 
                     alt={`${logo.name} logo`}
+                    width="128"
+                    height="48"
                     className="max-h-12 max-w-full object-contain"
                   />
                 ) : (
@@ -84,6 +86,8 @@ export default function LogoCloud() {
                   <img 
                     src={logo.logo} 
                     alt={`${logo.name} logo`}
+                    width="128"
+                    height="48"
                     className="max-h-12 max-w-full object-contain"
                   />
                 ) : (

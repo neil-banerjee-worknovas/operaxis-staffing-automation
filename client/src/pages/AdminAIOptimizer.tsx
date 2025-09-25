@@ -32,7 +32,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Progress } from "@/components/ui/progress";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 
 // Real data structure matching database schema
@@ -130,6 +130,9 @@ const ScanDetailsDialog = ({ scan }: { scan: OptimizerScan }) => {
           <Brain className="w-5 h-5 text-primary" />
           AI CareerCatalyst Scan: {scan.filename}
         </DialogTitle>
+        <DialogDescription>
+          View detailed analysis results and extracted information from this AI career optimization scan.
+        </DialogDescription>
       </DialogHeader>
       
       <div className="space-y-6">

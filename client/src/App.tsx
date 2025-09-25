@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import NotFound from "@/pages/not-found";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
 import AdminProtectedRoute from "@/components/auth/AdminProtectedRoute";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 // Lazy load pages for better performance
 const Home = lazy(() => import("@/pages/Home"));
@@ -155,6 +156,9 @@ function Router() {
 }
 
 function App() {
+  // Initialize analytics tracking
+  useAnalytics();
+
   return (
     <QueryClientProvider client={queryClient}>
       <AdminAuthProvider>

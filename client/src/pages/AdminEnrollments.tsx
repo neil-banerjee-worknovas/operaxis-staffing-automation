@@ -23,7 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -94,6 +94,9 @@ const EnrollmentDetailsDialog = ({ enrollment }: { enrollment: Enrollment }) => 
         <DialogTitle>
           {enrollment.firstName} {enrollment.lastName}
         </DialogTitle>
+        <DialogDescription>
+          View and manage enrollment details, status, and payment information.
+        </DialogDescription>
       </DialogHeader>
       
       <div className="space-y-6">

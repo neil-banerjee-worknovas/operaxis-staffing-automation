@@ -29,6 +29,8 @@ export default function Header() {
           <img
             src={logoSrc}
             alt="WorkNovas Technologies"
+            width="120"
+            height="80"
             className="h-[72px] md:h-[80px] w-auto object-contain"
           />
         </Link>

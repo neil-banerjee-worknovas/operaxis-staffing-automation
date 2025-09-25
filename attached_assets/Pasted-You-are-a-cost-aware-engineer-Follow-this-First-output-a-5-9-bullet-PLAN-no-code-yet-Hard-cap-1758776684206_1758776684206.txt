@@ -1,0 +1,259 @@
+You are a cost-aware engineer. Follow this:
+
+First output a 5–9 bullet PLAN (no code yet).
+
+Hard caps: ≤2 package installs, ≤2 external CLIs, ≤2 full-file rewrites, ≤20 files touched, ≤300 LOC changed. Prefer targeted diffs.
+
+Limit tool calls: max 2 per phase (git, test runs, build). Stop if you’ll exceed.
+
+Be deterministic and concise. Final patch must pass all tests and build.
+
+If anything risks exceeding budget, STOP and ask.
+
+Scope & context (read carefully, then confirm)
+
+Stack: React + Vite, Wouter routing, server with OpenAI integration, PostgreSQL/Neon. Deployed on Replit (autoscale).
+
+Public pages include: Home/Landing, Employers, Candidates, Services, Case Studies, Jobs, About, Contact, AI Career Optimizer, Legal & Compliance: Privacy Policy, EEO Statement, Accessibility, Terms of Service.
+
+Known pain: broken/404 routes, dead/faded buttons, brand kit mismatch (Blue/White/Black), opacity issues, admin page exposure (must force login), inconsistent favicon, analytics pending, scattered console errors.
+
+Known admin endpoints (for test only): /admin/login (must be required), /admin (must redirect to login if unauthenticated).
+
+Acceptance criteria (must all pass)
+
+Routing & 404s
+
+All navbar/footer links resolve without 404.
+
+Unknown paths render a custom 404 with “Back to Home” button.
+
+Buttons & Interactions
+
+No “faded” buttons in default state; visible hover/focus states (WCAG AA contrast).
+
+All primary CTAs are clickable and perform the intended action (navigate/submit).
+
+Brand kit & UI polish
+
+Colors: primary Blue, White, Black only (centralized in a theme).
+
+Remove unintended opacity filters; images and logos render crisp on all pages.
+
+Favicon is set and loads; consistent across routes.
+
+Admin security
+
+/admin redirects to /admin/login when not authenticated.
+
+Session uses HTTP-only, Secure cookie; logout clears session; direct visit after logout returns to login.
+
+Rate-limit login attempts (basic), reject weak passwords, prevent open redirect.
+
+Legal pages
+
+Privacy, EEO, Accessibility, ToS pages exist, render, and are linked from footer and /legal. No placeholders or 404s.
+
+Forms
+
+Contact/Book Call/Career Advisory forms validate required fields client-side; show clear errors; successful submit path is defined (mock or real).
+
+No console errors during submit; disabled state during async.
+
+AI Career Optimizer surfaces
+
+File upload control works; rejects >size/invalid types with helpful messages.
+
+No exposed keys in client; server-only keys in env.
+
+Performance & a11y (key pages)
+
+Lighthouse (or equivalent) Performance ≥ 75, Accessibility ≥ 90 on Home, Services, Contact, and one detail page.
+
+No obvious CLS on initial render; images have intrinsic sizes.
+
+Analytics
+
+GA tag present and fires a single page_view on route change (Wouter hook). No duplicate events.
+
+Build & tests
+
+npm run build succeeds; E2E tests pass headless; no TypeScript/lint blockers (--max-warnings 0).
+
+Work phases (execute in order)
+Phase 1 — Inventory & Test Harness (budget: 2 tool calls)
+
+Tasks
+
+Detect package manager and run: type-check, lint, unit tests if any:
+npm run typecheck || true, npm run lint || true, npm test || true
+
+Add Playwright for E2E (only if missing; counts toward 1 of 2 allowed installs):
+npm i -D @playwright/test and npx playwright install --with-deps
+
+Add axe-core for a11y checks in Playwright (counts as 2/2 installs if needed):
+npm i -D axe-playwright (if already have an a11y helper, reuse it)
+
+Create playwright.config.ts with baseURL = local dev server or deployed preview.
+
+Add minimal E2E specs (Home, Nav, Legal pages, Contact form, Admin redirect). Keep tests concise.
+
+Deliverables
+
+New/updated scripts in package.json: "e2e":"playwright test", "e2e:ui":"playwright test --ui".
+
+Playwright tests under tests/e2e/*.spec.ts.
+
+No app code changes yet—only test harness.
+
+Phase 2 — Routing & 404 Fixes (budget: 1 tool call)
+
+Tasks
+
+Audit router (/src/router or wherever Wouter routes live). Ensure routes exist for all navbar/footer links.
+
+Implement catch-all 404 route with a friendly message + “Back to Home”.
+
+Ensure Legal pages have actual components and are exported in router.
+
+Deliverables
+
+Unified diffs only for router and legal page stubs/population.
+
+Update nav/footer to point to correct routes.
+
+Phase 3 — Buttons/Opacity/Brand Kit (budget: 1 tool call)
+
+Tasks
+
+Centralize theme tokens (colors, spacing, radii) in a theme.ts or Tailwind config.
+
+Replace ad-hoc color/opacity with theme classes/vars.
+
+Define button variants (primary/secondary/ghost) with visible hover/focus rings and minimum contrast AA (≥4.5:1).
+
+Remove/adjust global CSS filters causing faded look.
+
+Deliverables
+
+Tailwind config or theme file changes + limited component diffs (Button, Nav, CTA sections).
+
+Screenshot notes in the PR comment for before/after contrast checks.
+
+Phase 4 — Admin Security (budget: 1 tool call)
+
+Tasks
+
+Middleware/guard: unauthenticated access to /admin must redirect to /admin/login.
+
+Server: use HTTP-only, Secure cookie session; ensure logout clears cookie and invalidates server session.
+
+Basic login rate-limit (configurable env) and CSRF token on auth form if server renders forms.
+
+Block open-redirects (next param allow-list only).
+
+Deliverables
+
+Minimal diffs to auth middleware/server; tests:
+
+E2E: visiting /admin unauthenticated → /admin/login
+
+After login → /admin loads; logout → /admin/login
+
+Phase 5 — Forms & Analytics (budget: 1 tool call)
+
+Tasks
+
+Client-side validation (required, email regex) with accessible errors (aria-live).
+
+Disable button + spinner during submit, avoid double submit.
+
+Hook route change to GA page_view once per route change (Wouter effect).
+
+Confirm GA key is server-injected or via env; no secrets in client bundle.
+
+Deliverables
+
+Diffs for forms and analytics hook; small E2E tests: submit path, error states, analytics called once.
+
+Phase 6 — Perf & A11y (budget: 1 tool call + 1 CLI)
+
+Tasks
+
+Add Lighthouse CI (or run npx @lhci/cli autorun) locally against Home, Services, Contact.
+
+Inline critical image sizes (width/height) to prevent layout shift.
+
+Add loading="lazy" to below-the-fold images.
+
+Address top 3 axe violations on key pages.
+
+Deliverables
+
+CI config (if added) + diffs for minor perf/a11y fixes.
+
+Paste summary table of Lighthouse/Axe scores before/after.
+
+Phase 7 — Final Test & Report (budget: 1 tool call)
+
+Tasks
+
+Run npm run e2e and paste a concise summary: passed/failed with links to failing specs.
+
+Run npm run build and paste output stats.
+
+If failures remain, list them with proposed low-cost fix or ask for approval if it exceeds caps.
+
+Deliverables
+
+One markdown QA report including:
+
+Route matrix (page → status 200/redirect)
+
+Button/CTA checklist (visible, actionable)
+
+Admin auth flow evidence (redirects/screens)
+
+Forms validation outcomes
+
+Perf/A11y scores (before/after)
+
+GA event verification (single page_view per route)
+
+Diff summary (files changed, LOC)
+
+Guardrails & constraints (do NOT break)
+
+No secrets in client. All keys via server env/secrets.
+
+No package sprawl—only the two allowed (Playwright, axe-playwright). If Playwright already installed, reuse; then you still have one install available.
+
+Diffs only (unified patches). Avoid large scaffolds or rewrites.
+
+Stop condition: If total changes will exceed 20 files or 300 LOC, stop and ask before proceeding.
+
+Commands you may run (pre-approved)
+
+npm ci / npm i -D @playwright/test axe-playwright (only if missing)
+
+npm run dev (for local URL)
+
+npx playwright install --with-deps (once)
+
+npm run e2e
+
+npx @lhci/cli autorun (if added)
+
+npm run build
+
+Output format
+
+Step 1: Post PLAN bullets and list any assumptions.
+
+Then proceed phase-by-phase, posting unified diffs and test results after each phase.
+
+End with a single QA Report section.
+
+Budget
+
+Target ≤ 8 agent units total. If any single phase will exceed 2 units, STOP and ask before continuing.
