@@ -3066,7 +3066,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
       } = req.body;
 
       // Validate required fields
-      if (!jobId || !firstName || !lastName || !email || !phone || !coverLetter || !expectedSalary || !availabilityDate) {
+      if (!jobId || !firstName || !lastName || !email || !phone || !expectedSalary || !availabilityDate) {
         return res.status(400).json({ 
           message: "Missing required fields" 
         });
@@ -3118,7 +3118,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
         email,
         phone,
         resumeUrl,
-        coverLetter,
+        coverLetter: coverLetter || null,
         linkedinUrl: linkedinUrl || null,
         portfolioUrl: portfolioUrl || null,
         yearsExperience: parseInt(yearsExperience) || 0,

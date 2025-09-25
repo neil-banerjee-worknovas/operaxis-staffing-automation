@@ -476,7 +476,11 @@ export default function JobApplication() {
                                   placeholder="75,000"
                                   className="pl-10"
                                   data-testid="input-current-salary"
-                                  {...field}
+                                  value={field.value || ""}
+                                  onChange={field.onChange}
+                                  onBlur={field.onBlur}
+                                  name={field.name}
+                                  disabled={field.disabled}
                                 />
                               </div>
                             </FormControl>
@@ -498,7 +502,11 @@ export default function JobApplication() {
                                   placeholder="85,000"
                                   className="pl-10"
                                   data-testid="input-expected-salary"
-                                  {...field}
+                                  value={field.value || ""}
+                                  onChange={field.onChange}
+                                  onBlur={field.onBlur}
+                                  name={field.name}
+                                  disabled={field.disabled}
                                 />
                               </div>
                             </FormControl>
