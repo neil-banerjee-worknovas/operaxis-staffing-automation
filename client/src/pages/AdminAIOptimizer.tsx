@@ -54,6 +54,11 @@ interface OptimizerScan {
   candidateEmails?: string[];
   candidateLinkedinUrl?: string | null;
   originalResumeFile?: string | null;
+  // Background extraction status tracking
+  extractionStatus?: 'pending' | 'processing' | 'completed' | 'failed';
+  extractionError?: string | null;
+  extractionStartedAt?: Date | null;
+  extractionCompletedAt?: Date | null;
 }
 
 // Helper functions for processing data
@@ -61,6 +66,26 @@ const getStatusFromScan = (scan: OptimizerScan): 'pending' | 'analyzing' | 'comp
   if (scan.enhancedText) return 'completed';
   if (scan.extractedText) return 'analyzing';
   return 'pending';
+};
+
+const getExtractionStatusDisplay = (scan: OptimizerScan): { status: string; color: string; icon: any } => {
+  // Honor backend extraction status regardless of extractedText presence
+  switch (scan.extractionStatus) {
+    case 'processing':
+      return { status: 'Extracting contacts...', color: 'text-blue-500', icon: Loader2 };
+    case 'completed':
+      return { status: 'Contact extracted', color: 'text-green-500', icon: CheckCircle };
+    case 'failed':
+      return { status: 'Extraction failed', color: 'text-red-500', icon: AlertTriangle };
+    case 'pending':
+      return { status: 'Queued for extraction', color: 'text-yellow-500', icon: Clock };
+    default:
+      // Fallback for scans without extraction status
+      if (!scan.extractedText) {
+        return { status: 'Awaiting text extraction', color: 'text-gray-500', icon: Clock };
+      }
+      return { status: 'Ready for extraction', color: 'text-yellow-500', icon: Clock };
+  }
 };
 
 const getDisplayScore = (score?: number): number => {
@@ -213,7 +238,7 @@ export default function AdminAIOptimizer() {
   // Fetch real optimizer scans data
   const { data: scans, isLoading, isError } = useQuery<OptimizerScan[]>({
     queryKey: ["/api/admin/optimizer-scans"],
-    refetchInterval: 2 * 60 * 1000, // Refresh every 2 minutes to reduce server load
+    refetchInterval: 30 * 1000, // Refresh every 30 seconds to track background extraction
     retry: 3,
     retryDelay: 2000,
   });
@@ -285,22 +310,8 @@ export default function AdminAIOptimizer() {
     extractContactMutation.mutate(scanId);
   };
 
-  // Auto-extract contact information for eligible scans
-  useEffect(() => {
-    if (scans && scans.length > 0) {
-      const scansNeedingExtraction = scans.filter(scan => 
-        scan.extractedText && 
-        !scan.candidateName && 
-        extractingContact !== scan.id
-      );
-      
-      // Auto-extract for the first eligible scan (one at a time to avoid overloading)
-      if (scansNeedingExtraction.length > 0 && !extractingContact) {
-        const scanToExtract = scansNeedingExtraction[0];
-        handleExtractContact(scanToExtract.id);
-      }
-    }
-  }, [scans, extractingContact]);
+  // Background extraction is now handled by the server
+  // Frontend just displays the status and allows manual extraction if needed
 
   // Handle loading and error states with fallback data
   if (isLoading && !scans) {
@@ -532,19 +543,23 @@ export default function AdminAIOptimizer() {
                             </div>
                           ) : (
                             <div className="flex items-center gap-1">
-                              {extractingContact === scan.id ? (
-                                <div className="flex items-center gap-1">
-                                  <Loader2 className="w-3 h-3 animate-spin text-blue-500" />
-                                  <span className="text-xs text-blue-500">Extracting...</span>
-                                </div>
-                              ) : scan.extractedText ? (
-                                <div className="flex items-center gap-1">
-                                  <User className="w-3 h-3 text-yellow-500" />
-                                  <span className="text-xs text-yellow-500">Auto-extracting</span>
-                                </div>
-                              ) : (
-                                <span className="text-xs text-muted-foreground">-</span>
-                              )}
+                              {(() => {
+                                const extractionDisplay = getExtractionStatusDisplay(scan);
+                                const IconComponent = extractionDisplay.icon;
+                                return (
+                                  <div className="flex items-center gap-1">
+                                    <IconComponent className={`w-3 h-3 ${extractionDisplay.icon === Loader2 ? 'animate-spin' : ''} ${extractionDisplay.color}`} />
+                                    <span className={`text-xs ${extractionDisplay.color}`}>
+                                      {extractionDisplay.status}
+                                    </span>
+                                    {scan.extractionError && (
+                                      <span className="text-xs text-red-500 ml-1" title={scan.extractionError}>
+                                        (Error)
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </div>
                           )}
                         </div>
@@ -627,11 +642,35 @@ export default function AdminAIOptimizer() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-2">
-                          <StatusIcon className="w-4 h-4" />
-                          <Badge className={statusColors[status]}>
-                            {status}
-                          </Badge>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-2">
+                            <StatusIcon className="w-4 h-4" />
+                            <Badge className={statusColors[status]}>
+                              {status}
+                            </Badge>
+                          </div>
+                          {/* Extraction Status - Show for all scans with extraction activity */}
+                          {!scan.candidateName && scan.extractionStatus && (
+                            <div className="text-xs flex items-center gap-1">
+                              {(() => {
+                                const extractionDisplay = getExtractionStatusDisplay(scan);
+                                const IconComponent = extractionDisplay.icon;
+                                return (
+                                  <>
+                                    <IconComponent className={`w-3 h-3 ${extractionDisplay.icon === Loader2 ? 'animate-spin' : ''} ${extractionDisplay.color}`} />
+                                    <span className={extractionDisplay.color}>
+                                      {extractionDisplay.status}
+                                    </span>
+                                    {scan.extractionError && (
+                                      <span className="text-red-500 ml-1" title={scan.extractionError}>
+                                        (Error)
+                                      </span>
+                                    )}
+                                  </>
+                                );
+                              })()} 
+                            </div>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -641,6 +680,23 @@ export default function AdminAIOptimizer() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center gap-1">
+                          {/* Manual Extract Button for failed, pending, or missing extractions */}
+                          {!scan.candidateName && (scan.extractionStatus === 'failed' || scan.extractionStatus === 'pending' || (scan.extractedText && scan.extractionStatus !== 'processing')) && (
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              data-testid={`extract-contact-${scan.id}`}
+                              onClick={() => handleExtractContact(scan.id)}
+                              disabled={extractingContact === scan.id}
+                              title={scan.extractionStatus === 'failed' ? 'Retry contact extraction' : 'Extract contact manually'}
+                            >
+                              {extractingContact === scan.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <User className="w-4 h-4" />
+                              )}
+                            </Button>
+                          )}
                           {scan.enhancedText && scan.paymentVerified && (
                             <Button 
                               variant="ghost" 
