@@ -128,6 +128,10 @@ Respond with JSON only:
   "original_resume_file": "file://uploads/${filename}"
 }`;
 
+  if (!openai) {
+    throw new Error('OpenAI client not initialized');
+  }
+  
   const response = await openai.chat.completions.create({
     model: "gpt-3.5-turbo", // Faster, higher TPM limits
     messages: [
@@ -585,9 +589,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         actor: req.adminUser.username,
         description: `Admin user ${req.adminUser.username} logged out`,
         metadata: {
-          sessionId: req.session?.id,
-          userAgent: req.headers['user-agent'],
-          ipAddress: req.ip
+          details: {
+            sessionId: req.session?.id,
+            userAgent: req.headers['user-agent'],
+            ipAddress: req.ip
+          }
         }
       });
       
@@ -1454,8 +1460,8 @@ Rules:
       }
       
       // Also keep file data in memory for immediate analysis (backward compatibility)
-      global.uploadedFiles = global.uploadedFiles || new Map();
-      global.uploadedFiles.set(optimizerScan.id, {
+      (global as any).uploadedFiles = (global as any).uploadedFiles || new Map();
+      (global as any).uploadedFiles.set(optimizerScan.id, {
         file,
         extractedText: null // Will be populated during analysis
       });
@@ -1474,7 +1480,7 @@ Rules:
       const { jobDescription } = req.body;
 
       // Get uploaded file data
-      const uploadData = global.uploadedFiles?.get(rid);
+      const uploadData = (global as any).uploadedFiles?.get(rid);
       if (!uploadData) {
         return res.status(404).json({ message: "Upload not found. Please upload file first." });
       }
@@ -1581,7 +1587,7 @@ Rules:
       emitProgress(rid, 16, "preparing_report", "done");
       
       // Clean up file data
-      global.uploadedFiles?.delete(rid);
+      (global as any).uploadedFiles?.delete(rid);
       
       console.log(`optimizer_scored: ${file.originalname} - overall: ${analysis.overall}`);
       res.json(analysisResult);
@@ -1709,10 +1715,12 @@ Rules:
 
       if (comprehensiveResult.success && comprehensiveResult.enhancedResume && comprehensiveResult.evaluation) {
         // Import enterprise enhancement system (NO SCORING)
-        const { ensureEnterpriseScore } = await import('./services/enterprisePdfGenerator.js');
+        const enterpriseModule = await import('./services/enterprisePdfGenerator.js');
+        const { ensureEnterpriseScore } = enterpriseModule;
         
         // Apply enterprise-grade enhancement with WorkNovas Technologies branding (NO SCORES)
-        const enterpriseEnhancement = await ensureEnterpriseScore(comprehensiveResult.finalText);
+        const finalText = comprehensiveResult.finalText || comprehensiveResult.enhancedResume || '';
+        const enterpriseEnhancement = await ensureEnterpriseScore(finalText);
         
         // Store the enterprise-enhanced resume in the database for download access (no score)
         await storage.storeEnhancedResume(rid, enterpriseEnhancement.enhancedText, 95); // Fixed high score for internal tracking only
