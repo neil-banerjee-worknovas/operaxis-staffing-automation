@@ -21,7 +21,6 @@ const jobApplicationSchema = z.object({
   lastName: z.string().min(2, "Last name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
   phone: z.string().min(10, "Please enter a valid phone number"),
-  coverLetter: z.string().min(50, "Cover letter must be at least 50 characters"),
   linkedinUrl: z.string().url("Please enter a valid LinkedIn URL").optional().or(z.literal("")),
   portfolioUrl: z.string().url("Please enter a valid portfolio URL").optional().or(z.literal("")),
   yearsExperience: z.coerce.number().min(0, "Years of experience must be 0 or greater").max(50, "Years of experience must be less than 50"),
@@ -62,7 +61,6 @@ export default function JobApplication() {
       lastName: "",
       email: "",
       phone: "",
-      coverLetter: "",
       linkedinUrl: "",
       portfolioUrl: "",
       yearsExperience: 0,
@@ -365,7 +363,7 @@ export default function JobApplication() {
                     <div>
                       <FormLabel>Resume *</FormLabel>
                       <div className="mt-2">
-                        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors">
+                        <div className="relative border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors cursor-pointer">
                           <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                           <div className="space-y-2">
                             <p className="text-sm text-gray-600">
@@ -383,32 +381,14 @@ export default function JobApplication() {
                             type="file"
                             accept=".pdf,.doc,.docx"
                             onChange={handleFileChange}
-                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                             data-testid="input-resume-upload"
                           />
                         </div>
                       </div>
                     </div>
 
-                    {/* Cover Letter */}
-                    <FormField
-                      control={form.control}
-                      name="coverLetter"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Cover Letter *</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="Tell us why you're interested in this position and how your experience makes you a great fit..."
-                              className="min-h-[120px]"
-                              data-testid="textarea-cover-letter"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                    
 
                     {/* Optional Fields */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
