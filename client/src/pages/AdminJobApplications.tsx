@@ -267,7 +267,7 @@ const ApplicationDetailsDialog = ({ application, job }: { application: JobApplic
 export default function AdminJobApplications() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<string>("");
-  const [selectedJobId, setSelectedJobId] = useState<string>("");
+  const [jobSearchTerm, setJobSearchTerm] = useState<string>("");
 
   const { data: applications = [], isLoading: isLoadingApplications } = useQuery<JobApplication[]>({
     queryKey: ["/api/admin/job-applications"],
@@ -277,6 +277,8 @@ export default function AdminJobApplications() {
     queryKey: ["/api/admin/jobs"],
   });
 
+  const getJobById = (jobId: string) => jobs.find(job => job.id === jobId);
+
   const filteredApplications = applications.filter(app => {
     const matchesSearch = 
       app.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -284,12 +286,17 @@ export default function AdminJobApplications() {
       app.email.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesStatus = selectedStatus === "" || app.status === selectedStatus;
-    const matchesJob = selectedJobId === "" || app.jobId === selectedJobId;
+    const job = getJobById(app.jobId);
+    const matchesJob = jobSearchTerm === "" || 
+      (job && (
+        job.title.toLowerCase().includes(jobSearchTerm.toLowerCase()) ||
+        job.company.toLowerCase().includes(jobSearchTerm.toLowerCase())
+      ));
     
     return matchesSearch && matchesStatus && matchesJob;
   });
 
-  const getJobById = (jobId: string) => jobs.find(job => job.id === jobId);
+
 
   const statusCount = applications.reduce((acc: any, app) => {
     acc[app.status] = (acc[app.status] || 0) + 1;
@@ -377,26 +384,19 @@ export default function AdminJobApplications() {
               </SelectContent>
             </Select>
 
-            <Select value={selectedJobId} onValueChange={setSelectedJobId}>
-              <SelectTrigger data-testid="filter-job">
-                <SelectValue placeholder="All Jobs" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">All Jobs</SelectItem>
-                {jobs.map((job) => (
-                  <SelectItem key={job.id} value={job.id}>
-                    {job.title} - {job.company}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Input
+              placeholder="Search jobs..."
+              value={jobSearchTerm}
+              onChange={(e) => setJobSearchTerm(e.target.value)}
+              data-testid="search-jobs"
+            />
 
             <Button 
               variant="secondary" 
               onClick={() => {
                 setSearchTerm("");
                 setSelectedStatus("");
-                setSelectedJobId("");
+                setJobSearchTerm("");
               }}
               data-testid="button-clear-filters"
             >
