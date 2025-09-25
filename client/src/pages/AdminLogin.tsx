@@ -112,10 +112,12 @@ export default function AdminLogin() {
         <Card className="shadow-lg">
           <CardHeader className="space-y-1 text-center">
             <Link href="/">
-              <div className="flex items-center justify-center space-x-2 mb-6">
-                <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">W</span>
-                </div>
+              <div className="flex items-center justify-center space-x-3 mb-6">
+                <img 
+                  src="/worknovas-logo.png" 
+                  alt="WorkNovas Technologies" 
+                  className="h-12 w-auto"
+                />
                 <span className="font-bold text-xl text-ink">WorkNovas Technologies</span>
               </div>
             </Link>
