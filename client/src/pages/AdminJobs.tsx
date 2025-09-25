@@ -40,10 +40,11 @@ interface JobApplication {
   lastName: string;
   email: string;
   phone?: string;
-  resumeFile?: string;
+  resumeUrl?: string;
   coverLetter?: string;
   status: string;
   appliedDate: Date;
+  createdAt: Date;
 }
 
 interface Job {
@@ -564,7 +565,11 @@ const JobDetailsDialog = ({ job, onEdit }: { job: Job, onEdit: (job: Job) => voi
             )}
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-muted-foreground" />
-              <span>{job.applicationCount || 0} applications</span>
+              <Link href={`/admin/job-applications?jobId=${job.id}`} className="hover:underline">
+                <span className="cursor-pointer text-blue-600 hover:text-blue-800">
+                  {job.applicationCount || 0} applications
+                </span>
+              </Link>
             </div>
           </div>
         </div>
@@ -633,19 +638,56 @@ const JobDetailsDialog = ({ job, onEdit }: { job: Job, onEdit: (job: Job) => voi
         {/* Applications */}
         {job.applications && job.applications.length > 0 && (
           <div>
-            <h3 className="font-semibold text-sm text-muted-foreground mb-2">Recent Applications</h3>
-            <div className="space-y-2 max-h-40 overflow-y-auto">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-sm text-muted-foreground">Recent Applications ({job.applications.length})</h3>
+              <Link href={`/admin/job-applications?jobId=${job.id}`}>
+                <Button variant="secondary" size="sm" data-testid={`view-all-applications-${job.id}`}>
+                  <Users className="w-4 h-4 mr-1" />
+                  View All Applications
+                </Button>
+              </Link>
+            </div>
+            <div className="space-y-3 max-h-48 overflow-y-auto">
               {job.applications.slice(0, 5).map((app) => (
-                <div key={app.id} className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                  <div>
-                    <div className="text-sm font-medium">{app.firstName} {app.lastName}</div>
+                <div key={app.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="text-sm font-medium">{app.firstName} {app.lastName}</div>
+                      <Badge variant="outline" className="text-xs">
+                        {app.status || 'submitted'}
+                      </Badge>
+                    </div>
                     <div className="text-xs text-muted-foreground">{app.email}</div>
+                    {app.phone && (
+                      <div className="text-xs text-muted-foreground mt-1">📞 {app.phone}</div>
+                    )}
                   </div>
-                  <div className="text-xs text-muted-foreground">
-                    {new Date(app.appliedDate).toLocaleDateString()}
+                  <div className="text-right">
+                    <div className="text-xs text-muted-foreground">
+                      {new Date(app.appliedDate || app.createdAt).toLocaleDateString()}
+                    </div>
+                    {app.resumeUrl && (
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="mt-1 h-6 px-2 text-xs"
+                        onClick={() => window.open(app.resumeUrl, '_blank')}
+                      >
+                        📄 Resume
+                      </Button>
+                    )}
                   </div>
                 </div>
               ))}
+              {job.applications.length > 5 && (
+                <div className="text-center pt-2">
+                  <Link href={`/admin/job-applications?jobId=${job.id}`}>
+                    <Button variant="ghost" size="sm" className="text-xs">
+                      View {job.applications.length - 5} more applications...
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -659,7 +701,7 @@ export default function AdminJobs() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [editingJob, setEditingJob] = useState<Job | null>(null);
+  const [editingJob, setEditingJob] = useState<Job | undefined>(undefined);
 
   const { data: jobs, isLoading } = useQuery<Job[]>({
     queryKey: ["/api/admin/jobs"],
@@ -732,12 +774,15 @@ export default function AdminJobs() {
               <div className="text-xs text-muted-foreground">Active Jobs</div>
             </CardContent>
           </Card>
-          <Card className="text-center">
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold">{totalApplications}</div>
-              <div className="text-xs text-muted-foreground">Total Applications</div>
-            </CardContent>
-          </Card>
+          <Link href="/admin/job-applications">
+            <Card className="text-center hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+              <CardContent className="p-4">
+                <div className="text-2xl font-bold text-blue-600">{totalApplications}</div>
+                <div className="text-xs text-muted-foreground">Total Applications</div>
+                <div className="text-xs text-blue-600 mt-1">Click to view candidates</div>
+              </CardContent>
+            </Card>
+          </Link>
           <Card className="text-center">
             <CardContent className="p-4">
               <div className="text-2xl font-bold">
@@ -900,9 +945,9 @@ export default function AdminJobs() {
           isOpen={showCreateDialog}
           onClose={() => {
             setShowCreateDialog(false);
-            setEditingJob(null);
+            setEditingJob(undefined);
           }}
-          editJob={editingJob}
+          editJob={editingJob || undefined}
         />
       </div>
     </div>
