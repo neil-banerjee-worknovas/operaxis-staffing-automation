@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import Stripe from "stripe";
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 import { storage } from "./storage";
 import { 
   insertProfileSchema, insertAuthTokenSchema, insertSessionSchema,
@@ -3089,15 +3091,11 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
       // Handle resume file upload if provided
       if (req.file) {
         try {
-          // Save file to a persistent location (you might want to use cloud storage)
-          const fs = require('fs').promises;
-          const path = require('path');
-          
           console.log(`Processing file upload: ${req.file.originalname}, size: ${req.file.size}, type: ${req.file.mimetype}`);
           
           // Create uploads directory if it doesn't exist
           const uploadsDir = path.join(process.cwd(), 'uploads', 'resumes');
-          await fs.mkdir(uploadsDir, { recursive: true });
+          await fs.promises.mkdir(uploadsDir, { recursive: true });
           
           // Generate unique filename
           const filename = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}-${req.file.originalname}`;
@@ -3106,7 +3104,7 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
           console.log(`Saving file to: ${filepath}`);
           
           // Save file
-          await fs.writeFile(filepath, req.file.buffer);
+          await fs.promises.writeFile(filepath, req.file.buffer);
           resumeUrl = `/uploads/resumes/${filename}`;
           
           console.log(`Resume uploaded successfully: ${resumeUrl}`);
