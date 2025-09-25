@@ -282,7 +282,11 @@ export default function JobApplication() {
                               <Input
                                 placeholder="Enter your first name"
                                 data-testid="input-first-name"
-                                {...field}
+                                value={field.value || ""}
+                                onChange={field.onChange}
+                                onBlur={field.onBlur}
+                                name={field.name}
+                                disabled={field.disabled}
                               />
                             </FormControl>
                             <FormMessage />
