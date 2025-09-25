@@ -188,7 +188,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
+    // Allow login with either username or email
+    const [user] = await db.select().from(users).where(
+      or(eq(users.username, username), eq(users.email, username))
+    );
     return user || undefined;
   }
 
