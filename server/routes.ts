@@ -2842,13 +2842,39 @@ Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style":
     }
   });
 
-  // Get jobs from JSON (fallback for now)
+  // Get jobs from database
   app.get("/api/jobs", async (req, res) => {
     try {
-      const jobs = await import("../client/src/data/jobs.json");
-      res.json(jobs.default);
-    } catch (error) {
-      res.status(500).json({ message: "Error loading jobs data" });
+      const { category, type, experience, remote } = req.query;
+      const filters: any = {};
+      
+      if (category) filters.category = category as string;
+      if (type) filters.type = type as string;
+      if (experience) filters.experience = experience as string;
+      if (remote !== undefined) filters.remote = remote === 'true';
+      
+      const jobs = await storage.getJobs(Object.keys(filters).length > 0 ? filters : undefined);
+      res.json(jobs);
+    } catch (error: any) {
+      console.error("Error fetching jobs:", error);
+      res.status(500).json({ message: "Error fetching jobs" });
+    }
+  });
+
+  // Get single job by ID
+  app.get("/api/jobs/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const job = await storage.getJobById(id);
+      
+      if (!job) {
+        return res.status(404).json({ message: "Job not found" });
+      }
+      
+      res.json(job);
+    } catch (error: any) {
+      console.error("Error fetching job:", error);
+      res.status(500).json({ message: "Error fetching job" });
     }
   });
 
