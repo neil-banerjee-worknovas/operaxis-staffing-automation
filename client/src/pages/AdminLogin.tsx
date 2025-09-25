@@ -84,10 +84,27 @@ export default function AdminLogin() {
         description: "Welcome to the admin dashboard!",
       });
 
+      // Small delay to ensure session cookie is processed by browser
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // Re-check authentication and navigate
       const authResult = await checkAuth();
       if (authResult) {
         navigate("/admin");
+      } else {
+        // If auth check fails, try once more with longer delay
+        console.log("First auth check failed, retrying...");
+        await new Promise(resolve => setTimeout(resolve, 500));
+        const secondAuthResult = await checkAuth();
+        if (secondAuthResult) {
+          navigate("/admin");
+        } else {
+          toast({
+            title: "Authentication Error",
+            description: "Login succeeded but session verification failed. Please try again.",
+            variant: "destructive",
+          });
+        }
       }
     } catch (error: any) {
       console.error("Login error:", error);
