@@ -103,7 +103,7 @@ export function useCheckpointStream(rid: string): CheckpointStreamData {
       }
     });
 
-    eventSource.addEventListener('error', (event) => {
+    eventSource.addEventListener('error', (event: MessageEvent) => {
       try {
         const data = JSON.parse(event.data);
         setError(data.message || 'Enhancement failed');
