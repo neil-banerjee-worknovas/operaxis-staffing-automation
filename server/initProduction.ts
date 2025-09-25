@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { users } from "@shared/schema";
+import { users, jobs } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcrypt";
 
@@ -86,6 +86,71 @@ export async function initializeProductionDatabase(): Promise<void> {
         console.log("❌ Admin verification failed - login may not work");
         console.log(`📊 Debug info: Password valid: ${isValidPassword}, Email exists: ${!!adminUser.email}`);
       }
+    }
+
+    // Check and seed jobs in production if needed
+    console.log("🔍 Checking production jobs database...");
+    const existingJobs = await db.select().from(jobs).where(eq(jobs.active, true)).limit(5);
+    
+    if (existingJobs.length === 0) {
+      console.log("📝 No active jobs found - seeding production database with sample jobs...");
+      
+      const sampleJobs = [
+        {
+          title: "Senior Cloud Engineer",
+          company: "TechFlow Solutions", 
+          location: "Austin, TX",
+          type: "full-time",
+          experience: "senior",
+          salaryRange: "$140,000 - $180,000",
+          description: "Lead cloud infrastructure design and implementation for enterprise clients. Work with AWS, Azure, and GCP to build scalable, secure solutions.",
+          requirements: JSON.stringify(["5+ years of cloud infrastructure experience", "Expertise in AWS, Terraform, and Kubernetes", "Strong background in DevOps and automation", "Experience with CI/CD pipelines"]),
+          technologies: JSON.stringify(["AWS", "Terraform", "Kubernetes", "Docker", "Python", "Jenkins"]),
+          category: "Cloud Engineering",
+          remote: false,
+          urgent: true,
+          active: true
+        },
+        {
+          title: "Full Stack Developer",
+          company: "InnovateLabs",
+          location: "Remote",
+          type: "contract",
+          experience: "mid", 
+          salaryRange: "$90 - $120/hour",
+          description: "Build modern web applications using React, Node.js, and cloud technologies. Join our agile team working on cutting-edge projects.",
+          requirements: JSON.stringify(["3+ years of full-stack development experience", "Proficiency in React, Node.js, and TypeScript", "Experience with SQL and NoSQL databases", "Knowledge of cloud platforms"]),
+          technologies: JSON.stringify(["React", "Node.js", "TypeScript", "PostgreSQL", "MongoDB", "AWS"]),
+          category: "Software Engineering",
+          remote: true,
+          urgent: false,
+          active: true
+        },
+        {
+          title: "Data Scientist - AI/ML",
+          company: "DataDriven Corp",
+          location: "California", 
+          type: "full-time",
+          experience: "senior",
+          salaryRange: "$160,000 - $220,000",
+          description: "Drive AI/ML initiatives and build predictive models to solve complex business problems. Work with large datasets and modern ML frameworks.",
+          requirements: JSON.stringify(["PhD or Masters in Data Science, Computer Science, or related field", "5+ years of machine learning experience", "Expertise in Python, TensorFlow, and PyTorch", "Experience with big data technologies"]),
+          technologies: JSON.stringify(["Python", "TensorFlow", "PyTorch", "Spark", "Kafka", "Snowflake"]),
+          category: "AI/Machine Learning",
+          remote: false,
+          urgent: true,
+          active: true
+        }
+      ];
+
+      for (const jobData of sampleJobs) {
+        await db.insert(jobs).values(jobData);
+        console.log(`✅ Added job: ${jobData.title} at ${jobData.company}`);
+      }
+      
+      console.log(`🎉 Successfully seeded ${sampleJobs.length} jobs in production database`);
+    } else {
+      console.log(`✅ Found ${existingJobs.length} active jobs in production - database ready`);
     }
 
   } catch (error: any) {
