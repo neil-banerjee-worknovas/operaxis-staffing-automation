@@ -1,0 +1,88 @@
+Bang on—the Replit “plan” is correct, and that explains what you’re seeing:
+
+Your build outputs dist/index.js (Node server) and dist/public/ (static front-end).
+
+Hostinger shared hosting can only serve the static part.
+
+Here’s exactly what to do next.
+
+Deploy (static only)
+
+From Replit
+
+Download dist.zip (or zip locally).
+
+Unzip locally and open dist/.
+You should see:
+
+dist/
+  index.js         ← server (ignore on Hostinger)
+  public/          ← THIS is what you deploy
+    index.html
+    assets/ ...
+    logos/ ...
+
+
+Upload to Hostinger
+
+Go to domains/worknovas.com/public_html/.
+
+Upload the contents of dist/public/ (not the folder itself):
+index.html, assets/, logos/, etc. should end up directly under public_html/.
+
+Add .htaccess (SPA routing)
+Create public_html/.htaccess with:
+
+Options -Indexes
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
+
+
+Permissions
+
+Folders: 755
+
+Files: 644
+
+Verify
+
+Visit https://worknovas.com
+
+Hard refresh (Cmd/Ctrl+Shift+R).
+
+Common gotchas (quick checks)
+
+If you see 403/404: root is missing index.html → make sure you uploaded contents of public/ to public_html/.
+
+If assets don’t load: in vite.config.*, ensure base: '/' (rebuild if you change it).
+
+If deep links (/about, /career-advisory) 404: confirm .htaccess above is present.
+
+What about the backend?
+
+Because Hostinger shared won’t run dist/index.js, you have three choices:
+
+A. Deploy backend elsewhere (recommended)
+
+Deploy the Node server (the index.js output) to Render / Railway / Fly.io / VPS.
+
+Expose it as https://api.worknovas.com (or a subpath).
+
+Update frontend .env (or config) to point API calls to that URL.
+
+B. Use Hostinger VPS (not shared)
+
+If you upgrade to a VPS, you can run Node with PM2/NGINX and deploy the server and public together.
+
+C. Go fully static for now
+
+Disable/guard features that hit /api/* (uploads, scoring, etc.) and ship a brochure version.
+Later, wire API to a hosted backend.
