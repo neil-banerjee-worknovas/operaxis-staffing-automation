@@ -82,7 +82,33 @@ Please respond with JSON in this exact format:
       // Note: response_format json_object not supported with GPT-4, only GPT-5
     });
 
-    const result = JSON.parse(response.choices[0].message.content || '{}');
+    // Clean the response content to handle control characters and malformed JSON
+    const rawContent = response.choices[0].message.content || '{}';
+    const cleanedContent = rawContent
+      .replace(/[\x00-\x1F\x7F]/g, '') // Remove control characters
+      .replace(/\\n/g, '\n') // Handle escaped newlines properly  
+      .replace(/\\"/g, '"') // Handle escaped quotes
+      .trim();
+    
+    let result;
+    try {
+      result = JSON.parse(cleanedContent);
+    } catch (parseError) {
+      console.error('JSON parse error, raw content:', rawContent);
+      console.error('Cleaned content:', cleanedContent);
+      // Fallback to a basic structure if JSON parsing fails
+      result = {
+        enhancedText: originalText,
+        projectedScore: Math.min(100, currentScore + 10),
+        changes: ['Enhanced resume could not be generated due to parsing error'],
+        improvements: {
+          impact: ['Please try again later'],
+          brevity: [],
+          style: [],
+          skills: []
+        }
+      };
+    }
 
     // Use realistic projected score without artificial inflation
     const projectedScore = Math.min(100, Math.max(0, result.projectedScore || 75));
