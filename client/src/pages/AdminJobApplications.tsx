@@ -202,7 +202,15 @@ const ApplicationDetailsDialog = ({ application, job }: { application: JobApplic
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => window.open(application.resumeUrl, '_blank')}
+              onClick={() => {
+                if (!application.resumeUrl) return;
+                // Construct proper URL for both development and production
+                const baseUrl = window.location.origin;
+                const resumeUrl = application.resumeUrl.startsWith('http') 
+                  ? application.resumeUrl 
+                  : `${baseUrl}${application.resumeUrl}`;
+                window.open(resumeUrl, '_blank');
+              }}
               className="flex items-center gap-2"
             >
               <Download className="w-4 h-4" />
