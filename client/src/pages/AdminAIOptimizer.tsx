@@ -637,14 +637,9 @@ export default function AdminAIOptimizer() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {projectedScore > 0 ? (
-                            <>
-                              <Target className="w-4 h-4 text-green-500" />
-                              <div>
-                                <Badge className={`${projectedScore >= 80 ? 'bg-green-100 text-green-800' : projectedScore >= 60 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
-                                  {projectedScore}/100
-                                </Badge>
-                              </div>
-                            </>
+                            <Badge className={`${projectedScore >= 80 ? 'bg-green-100 text-green-800' : projectedScore >= 60 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
+                              {projectedScore}/100
+                            </Badge>
                           ) : (
                             <span className="text-xs text-muted-foreground">Not analyzed</span>
                           )}
