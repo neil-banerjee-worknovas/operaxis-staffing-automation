@@ -1552,6 +1552,16 @@ Rules:
       // Skip enhanced resume generation to save time and billing costs
       console.log(`Analysis completed for ${rid} - skipping enhancement to save time and costs`);
       
+      // Store the analysis score in database (this was accidentally removed)
+      try {
+        await storage.updateOptimizerScan(rid, { 
+          projectedScore: analysis.overall
+        });
+        console.log(`Stored analysis score ${analysis.overall} for ${rid}`);
+      } catch (error) {
+        console.error(`Failed to store analysis score for ${rid}:`, error);
+      }
+      
       // Get candidate name from database for personalization
       let candidateName = null;
       try {
