@@ -126,7 +126,7 @@ export default function CareerAdvisoryPreview() {
             <Link href="/career-advisory">
               <Button 
                 size="lg"
-                className="bg-amber text-white px-8 py-4 text-lg font-semibold hover:bg-amber/90"
+                className="inline-flex items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-600 disabled:opacity-50 shadow-md hover:shadow-lg bg-amber px-8 py-4 text-lg font-semibold hover:bg-amber/90 text-[#000000]"
                 data-testid="button-view-program"
               >
                 View Program Details
