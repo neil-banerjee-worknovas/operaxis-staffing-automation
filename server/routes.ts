@@ -11,7 +11,7 @@ import {
 } from "@shared/schema";
 import { OpenAI } from 'openai';
 import multer from 'multer';
-import { enhanceResumeWithChatGPT, enhanceResumeComprehensive } from './services/openai';
+import { enhanceResumeComprehensive } from './services/openai';
 // Removed html-pdf-node - implementing simple text-based PDF approach
 
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -1549,39 +1549,8 @@ Rules:
         // Continue with analysis even if update fails
       }
 
-      // Generate enhanced resume using OpenAI (CareerCatalyst Enhancement)
-      let enhancedText = '';
-      let projectedScore = 0;
-      
-      try {
-        emitProgress(rid, 15, "enhancing", "running", "Generating enhanced resume with AI...");
-        
-        // Use the analysis results to enhance the resume
-        const enhancement = await enhanceResumeWithChatGPT(
-          extractedText, 
-          analysis.overall, 
-          {
-            impact: analysis.breakdown.impact,
-            brevity: analysis.breakdown.brevity,
-            style: analysis.breakdown.style,
-            skills: analysis.breakdown.skills
-          }
-        );
-        
-        enhancedText = enhancement.enhancedText;
-        projectedScore = enhancement.projectedScore;
-        
-        // Store enhanced results in database
-        await storage.storeEnhancedResume(rid, enhancedText, projectedScore);
-        
-        emitProgress(rid, 15, "enhancing", "done", "Enhanced resume generated successfully");
-        console.log(`Enhanced resume generated for ${rid} - projected score: ${projectedScore}`);
-        
-      } catch (enhanceError) {
-        console.error(`Failed to enhance resume for ${rid}:`, enhanceError);
-        emitProgress(rid, 15, "enhancing", "error", "Enhancement failed, returning analysis only");
-        // Continue without enhancement if it fails
-      }
+      // Skip enhanced resume generation to save time and billing costs
+      console.log(`Analysis completed for ${rid} - skipping enhancement to save time and costs`);
       
       // Get candidate name from database for personalization
       let candidateName = null;
@@ -2019,83 +1988,18 @@ function convertStructuredToText(data: any): string {
       await processStep(10, async () => { await new Promise(r => setTimeout(r, 700)); return null; });
       await processStep(11, async () => { await new Promise(r => setTimeout(r, 600)); return null; });
 
-      // Step 12: CHUNKED GENERATION - Summary section
-      const summaryResult = await processStep(12, async () => {
-        return await aiCallWithRetry(
-          `Extract and enhance ONLY the summary/objective section from this resume:
+      // Steps 12-16: Skip enhancement generation to save time and billing costs
+      await processStep(12, async () => { await new Promise(r => setTimeout(r, 100)); return null; });
+      await processStep(13, async () => { await new Promise(r => setTimeout(r, 100)); return null; });
+      await processStep(14, async () => { await new Promise(r => setTimeout(r, 100)); return null; });
+      await processStep(15, async () => { await new Promise(r => setTimeout(r, 100)); return null; });
+      await processStep(16, async () => { await new Promise(r => setTimeout(r, 100)); return null; });
 
-RESUME TEXT:
-${optimizerScan.extractedText}
-
-Return JSON: {"summary": "2-3 line enhanced professional summary"}`,
-          { schema: EnhancedResumeSchema.pick({ summary: true }), maxRetries: 3, timeoutMs: 30000 }
-        );
-      });
-
-      // Step 13: CHUNKED GENERATION - Skills section  
-      const skillsResult = await processStep(13, async () => {
-        return await aiCallWithRetry(
-          `Extract and enhance ONLY the skills section from this resume:
-
-RESUME TEXT:
-${optimizerScan.extractedText}
-
-Return JSON: {"skills": ["enhanced skill 1", "enhanced skill 2"]}`,
-          { schema: EnhancedResumeSchema.pick({ skills: true }), maxRetries: 3, timeoutMs: 30000 }
-        );
-      });
-
-      // Step 14: CHUNKED GENERATION - Experience section
-      const experienceResult = await processStep(14, async () => {
-        return await aiCallWithRetry(
-          `Extract and enhance ONLY the work experience section from this resume:
-
-RESUME TEXT:
-${optimizerScan.extractedText}
-
-Return JSON: {"experience": [{"company": "Company", "title": "Title", "dates": "2020-2024", "bullets": ["Enhanced bullet"]}]}`,
-          { schema: EnhancedResumeSchema.pick({ experience: true }), maxRetries: 3, timeoutMs: 45000 }
-        );
-      });
-
-      // Step 15: Combine all sections and evaluate
-      const combinedResult = {
-        header: { name: "Enhanced Resume", email: "user@example.com" },
-        summary: summaryResult.summary || "",
-        skills: skillsResult.skills || [],
-        experience: experienceResult.experience || [],
-        education: [],
-        certifications: []
-      };
-
-      const evaluationResult = await processStep(15, async () => {
-        return await aiCallWithRetry(
-          `Score this enhanced resume targeting 90+ using WorkNovas Technologies rubric:
-        
-${JSON.stringify(combinedResult, null, 2)}
-
-Return JSON: {"overall": 92, "subscores": {"impact": 90, "brevity": 88, "style": 95, "keywords": 95}}`,
-          { maxRetries: 2, timeoutMs: 30000 }
-        );
-      });
-
-      // Step 16: Store results and prepare report
-      await processStep(16, async () => {
-        await storage.updateOptimizerScan(rid, {
-          enhancedText: JSON.stringify(combinedResult, null, 2),
-          projectedScore: evaluationResult.overall || 85,
-          updatedAt: new Date()
-        });
-        return null;
-      });
-
-      // Send final result
+      // Send final result without enhancement 
       res.write(`data: ${JSON.stringify({
         type: 'result',
         ok: true,
-        enhancedResume: combinedResult,
-        score: evaluationResult.overall || 85,
-        subscores: evaluationResult.subscores,
+        message: 'Analysis completed - enhancement disabled to save costs',
         percent: 100
       })}\n\n`);
 
