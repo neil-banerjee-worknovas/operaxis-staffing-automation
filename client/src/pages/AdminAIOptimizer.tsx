@@ -524,31 +524,10 @@ export default function AdminAIOptimizer() {
                           {scan.candidateName ? (
                             <div className="flex items-center gap-1">
                               <User className="w-3 h-3 text-muted-foreground" />
-                              <div>
-                                <div className="text-sm font-medium">{scan.candidateName}</div>
-                                <div className="text-xs text-muted-foreground">{scan.filename}</div>
-                              </div>
+                              <span className="text-sm font-medium">{scan.candidateName}</span>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-1">
-                              {(() => {
-                                const extractionDisplay = getExtractionStatusDisplay(scan);
-                                const IconComponent = extractionDisplay.icon;
-                                return (
-                                  <div className="flex items-center gap-1">
-                                    <IconComponent className={`w-3 h-3 ${extractionDisplay.icon === Loader2 ? 'animate-spin' : ''} ${extractionDisplay.color}`} />
-                                    <span className={`text-xs ${extractionDisplay.color}`}>
-                                      {extractionDisplay.status}
-                                    </span>
-                                    {scan.extractionError && (
-                                      <span className="text-xs text-red-500 ml-1" title={scan.extractionError}>
-                                        (Error)
-                                      </span>
-                                    )}
-                                  </div>
-                                );
-                              })()}
-                            </div>
+                            <span className="text-xs text-muted-foreground">-</span>
                           )}
                         </div>
                       </TableCell>
