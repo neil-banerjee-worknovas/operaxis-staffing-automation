@@ -82,32 +82,47 @@ Please respond with JSON in this exact format:
       // Note: response_format json_object not supported with GPT-4, only GPT-5
     });
 
-    // Clean the response content to handle control characters and malformed JSON
-    const rawContent = response.choices[0].message.content || '{}';
-    const cleanedContent = rawContent
-      .replace(/[\x00-\x1F\x7F]/g, '') // Remove control characters
-      .replace(/\\n/g, '\n') // Handle escaped newlines properly  
-      .replace(/\\"/g, '"') // Handle escaped quotes
-      .trim();
+    // Robust JSON parsing with OpenAI response cleaning
+    let rawContent = response.choices[0].message.content || '{}';
+    
+    // Remove markdown code fences if present
+    rawContent = rawContent.replace(/^```json\s*/, '').replace(/\s*```$/, '').trim();
+    
+    // Remove only problematic control characters (but preserve \n, \t, etc. in strings)
+    rawContent = rawContent.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
     
     let result;
     try {
-      result = JSON.parse(cleanedContent);
+      result = JSON.parse(rawContent);
     } catch (parseError) {
-      console.error('JSON parse error, raw content:', rawContent);
-      console.error('Cleaned content:', cleanedContent);
-      // Fallback to a basic structure if JSON parsing fails
-      result = {
-        enhancedText: originalText,
-        projectedScore: Math.min(100, currentScore + 10),
-        changes: ['Enhanced resume could not be generated due to parsing error'],
-        improvements: {
-          impact: ['Please try again later'],
-          brevity: [],
-          style: [],
-          skills: []
+      console.error('JSON parse error with OpenAI response:');
+      console.error('Raw content length:', rawContent.length);
+      console.error('Parse error:', parseError.message);
+      
+      // Try to extract JSON from potentially malformed response
+      try {
+        // Look for JSON object pattern in response
+        const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          result = JSON.parse(jsonMatch[0]);
+        } else {
+          throw new Error('No JSON object found in response');
         }
-      };
+      } catch (secondParseError) {
+        console.error('Failed to extract JSON from response, using fallback');
+        // Fallback to a basic structure if JSON parsing fails completely
+        result = {
+          enhancedText: originalText,
+          projectedScore: Math.min(100, currentScore + 10),
+          changes: ['Enhanced resume could not be generated - will retry on next analysis'],
+          improvements: {
+            impact: ['Resume enhancement temporarily unavailable'],
+            brevity: [],
+            style: [],
+            skills: []
+          }
+        };
+      }
     }
 
     // Use realistic projected score without artificial inflation
