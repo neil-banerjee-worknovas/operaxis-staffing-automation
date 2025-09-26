@@ -1273,7 +1273,7 @@ export default function AICareerOptimizerResults() {
                   // Extract first name from candidate name for personalization
                   if (analysisResults.candidateName) {
                     const firstName = analysisResults.candidateName.trim().split(' ')[0];
-                    return `Hi ${firstName}, Your weighted score breakdown`;
+                    return `Hi ${firstName}, Your weighted score breakdown.`;
                   }
                   return 'Your Weighted Score Breakdown';
                 })()}
