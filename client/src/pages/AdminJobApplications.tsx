@@ -140,7 +140,7 @@ const ApplicationDetailsDialog = ({ application, job }: { application: JobApplic
               {application.linkedinUrl && (
                 <div>
                   <span className="font-medium">LinkedIn:</span>
-                  <a href={application.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-2">
+                  <a href={application.linkedinUrl.startsWith('http') ? application.linkedinUrl : `https://${application.linkedinUrl}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-2">
                     View Profile
                   </a>
                 </div>

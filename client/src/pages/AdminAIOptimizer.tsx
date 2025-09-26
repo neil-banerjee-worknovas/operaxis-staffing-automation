@@ -608,7 +608,7 @@ export default function AdminAIOptimizer() {
                         <div className="flex items-center gap-1">
                           {scan.candidateLinkedinUrl ? (
                             <a
-                              href={scan.candidateLinkedinUrl}
+                              href={scan.candidateLinkedinUrl.startsWith('http') ? scan.candidateLinkedinUrl : `https://${scan.candidateLinkedinUrl}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="flex items-center gap-1 text-blue-600 hover:text-blue-800 dark:text-blue-400"
