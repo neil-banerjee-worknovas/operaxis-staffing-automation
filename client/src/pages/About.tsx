@@ -464,7 +464,7 @@ export default function About() {
                   </Button>
                 </Link>
                 <Link href="/career-advisory">
-                  <Button variant="secondary" size="lg" className="border-white text-white hover:bg-white/10" data-testid="button-explore-careers">
+                  <Button variant="secondary" size="lg" className="border-white hover:bg-white/10 text-[#000000]" data-testid="button-explore-careers">
                     Explore Careers
                   </Button>
                 </Link>
