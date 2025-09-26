@@ -106,7 +106,7 @@ async function extractContactFromText(extractedText: string, filename: string) {
     : extractedText;
   
   // Extract contact information using OpenAI with optimized prompt
-  const contactPrompt = `Extract contact information and location from this resume text. Detect the candidate's country/region and format phone with appropriate country code.
+  const contactPrompt = `Extract contact information, location, and job title from this resume text. Detect the candidate's country/region and format phone with appropriate country code.
 
 Contact details to find:
 - name: Full candidate name
@@ -115,6 +115,7 @@ Contact details to find:
 - country_code: Appropriate country calling code (e.g., +1 for US/Canada, +91 for India, +44 for UK, +61 for Australia, +49 for Germany, +33 for France, +86 for China, +81 for Japan, +82 for South Korea, +65 for Singapore, +971 for UAE, +966 for Saudi Arabia, +234 for Nigeria, +27 for South Africa, +52 for Mexico, +55 for Brazil, +54 for Argentina, +351 for Portugal, +31 for Netherlands, +46 for Sweden, +47 for Norway, +45 for Denmark, +358 for Finland, +41 for Switzerland, +43 for Austria, +48 for Poland, +420 for Czech Republic, +36 for Hungary, +40 for Romania, +359 for Bulgaria, +385 for Croatia, +386 for Slovenia, +421 for Slovakia, +370 for Lithuania, +371 for Latvia, +372 for Estonia)
 - emails: All email addresses found  
 - linkedin_url: LinkedIn profile URL if present
+- job_title: Current job title or target position (from summary, experience, or objective sections)
 
 Resume Text:
 """
@@ -135,6 +136,7 @@ Respond with JSON only:
   "country_code": "<country calling code like +1, +91, etc. or null>",
   "emails": ["<emails array>"],
   "linkedin_url": "<url or null>",
+  "job_title": "<current job title or target position or null>",
   "original_resume_file": "file://uploads/${filename}"
 }`;
 
@@ -177,6 +179,7 @@ Respond with JSON only:
     candidateLocation: contactData.location,
     candidateEmails: contactData.emails || [],
     candidateLinkedinUrl: contactData.linkedin_url,
+    candidateJobTitle: contactData.job_title,
     originalResumeFile: contactData.original_resume_file
   };
 }
