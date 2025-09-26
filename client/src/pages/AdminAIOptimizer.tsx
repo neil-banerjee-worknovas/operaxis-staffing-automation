@@ -97,7 +97,7 @@ const severityColors = {
 
 const ScanDetailsDialog = ({ scan }: { scan: OptimizerScan }) => {
   const status = getStatusFromScan(scan);
-  const score = getDisplayScore(scan.projectedScore);
+  const score = scan.projectedScore ? getDisplayScore(scan.projectedScore) : 0;
   
   return (
     <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
@@ -123,11 +123,11 @@ const ScanDetailsDialog = ({ scan }: { scan: OptimizerScan }) => {
               </div>
               <div>
                 <span className="text-muted-foreground">File Size:</span>
-                <span className="ml-2">{formatFileSize(scan.fileSize)}</span>
+                <span className="ml-2">{scan.fileSize ? formatFileSize(scan.fileSize) : 'Unknown'}</span>
               </div>
               <div>
                 <span className="text-muted-foreground">Upload Date:</span>
-                <span className="ml-2">{new Date(scan.createdAt).toLocaleDateString()}</span>
+                <span className="ml-2">{scan.createdAt ? new Date(scan.createdAt).toLocaleDateString() : 'Unknown'}</span>
               </div>
               <div>
                 <span className="text-muted-foreground">Payment Status:</span>
@@ -495,7 +495,7 @@ export default function AdminAIOptimizer() {
                 {filteredScans.map((scan) => {
                   const status = getStatusFromScan(scan);
                   const StatusIcon = statusIcons[status];
-                  const projectedScore = getDisplayScore(scan.projectedScore);
+                  const projectedScore = scan.projectedScore ? getDisplayScore(scan.projectedScore) : 0;
                   
                   return (
                     <TableRow key={scan.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
@@ -514,7 +514,7 @@ export default function AdminAIOptimizer() {
                       {/* File Size */}
                       <TableCell>
                         <span className="text-sm font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
-                          {formatFileSize(scan.fileSize)}
+                          {scan.fileSize ? formatFileSize(scan.fileSize) : 'Unknown'}
                         </span>
                       </TableCell>
                       
@@ -643,7 +643,7 @@ export default function AdminAIOptimizer() {
                       </TableCell>
                       <TableCell>
                         <span className="text-sm">
-                          {new Date(scan.createdAt).toLocaleDateString()}
+                          {scan.createdAt ? new Date(scan.createdAt).toLocaleDateString() : 'Unknown'}
                         </span>
                       </TableCell>
                       <TableCell className="text-right">
