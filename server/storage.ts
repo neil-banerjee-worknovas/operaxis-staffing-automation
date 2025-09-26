@@ -132,6 +132,7 @@ export interface IStorage {
     candidateLocation?: string | null;
     candidateEmails?: string[];
     candidateLinkedinUrl?: string | null;
+    candidateJobTitle?: string | null;
     originalResumeFile?: string | null;
   }): Promise<OptimizerScan | undefined>;
   
@@ -604,6 +605,7 @@ export class DatabaseStorage implements IStorage {
     candidateLocation?: string | null;
     candidateEmails?: string[];
     candidateLinkedinUrl?: string | null;
+    candidateJobTitle?: string | null;
     originalResumeFile?: string | null;
   }): Promise<OptimizerScan | undefined> {
     const [scan] = await db.update(optimizerScans)
@@ -614,6 +616,7 @@ export class DatabaseStorage implements IStorage {
         candidateLocation: contactData.candidateLocation,
         candidateEmails: contactData.candidateEmails || [],
         candidateLinkedinUrl: contactData.candidateLinkedinUrl,
+        candidateJobTitle: contactData.candidateJobTitle,
         originalResumeFile: contactData.originalResumeFile,
         updatedAt: sql`now()`
       })
