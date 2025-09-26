@@ -98,89 +98,108 @@ async function recoverStuckExtractions() {
   }
 }
 
+// Pattern-based contact extraction (NO AI - saves OpenAI costs!)
 async function extractContactFromText(extractedText: string, filename: string) {
-  // Truncate text to stay under token limits (keep first ~6000 chars for contact info)
-  const maxTextLength = 6000;
-  const truncatedText = extractedText.length > maxTextLength 
-    ? extractedText.substring(0, maxTextLength) + "\n[...resume truncated for contact extraction...]"
-    : extractedText;
+  const text = extractedText.toLowerCase();
+  const originalText = extractedText;
   
-  // Extract contact information using OpenAI with optimized prompt
-  const contactPrompt = `Extract contact information, location, and job title from this resume text. Detect the candidate's country/region and format phone with appropriate country code.
-
-Contact details to find:
-- name: Full candidate name
-- phone: Phone number with proper country code based on detected location
-- location: Country/region where candidate is based (from address, work history, education, etc.)
-- country_code: Appropriate country calling code (e.g., +1 for US/Canada, +91 for India, +44 for UK, +61 for Australia, +49 for Germany, +33 for France, +86 for China, +81 for Japan, +82 for South Korea, +65 for Singapore, +971 for UAE, +966 for Saudi Arabia, +234 for Nigeria, +27 for South Africa, +52 for Mexico, +55 for Brazil, +54 for Argentina, +351 for Portugal, +31 for Netherlands, +46 for Sweden, +47 for Norway, +45 for Denmark, +358 for Finland, +41 for Switzerland, +43 for Austria, +48 for Poland, +420 for Czech Republic, +36 for Hungary, +40 for Romania, +359 for Bulgaria, +385 for Croatia, +386 for Slovenia, +421 for Slovakia, +370 for Lithuania, +371 for Latvia, +372 for Estonia)
-- emails: All email addresses found  
-- linkedin_url: LinkedIn profile URL if present
-- job_title: Current job title or target position (from summary, experience, or objective sections)
-
-Resume Text:
-"""
-${truncatedText}
-"""
-
-Important: 
-- Analyze addresses, education institutions, work locations, phone number patterns to determine location
-- If location is unclear, default to +1 for US
-- Format phone as: country_code + phone_number (e.g., "+91 9876543210" for India)
-- Be accurate with country detection to avoid confusion
-
-Respond with JSON only:
-{
-  "name": "<name or null>",
-  "phone": "<formatted phone with country code or null>",
-  "location": "<detected country/region or null>",
-  "country_code": "<country calling code like +1, +91, etc. or null>",
-  "emails": ["<emails array>"],
-  "linkedin_url": "<url or null>",
-  "job_title": "<current job title or target position or null>",
-  "original_resume_file": "file://uploads/${filename}"
-}`;
-
-  if (!openai) {
-    throw new Error('OpenAI client not initialized');
+  // Extract emails using regex
+  const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
+  const emails = [...new Set(originalText.match(emailRegex) || [])];
+  
+  // Extract phone numbers (various formats)
+  const phoneRegex = /(\+?[1-9]\d{0,3}[-.\s]?)?\(?([1-9]\d{2})\)?[-.\s]?(\d{3})[-.\s]?(\d{4})/g;
+  const phoneMatches = originalText.match(phoneRegex) || [];
+  const phone = phoneMatches[0] || null;
+  
+  // Extract LinkedIn URL
+  const linkedinRegex = /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+/gi;
+  const linkedinMatches = originalText.match(linkedinRegex) || [];
+  const linkedinUrl = linkedinMatches[0] || null;
+  
+  // Extract name (look for patterns near top of resume)
+  const lines = originalText.split('\n').slice(0, 10); // First 10 lines
+  let name = null;
+  for (const line of lines) {
+    const trimmedLine = line.trim();
+    // Look for names: 2+ words, first letters capitalized, avoid common resume words
+    if (trimmedLine.length > 5 && trimmedLine.length < 50 &&
+        /^[A-Z][a-z]+ [A-Z][a-z]+/.test(trimmedLine) &&
+        !/(resume|curriculum|vitae|phone|email|address|linkedin)/i.test(trimmedLine)) {
+      name = trimmedLine.split(/\s{2,}/)[0]; // Take first part if multiple columns
+      break;
+    }
   }
   
-  const response = await openai.chat.completions.create({
-    model: "gpt-3.5-turbo", // Faster, higher TPM limits
-    messages: [
-      {
-        role: "system",
-        content: "Extract contact info and location from resumes. Return valid JSON only. Be accurate with country detection."
-      },
-      {
-        role: "user",
-        content: contactPrompt
-      }
-    ],
-    temperature: 0.1,
-    max_tokens: 400 // Increased for additional location data
-  });
+  // Extract job title (look for common patterns)
+  let jobTitle = null;
+  const jobTitlePatterns = [
+    /(?:summary|objective|professional\s+summary|career\s+objective)[:\s]*([^\n]{10,80})/i,
+    /(?:current\s+role|position|title)[:\s]*([^\n]{5,50})/i,
+    /(?:senior|lead|principal|chief|director|manager|engineer|developer|analyst|consultant|specialist|coordinator|administrator)\s+[a-z\s]{5,40}/gi
+  ];
   
-  // Clean the response to handle markdown-wrapped JSON
-  let responseContent = response.choices[0]?.message?.content || '{}';
-  
-  // Remove markdown code block wrapper if present
-  if (responseContent.includes('```json')) {
-    responseContent = responseContent.replace(/```json\s*/, '').replace(/\s*```$/, '');
-  } else if (responseContent.includes('```')) {
-    responseContent = responseContent.replace(/```\s*/, '').replace(/\s*```$/, '');
+  for (const pattern of jobTitlePatterns) {
+    const match = originalText.match(pattern);
+    if (match) {
+      jobTitle = match[1] || match[0];
+      jobTitle = jobTitle.replace(/[^\w\s]/g, '').trim();
+      if (jobTitle.length > 5 && jobTitle.length < 60) break;
+    }
   }
   
-  const contactData = JSON.parse(responseContent.trim());
+  // Extract location and country code
+  const locationPatterns = [
+    // US states and cities
+    /(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming)/i,
+    /(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b/g,
+    // Countries
+    /(United States|USA|Canada|India|United Kingdom|UK|Australia|Germany|France|China|Japan|Singapore|UAE|Saudi Arabia|Nigeria|South Africa|Mexico|Brazil|Argentina|Netherlands|Sweden|Norway|Denmark|Finland|Switzerland|Austria|Poland)/i,
+    // Postal codes
+    /\b\d{5}(-\d{4})?\b/, // US ZIP
+    /\b[A-Z]\d[A-Z]\s?\d[A-Z]\d\b/i, // Canadian postal
+    /\b\d{6}\b/ // Indian postal
+  ];
+  
+  let location = null;
+  let countryCode = '+1'; // Default to US
+  
+  for (const pattern of locationPatterns) {
+    const match = originalText.match(pattern);
+    if (match) {
+      location = match[0];
+      // Set country code based on detected location
+      if (/(India|Indian|\b\d{6}\b)/i.test(location)) countryCode = '+91';
+      else if (/(Canada|Canadian|[A-Z]\d[A-Z]\s?\d[A-Z]\d)/i.test(location)) countryCode = '+1';
+      else if (/(UK|United Kingdom|Britain|British)/i.test(location)) countryCode = '+44';
+      else if (/(Australia|Australian)/i.test(location)) countryCode = '+61';
+      else if (/(Germany|German)/i.test(location)) countryCode = '+49';
+      else if (/(France|French)/i.test(location)) countryCode = '+33';
+      else if (/(Singapore)/i.test(location)) countryCode = '+65';
+      else countryCode = '+1'; // Default US
+      break;
+    }
+  }
+  
+  // Format phone with country code if found
+  let formattedPhone = null;
+  if (phone) {
+    // Clean phone number
+    const cleanPhone = phone.replace(/[^\d]/g, '');
+    if (cleanPhone.length >= 10) {
+      formattedPhone = `${countryCode} ${cleanPhone.slice(-10)}`;
+    }
+  }
   
   return {
-    candidateName: contactData.name,
-    candidatePhone: contactData.phone,
-    candidateCountryCode: contactData.country_code,
-    candidateLocation: contactData.location,
-    candidateEmails: contactData.emails || [],
-    candidateLinkedinUrl: contactData.linkedin_url,
-    candidateJobTitle: contactData.job_title,
-    originalResumeFile: contactData.original_resume_file
+    candidateName: name,
+    candidatePhone: formattedPhone,
+    candidateCountryCode: countryCode,
+    candidateLocation: location,
+    candidateEmails: emails,
+    candidateLinkedinUrl: linkedinUrl,
+    candidateJobTitle: jobTitle,
+    originalResumeFile: `file://uploads/${filename}`
   };
 }
 
