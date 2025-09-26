@@ -504,6 +504,7 @@ export const optimizerScans = pgTable("optimizer_scans", {
   candidateLocation: text("candidate_location"), // Country/region detected from resume
   candidateEmails: jsonb("candidate_emails").$type<string[]>().default(sql`'[]'::jsonb`), // Array of email addresses
   candidateLinkedinUrl: text("candidate_linkedin_url"), // Canonical LinkedIn profile URL
+  candidateJobTitle: text("candidate_job_title"), // Current or target job title from resume
   originalResumeFile: text("original_resume_file"), // Reference to original uploaded file
   // Career recommendations and structured analysis
   careerRecommendations: jsonb("career_recommendations").$type<{
