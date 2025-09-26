@@ -505,6 +505,8 @@ export default function AdminAIOptimizer() {
                   <TableHead>Candidate Name</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Phone</TableHead>
+                  <TableHead>Country</TableHead>
+                  <TableHead>Location</TableHead>
                   <TableHead>LinkedIn</TableHead>
                   <TableHead>Projected Score</TableHead>
                   <TableHead>Payment Status</TableHead>
@@ -596,6 +598,32 @@ export default function AdminAIOptimizer() {
                             <div className="flex items-center gap-1">
                               <Phone className="w-3 h-3 text-muted-foreground" />
                               <span className="text-sm">{scan.candidatePhone}</span>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">-</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      
+                      {/* Country Code */}
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          {scan.candidateCountryCode ? (
+                            <span className="text-sm font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-xs">
+                              {scan.candidateCountryCode}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">-</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      
+                      {/* Location */}
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          {scan.candidateLocation ? (
+                            <div className="flex items-center gap-1">
+                              <span className="text-sm">{scan.candidateLocation}</span>
                             </div>
                           ) : (
                             <span className="text-xs text-muted-foreground">-</span>
