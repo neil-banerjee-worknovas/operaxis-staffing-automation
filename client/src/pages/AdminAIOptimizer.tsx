@@ -483,7 +483,7 @@ export default function AdminAIOptimizer() {
                   <TableHead>Country</TableHead>
                   <TableHead>Location</TableHead>
                   <TableHead>LinkedIn</TableHead>
-                  <TableHead>Projected Score</TableHead>
+                  <TableHead>AI CareerCatalyst Score</TableHead>
                   <TableHead>Payment Status</TableHead>
                   <TableHead>Processing Status</TableHead>
                   <TableHead>Upload Date</TableHead>
