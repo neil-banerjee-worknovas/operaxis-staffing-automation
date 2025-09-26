@@ -45,7 +45,7 @@ export default function Footer() {
                 <Linkedin className="w-5 h-5" />
               </a>
               <a 
-                href="https://twitter.com/worknovas" 
+                href="https://x.com/neilbanerjee_07" 
                 className="text-white hover:text-brand-600 transition-colors" 
                 aria-label="Twitter"
                 data-testid="footer-twitter"
