@@ -214,6 +214,15 @@ export default function AdminAIOptimizer() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
+  // Force cache refresh function
+  const forceRefresh = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/admin/optimizer-scans"] });
+    toast({
+      title: "Refreshing data...",
+      description: "Loading latest scan results from database"
+    });
+  };
+
   // Fetch real optimizer scans data
   const { data: scans, isLoading, isError } = useQuery<OptimizerScan[]>({
     queryKey: ["/api/admin/optimizer-scans"],
@@ -467,10 +476,29 @@ export default function AdminAIOptimizer() {
         {/* Scans Table */}
         <Card>
           <CardHeader>
-            <CardTitle>AI Optimization Scans ({filteredScans.length})</CardTitle>
-            <CardDescription>
-              Click on any scan to view detailed optimization report
-            </CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>AI Optimization Scans ({filteredScans.length})</CardTitle>
+                <CardDescription>
+                  Click on any scan to view detailed optimization report
+                </CardDescription>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={forceRefresh}
+                disabled={isLoading}
+                data-testid="refresh-scans"
+                title="Refresh data from database"
+              >
+                {isLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <TrendingUp className="w-4 h-4" />
+                )}
+                Refresh
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
