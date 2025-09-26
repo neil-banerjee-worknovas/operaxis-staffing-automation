@@ -1269,7 +1269,14 @@ export default function AICareerOptimizerResults() {
               className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 mb-8"
             >
               <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-                Weighted Score Breakdown
+                {(() => {
+                  // Extract first name from candidate name for personalization
+                  if (analysisResults.candidateName) {
+                    const firstName = analysisResults.candidateName.trim().split(' ')[0];
+                    return `Hi ${firstName}, Your weighted score breakdown`;
+                  }
+                  return 'Your Weighted Score Breakdown';
+                })()}
               </h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

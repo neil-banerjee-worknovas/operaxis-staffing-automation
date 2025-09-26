@@ -1583,6 +1583,15 @@ Rules:
         // Continue without enhancement if it fails
       }
       
+      // Get candidate name from database for personalization
+      let candidateName = null;
+      try {
+        const scanRecord = await storage.getOptimizerScan(rid);
+        candidateName = scanRecord?.candidateName || null;
+      } catch (error) {
+        console.error(`Failed to get candidate name for ${rid}:`, error);
+      }
+
       const analysisResult = {
         rid: rid,
         overall: analysis.overall,
@@ -1600,6 +1609,7 @@ Rules:
         oneClickRewrites: analysis.oneClickRewrites,
         jobAlignment: analysis.jobAlignment,
         documentType: analysis.documentType,
+        candidateName: candidateName, // Include candidate name for personalization
         // Legacy recommendations for backward compatibility
         recommendations: [
           {
