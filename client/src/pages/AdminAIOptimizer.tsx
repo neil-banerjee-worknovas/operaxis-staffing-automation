@@ -34,32 +34,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-
-// Real data structure matching database schema
-interface OptimizerScan {
-  id: string; // This is the 'rid'
-  filename: string;
-  mimeType: string;
-  fileSize: number;
-  extractedText?: string;
-  enhancedText?: string;
-  projectedScore?: number; // 0-100
-  paymentVerified: boolean;
-  paymentIntentId?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  // Contact extraction fields
-  candidateName?: string | null;
-  candidatePhone?: string | null;
-  candidateEmails?: string[];
-  candidateLinkedinUrl?: string | null;
-  originalResumeFile?: string | null;
-  // Background extraction status tracking
-  extractionStatus?: 'pending' | 'processing' | 'completed' | 'failed';
-  extractionError?: string | null;
-  extractionStartedAt?: Date | null;
-  extractionCompletedAt?: Date | null;
-}
+import type { OptimizerScan } from "@shared/schema";
 
 // Helper functions for processing data
 const getStatusFromScan = (scan: OptimizerScan): 'pending' | 'analyzing' | 'completed' | 'failed' => {
