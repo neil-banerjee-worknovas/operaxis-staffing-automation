@@ -128,6 +128,8 @@ export interface IStorage {
   updateContactExtraction(id: string, contactData: {
     candidateName?: string | null;
     candidatePhone?: string | null;
+    candidateCountryCode?: string | null;
+    candidateLocation?: string | null;
     candidateEmails?: string[];
     candidateLinkedinUrl?: string | null;
     originalResumeFile?: string | null;
@@ -141,6 +143,8 @@ export interface IStorage {
   markExtractionCompleted(id: string, contactData: {
     candidateName?: string | null;
     candidatePhone?: string | null;
+    candidateCountryCode?: string | null;
+    candidateLocation?: string | null;
     candidateEmails?: string[];
     candidateLinkedinUrl?: string | null;
     originalResumeFile?: string | null;
@@ -596,6 +600,8 @@ export class DatabaseStorage implements IStorage {
   async updateContactExtraction(id: string, contactData: {
     candidateName?: string | null;
     candidatePhone?: string | null;
+    candidateCountryCode?: string | null;
+    candidateLocation?: string | null;
     candidateEmails?: string[];
     candidateLinkedinUrl?: string | null;
     originalResumeFile?: string | null;
@@ -604,6 +610,8 @@ export class DatabaseStorage implements IStorage {
       .set({
         candidateName: contactData.candidateName,
         candidatePhone: contactData.candidatePhone,
+        candidateCountryCode: contactData.candidateCountryCode,
+        candidateLocation: contactData.candidateLocation,
         candidateEmails: contactData.candidateEmails || [],
         candidateLinkedinUrl: contactData.candidateLinkedinUrl,
         originalResumeFile: contactData.originalResumeFile,
@@ -672,6 +680,8 @@ export class DatabaseStorage implements IStorage {
   async markExtractionCompleted(id: string, contactData: {
     candidateName?: string | null;
     candidatePhone?: string | null;
+    candidateCountryCode?: string | null;
+    candidateLocation?: string | null;
     candidateEmails?: string[];
     candidateLinkedinUrl?: string | null;
     originalResumeFile?: string | null;
@@ -682,6 +692,8 @@ export class DatabaseStorage implements IStorage {
         extractionCompletedAt: sql`now()`,
         candidateName: contactData.candidateName,
         candidatePhone: contactData.candidatePhone,
+        candidateCountryCode: contactData.candidateCountryCode,
+        candidateLocation: contactData.candidateLocation,
         candidateEmails: contactData.candidateEmails || [],
         candidateLinkedinUrl: contactData.candidateLinkedinUrl,
         originalResumeFile: contactData.originalResumeFile,

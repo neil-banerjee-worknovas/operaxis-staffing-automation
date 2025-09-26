@@ -106,11 +106,13 @@ async function extractContactFromText(extractedText: string, filename: string) {
     : extractedText;
   
   // Extract contact information using OpenAI with optimized prompt
-  const contactPrompt = `Extract contact information from this resume text. Return only what you find.
+  const contactPrompt = `Extract contact information and location from this resume text. Detect the candidate's country/region and format phone with appropriate country code.
 
 Contact details to find:
 - name: Full candidate name
-- phone: Phone number (normalize to +1XXXXXXXXXX if US)
+- phone: Phone number with proper country code based on detected location
+- location: Country/region where candidate is based (from address, work history, education, etc.)
+- country_code: Appropriate country calling code (e.g., +1 for US/Canada, +91 for India, +44 for UK, +61 for Australia, +49 for Germany, +33 for France, +86 for China, +81 for Japan, +82 for South Korea, +65 for Singapore, +971 for UAE, +966 for Saudi Arabia, +234 for Nigeria, +27 for South Africa, +52 for Mexico, +55 for Brazil, +54 for Argentina, +351 for Portugal, +31 for Netherlands, +46 for Sweden, +47 for Norway, +45 for Denmark, +358 for Finland, +41 for Switzerland, +43 for Austria, +48 for Poland, +420 for Czech Republic, +36 for Hungary, +40 for Romania, +359 for Bulgaria, +385 for Croatia, +386 for Slovenia, +421 for Slovakia, +370 for Lithuania, +371 for Latvia, +372 for Estonia)
 - emails: All email addresses found  
 - linkedin_url: LinkedIn profile URL if present
 
@@ -119,10 +121,18 @@ Resume Text:
 ${truncatedText}
 """
 
+Important: 
+- Analyze addresses, education institutions, work locations, phone number patterns to determine location
+- If location is unclear, default to +1 for US
+- Format phone as: country_code + phone_number (e.g., "+91 9876543210" for India)
+- Be accurate with country detection to avoid confusion
+
 Respond with JSON only:
 {
   "name": "<name or null>",
-  "phone": "<phone or null>",
+  "phone": "<formatted phone with country code or null>",
+  "location": "<detected country/region or null>",
+  "country_code": "<country calling code like +1, +91, etc. or null>",
   "emails": ["<emails array>"],
   "linkedin_url": "<url or null>",
   "original_resume_file": "file://uploads/${filename}"
@@ -137,7 +147,7 @@ Respond with JSON only:
     messages: [
       {
         role: "system",
-        content: "Extract contact info from resumes. Return valid JSON only."
+        content: "Extract contact info and location from resumes. Return valid JSON only. Be accurate with country detection."
       },
       {
         role: "user",
@@ -145,7 +155,7 @@ Respond with JSON only:
       }
     ],
     temperature: 0.1,
-    max_tokens: 300 // Reduced for efficiency
+    max_tokens: 400 // Increased for additional location data
   });
   
   // Clean the response to handle markdown-wrapped JSON
@@ -163,6 +173,8 @@ Respond with JSON only:
   return {
     candidateName: contactData.name,
     candidatePhone: contactData.phone,
+    candidateCountryCode: contactData.country_code,
+    candidateLocation: contactData.location,
     candidateEmails: contactData.emails || [],
     candidateLinkedinUrl: contactData.linkedin_url,
     originalResumeFile: contactData.original_resume_file

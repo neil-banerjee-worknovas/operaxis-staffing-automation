@@ -500,6 +500,8 @@ export const optimizerScans = pgTable("optimizer_scans", {
   // Contact extraction fields from original resume
   candidateName: text("candidate_name"), // Full name extracted from resume
   candidatePhone: text("candidate_phone"), // Normalized phone number (E.164 format)
+  candidateCountryCode: text("candidate_country_code"), // Country code derived from resume location (e.g., +1, +91, +44)
+  candidateLocation: text("candidate_location"), // Country/region detected from resume
   candidateEmails: jsonb("candidate_emails").$type<string[]>().default(sql`'[]'::jsonb`), // Array of email addresses
   candidateLinkedinUrl: text("candidate_linkedin_url"), // Canonical LinkedIn profile URL
   originalResumeFile: text("original_resume_file"), // Reference to original uploaded file
