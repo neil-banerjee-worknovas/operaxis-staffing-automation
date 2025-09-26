@@ -37,26 +37,32 @@ export default function Header() {
 
         {/* Nav (centered) */}
         <nav className="justify-self-center hidden lg:flex items-center gap-8 text-[15px] font-medium">
-          <Link href="/employers" className="hover:text-slate-900">
-            For Employers
+          <Link href="/employers" className="relative text-slate-700 transition-all duration-300 hover:text-emerald-600 hover:scale-105 hover:-translate-y-0.5 group">
+            <span className="relative z-10">For Employers</span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-emerald-500 transition-all duration-300 group-hover:w-full"></span>
           </Link>
-          <Link href="/candidates" className="hover:text-slate-900">
-            For Candidates
+          <Link href="/candidates" className="relative text-slate-700 transition-all duration-300 hover:text-purple-600 hover:scale-105 hover:-translate-y-0.5 group">
+            <span className="relative z-10">For Candidates</span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-purple-500 transition-all duration-300 group-hover:w-full"></span>
           </Link>
-          <Link href="/services" className="hover:text-slate-900">
-            Services
+          <Link href="/services" className="relative text-slate-700 transition-all duration-300 hover:text-orange-600 hover:scale-105 hover:-translate-y-0.5 group">
+            <span className="relative z-10">Services</span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-orange-500 transition-all duration-300 group-hover:w-full"></span>
           </Link>
           <Link href="/optimizer" className="text-[#0D47A1] hover:text-[#0D47A1]/80">
             AI CareerCatalyst
           </Link>
-          <Link href="/jobs" className="hover:text-slate-900">
-            Jobs
+          <Link href="/jobs" className="relative text-slate-700 transition-all duration-300 hover:text-cyan-600 hover:scale-105 hover:-translate-y-0.5 group">
+            <span className="relative z-10">Jobs</span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-500 transition-all duration-300 group-hover:w-full"></span>
           </Link>
-          <Link href="/about" className="hover:text-slate-900">
-            About
+          <Link href="/about" className="relative text-slate-700 transition-all duration-300 hover:text-teal-600 hover:scale-105 hover:-translate-y-0.5 group">
+            <span className="relative z-10">About</span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-teal-500 transition-all duration-300 group-hover:w-full"></span>
           </Link>
-          <Link href="/contact" className="hover:text-slate-900">
-            Contact
+          <Link href="/contact" className="relative text-slate-700 transition-all duration-300 hover:text-rose-600 hover:scale-105 hover:-translate-y-0.5 group">
+            <span className="relative z-10">Contact</span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-rose-500 transition-all duration-300 group-hover:w-full"></span>
           </Link>
         </nav>
 
@@ -91,25 +97,25 @@ export default function Header() {
       {mobileOpen && (
         <div className="lg:hidden border-t border-slate-200 bg-white pb-4">
           <nav className="px-4 py-3 flex flex-col gap-2 text-slate-700">
-            <Link href="/employers" onClick={() => setMobileOpen(false)}>
+            <Link href="/employers" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 transition-all duration-300">
               For Employers
             </Link>
-            <Link href="/candidates" onClick={() => setMobileOpen(false)}>
+            <Link href="/candidates" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition-all duration-300">
               For Candidates
             </Link>
-            <Link href="/services" onClick={() => setMobileOpen(false)}>
+            <Link href="/services" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-orange-600 hover:bg-orange-50 transition-all duration-300">
               Services
             </Link>
-            <Link href="/optimizer" onClick={() => setMobileOpen(false)} className="text-[#0D47A1]">
+            <Link href="/optimizer" onClick={() => setMobileOpen(false)} className="text-[#0D47A1] py-2 px-3">
               AI CareerCatalyst
             </Link>
-            <Link href="/jobs" onClick={() => setMobileOpen(false)}>
+            <Link href="/jobs" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-cyan-600 hover:bg-cyan-50 transition-all duration-300">
               Jobs
             </Link>
-            <Link href="/about" onClick={() => setMobileOpen(false)}>
+            <Link href="/about" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-teal-600 hover:bg-teal-50 transition-all duration-300">
               About
             </Link>
-            <Link href="/contact" onClick={() => setMobileOpen(false)}>
+            <Link href="/contact" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-all duration-300">
               Contact
             </Link>
           </nav>
