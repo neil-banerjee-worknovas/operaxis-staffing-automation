@@ -323,7 +323,7 @@ export default function JobApplication() {
                                 <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                                 <Input
                                   type="email"
-                                  placeholder="your.email@example.com"
+                                  placeholder=""
                                   className="pl-10"
                                   data-testid="input-email"
                                   {...field}
@@ -346,7 +346,7 @@ export default function JobApplication() {
                                 <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                                 <Input
                                   type="tel"
-                                  placeholder="(555) 123-4567"
+                                  placeholder=""
                                   className="pl-10"
                                   data-testid="input-phone"
                                   {...field}

@@ -654,7 +654,7 @@ export default function CareerAdvisoryCheckout() {
                                     <FormItem>
                                       <FormLabel>First Name</FormLabel>
                                       <FormControl>
-                                        <Input placeholder="John" {...field} data-testid="input-first-name" />
+                                        <Input placeholder="" {...field} data-testid="input-first-name" />
                                       </FormControl>
                                       <FormMessage />
                                     </FormItem>
@@ -667,7 +667,7 @@ export default function CareerAdvisoryCheckout() {
                                     <FormItem>
                                       <FormLabel>Last Name</FormLabel>
                                       <FormControl>
-                                        <Input placeholder="Doe" {...field} data-testid="input-last-name" />
+                                        <Input placeholder="" {...field} data-testid="input-last-name" />
                                       </FormControl>
                                       <FormMessage />
                                     </FormItem>
@@ -684,7 +684,7 @@ export default function CareerAdvisoryCheckout() {
                                     <FormItem>
                                       <FormLabel>Email</FormLabel>
                                       <FormControl>
-                                        <Input type="email" placeholder="john@company.com" {...field} data-testid="input-email" />
+                                        <Input type="email" placeholder="" {...field} data-testid="input-email" />
                                       </FormControl>
                                       <FormMessage />
                                     </FormItem>
@@ -697,7 +697,7 @@ export default function CareerAdvisoryCheckout() {
                                     <FormItem>
                                       <FormLabel>Phone</FormLabel>
                                       <FormControl>
-                                        <Input placeholder="+1 (555) 123-4567" {...field} data-testid="input-phone" />
+                                        <Input placeholder="" {...field} data-testid="input-phone" />
                                       </FormControl>
                                       <FormMessage />
                                     </FormItem>
@@ -714,7 +714,7 @@ export default function CareerAdvisoryCheckout() {
                                     <FormItem>
                                       <FormLabel>Current Job Title</FormLabel>
                                       <FormControl>
-                                        <Input placeholder="Software Engineer" {...field} data-testid="input-current-title" />
+                                        <Input placeholder="" {...field} data-testid="input-current-title" />
                                       </FormControl>
                                       <FormMessage />
                                     </FormItem>

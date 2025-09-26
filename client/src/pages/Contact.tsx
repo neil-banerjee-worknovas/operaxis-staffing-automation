@@ -246,7 +246,7 @@ export default function Contact() {
                                   <FormItem>
                                     <FormLabel>First Name</FormLabel>
                                     <FormControl>
-                                      <Input placeholder="John" {...field} data-testid="input-first-name" />
+                                      <Input placeholder="" {...field} data-testid="input-first-name" />
                                     </FormControl>
                                     <FormMessage aria-live="polite" />
                                   </FormItem>
@@ -259,7 +259,7 @@ export default function Contact() {
                                   <FormItem>
                                     <FormLabel>Last Name</FormLabel>
                                     <FormControl>
-                                      <Input placeholder="Doe" {...field} data-testid="input-last-name" />
+                                      <Input placeholder="" {...field} data-testid="input-last-name" />
                                     </FormControl>
                                     <FormMessage aria-live="polite" />
                                   </FormItem>
@@ -275,7 +275,7 @@ export default function Contact() {
                                   <FormItem>
                                     <FormLabel>Email</FormLabel>
                                     <FormControl>
-                                      <Input type="email" placeholder="john@company.com" {...field} data-testid="input-email" />
+                                      <Input type="email" placeholder="" {...field} data-testid="input-email" />
                                     </FormControl>
                                     <FormMessage aria-live="polite" />
                                   </FormItem>
@@ -288,7 +288,7 @@ export default function Contact() {
                                   <FormItem>
                                     <FormLabel>Phone</FormLabel>
                                     <FormControl>
-                                      <Input placeholder="+1 (555) 123-4567" {...field} data-testid="input-phone" />
+                                      <Input placeholder="" {...field} data-testid="input-phone" />
                                     </FormControl>
                                     <FormMessage aria-live="polite" />
                                   </FormItem>
@@ -304,7 +304,7 @@ export default function Contact() {
                                   <FormItem>
                                     <FormLabel>Company (Optional)</FormLabel>
                                     <FormControl>
-                                      <Input placeholder="Acme Corporation" {...field} data-testid="input-company" />
+                                      <Input placeholder="" {...field} data-testid="input-company" />
                                     </FormControl>
                                     <FormMessage aria-live="polite" />
                                   </FormItem>
@@ -317,7 +317,7 @@ export default function Contact() {
                                   <FormItem>
                                     <FormLabel>Job Title (Optional)</FormLabel>
                                     <FormControl>
-                                      <Input placeholder="Engineering Manager" {...field} data-testid="input-job-title" />
+                                      <Input placeholder="" {...field} data-testid="input-job-title" />
                                     </FormControl>
                                     <FormMessage aria-live="polite" />
                                   </FormItem>
@@ -381,7 +381,7 @@ export default function Contact() {
                                 <FormItem>
                                   <FormLabel>Subject</FormLabel>
                                   <FormControl>
-                                    <Input placeholder="Brief description of your inquiry" {...field} data-testid="input-subject" />
+                                    <Input placeholder="" {...field} data-testid="input-subject" />
                                   </FormControl>
                                   <FormMessage aria-live="polite" />
                                 </FormItem>
@@ -396,7 +396,7 @@ export default function Contact() {
                                   <FormLabel>Message</FormLabel>
                                   <FormControl>
                                     <Textarea 
-                                      placeholder="Please provide details about your needs, timeline, and any specific requirements..."
+                                      placeholder=""
                                       className="min-h-[120px]"
                                       {...field} 
                                       data-testid="textarea-message"
