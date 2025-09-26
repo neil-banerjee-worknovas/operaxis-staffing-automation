@@ -314,18 +314,23 @@ export default function AdminJobApplications() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
+      <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center gap-4">
           <Link href="/admin">
-            <Button variant="ghost" size="sm" className="mb-2">
+            <Button variant="ghost" size="sm">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Dashboard
             </Button>
           </Link>
-          <h1 className="text-3xl font-bold text-navy">Job Applications</h1>
-          <p className="text-muted-foreground">
-            Manage and review job applications from candidates
-          </p>
+          <div>
+            <h1 className="text-3xl font-bold text-ink flex items-center gap-2">
+              <Users className="w-8 h-8 text-primary" />
+              Job Applications
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              Manage and review job applications from candidates
+            </p>
+          </div>
         </div>
       </div>
 
