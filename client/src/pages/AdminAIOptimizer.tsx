@@ -23,7 +23,8 @@ import {
   Phone,
   Linkedin,
   FileDown,
-  Loader2
+  Loader2,
+  Briefcase
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -475,17 +476,13 @@ export default function AdminAIOptimizer() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>File</TableHead>
-                  <TableHead>File Size</TableHead>
                   <TableHead>Candidate Name</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Phone</TableHead>
                   <TableHead>Country</TableHead>
                   <TableHead>Location</TableHead>
                   <TableHead>LinkedIn</TableHead>
-                  <TableHead>AI CareerCatalyst Score</TableHead>
-                  <TableHead>Payment Status</TableHead>
-                  <TableHead>Processing Status</TableHead>
+                  <TableHead>Job Title</TableHead>
                   <TableHead>Upload Date</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -498,20 +495,6 @@ export default function AdminAIOptimizer() {
                   
                   return (
                     <TableRow key={scan.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <FileText className="w-4 h-4 text-muted-foreground" />
-                          <div>
-                            <div className="font-medium text-sm">{scan.filename}</div>
-                            <div className="text-xs text-muted-foreground">
-                              {scan.mimeType}
-                            </div>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-sm">{formatFileSize(scan.fileSize)}</span>
-                      </TableCell>
                       
                       {/* Candidate Name */}
                       <TableCell>
@@ -519,7 +502,10 @@ export default function AdminAIOptimizer() {
                           {scan.candidateName ? (
                             <div className="flex items-center gap-1">
                               <User className="w-3 h-3 text-muted-foreground" />
-                              <span className="text-sm font-medium">{scan.candidateName}</span>
+                              <div>
+                                <div className="text-sm font-medium">{scan.candidateName}</div>
+                                <div className="text-xs text-muted-foreground">{scan.filename}</div>
+                              </div>
                             </div>
                           ) : (
                             <div className="flex items-center gap-1">
@@ -625,57 +611,16 @@ export default function AdminAIOptimizer() {
                         </div>
                       </TableCell>
                       
+                      {/* Job Title */}
                       <TableCell>
-                        <div className="flex items-center gap-2">
-                          {projectedScore > 0 ? (
-                            <div className={`text-sm font-medium ${
-                              projectedScore < 60 ? 'text-red-500' : 
-                              projectedScore < 80 ? 'text-yellow-500' : 
-                              'text-green-500'
-                            }`}>
-                              {projectedScore}/100
+                        <div className="flex items-center gap-1">
+                          {scan.candidateJobTitle ? (
+                            <div className="flex items-center gap-1">
+                              <Briefcase className="w-3 h-3 text-muted-foreground" />
+                              <span className="text-sm">{scan.candidateJobTitle}</span>
                             </div>
                           ) : (
-                            <span className="text-sm text-muted-foreground">Not analyzed</span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Badge className={scan.paymentVerified ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"}>
-                            {scan.paymentVerified ? "Verified" : "Pending"}
-                          </Badge>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center gap-2">
-                            <StatusIcon className="w-4 h-4" />
-                            <Badge className={statusColors[status]}>
-                              {status}
-                            </Badge>
-                          </div>
-                          {/* Extraction Status - Show for all scans with extraction activity */}
-                          {!scan.candidateName && scan.extractionStatus && (
-                            <div className="text-xs flex items-center gap-1">
-                              {(() => {
-                                const extractionDisplay = getExtractionStatusDisplay(scan);
-                                const IconComponent = extractionDisplay.icon;
-                                return (
-                                  <>
-                                    <IconComponent className={`w-3 h-3 ${extractionDisplay.icon === Loader2 ? 'animate-spin' : ''} ${extractionDisplay.color}`} />
-                                    <span className={extractionDisplay.color}>
-                                      {extractionDisplay.status}
-                                    </span>
-                                    {scan.extractionError && (
-                                      <span className="text-red-500 ml-1" title={scan.extractionError}>
-                                        (Error)
-                                      </span>
-                                    )}
-                                  </>
-                                );
-                              })()} 
-                            </div>
+                            <span className="text-xs text-muted-foreground">-</span>
                           )}
                         </div>
                       </TableCell>
@@ -717,23 +662,6 @@ export default function AdminAIOptimizer() {
                           >
                             <Download className="w-4 h-4" />
                           </Button>
-                          {scan.enhancedText && scan.paymentVerified && (
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              data-testid={`download-enhanced-${scan.id}`}
-                              onClick={() => {
-                                // Create and trigger download for enhanced resume
-                                const element = document.createElement('a');
-                                element.setAttribute('href', `/api/optimizer/download/${scan.id}`);
-                                element.setAttribute('download', `${scan.filename.replace(/\.[^/.]+$/, '')}_enhanced.pdf`);
-                                element.click();
-                              }}
-                              title="Download Enhanced Resume"
-                            >
-                              <Download className="w-4 h-4 text-green-600" />
-                            </Button>
-                          )}
                           <Dialog>
                             <DialogTrigger asChild>
                               <Button variant="ghost" size="sm" data-testid={`view-scan-${scan.id}`}>
