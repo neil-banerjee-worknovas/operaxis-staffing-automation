@@ -503,6 +503,44 @@ export const optimizerScans = pgTable("optimizer_scans", {
   candidateEmails: jsonb("candidate_emails").$type<string[]>().default(sql`'[]'::jsonb`), // Array of email addresses
   candidateLinkedinUrl: text("candidate_linkedin_url"), // Canonical LinkedIn profile URL
   originalResumeFile: text("original_resume_file"), // Reference to original uploaded file
+  // Career recommendations and structured analysis
+  careerRecommendations: jsonb("career_recommendations").$type<{
+    primaryCareerPath: string;
+    alternativeCareerPaths: string[];
+    strengthsAnalysis: {
+      category: string;
+      items: string[];
+      score: number;
+    }[];
+    weaknessesAnalysis: {
+      category: string;
+      items: string[];
+      priority: 'high' | 'medium' | 'low';
+    }[];
+    skillGapAnalysis: {
+      missingSkills: string[];
+      suggestedLearning: string[];
+      timeToAcquire: string;
+    };
+    salaryProjection: {
+      currentRole: string;
+      projectedRange: string;
+      factors: string[];
+    };
+    actionPlan: {
+      immediate: string[];
+      shortTerm: string[];
+      longTerm: string[];
+    };
+  }>(),
+  // Detailed scoring breakdown
+  scoringBreakdown: jsonb("scoring_breakdown").$type<{
+    impact: { score: number; feedback: string[]; };
+    brevity: { score: number; feedback: string[]; };
+    style: { score: number; feedback: string[]; };
+    skills: { score: number; feedback: string[]; };
+    overall: { score: number; confidence: number; };
+  }>(),
   // Background extraction status tracking
   extractionStatus: text("extraction_status").default("pending"), // pending, processing, completed, failed
   extractionError: text("extraction_error"), // Error message if extraction fails
