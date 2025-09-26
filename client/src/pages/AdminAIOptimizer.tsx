@@ -703,11 +703,25 @@ export default function AdminAIOptimizer() {
                               )}
                             </Button>
                           )}
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            data-testid={`download-original-${scan.id}`}
+                            onClick={() => {
+                              // Download original resume file
+                              const baseUrl = window.location.origin;
+                              const downloadUrl = `${baseUrl}/api/admin/optimizer-scans/${scan.id}/download-original`;
+                              window.open(downloadUrl, '_blank');
+                            }}
+                            title="Download Original Resume"
+                          >
+                            <Download className="w-4 h-4" />
+                          </Button>
                           {scan.enhancedText && scan.paymentVerified && (
                             <Button 
                               variant="ghost" 
                               size="sm" 
-                              data-testid={`download-scan-${scan.id}`}
+                              data-testid={`download-enhanced-${scan.id}`}
                               onClick={() => {
                                 // Create and trigger download for enhanced resume
                                 const element = document.createElement('a');
@@ -715,8 +729,9 @@ export default function AdminAIOptimizer() {
                                 element.setAttribute('download', `${scan.filename.replace(/\.[^/.]+$/, '')}_enhanced.pdf`);
                                 element.click();
                               }}
+                              title="Download Enhanced Resume"
                             >
-                              <Download className="w-4 h-4" />
+                              <Download className="w-4 h-4 text-green-600" />
                             </Button>
                           )}
                           <Dialog>
