@@ -1548,6 +1548,40 @@ Rules:
         console.error(`Failed to update optimizer scan ${rid} with extracted text:`, error);
         // Continue with analysis even if update fails
       }
+
+      // Generate enhanced resume using OpenAI (CareerCatalyst Enhancement)
+      let enhancedText = '';
+      let projectedScore = 0;
+      
+      try {
+        emitProgress(rid, 15, "enhancing", "running", "Generating enhanced resume with AI...");
+        
+        // Use the analysis results to enhance the resume
+        const enhancement = await enhanceResumeWithChatGPT(
+          extractedText, 
+          analysis.overall, 
+          {
+            impact: analysis.breakdown.impact,
+            brevity: analysis.breakdown.brevity,
+            style: analysis.breakdown.style,
+            skills: analysis.breakdown.skills
+          }
+        );
+        
+        enhancedText = enhancement.enhancedText;
+        projectedScore = enhancement.projectedScore;
+        
+        // Store enhanced results in database
+        await storage.storeEnhancedResume(rid, enhancedText, projectedScore);
+        
+        emitProgress(rid, 15, "enhancing", "done", "Enhanced resume generated successfully");
+        console.log(`Enhanced resume generated for ${rid} - projected score: ${projectedScore}`);
+        
+      } catch (enhanceError) {
+        console.error(`Failed to enhance resume for ${rid}:`, enhanceError);
+        emitProgress(rid, 15, "enhancing", "error", "Enhancement failed, returning analysis only");
+        // Continue without enhancement if it fails
+      }
       
       const analysisResult = {
         rid: rid,
