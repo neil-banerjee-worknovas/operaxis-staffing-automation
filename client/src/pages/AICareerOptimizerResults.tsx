@@ -1270,10 +1270,9 @@ export default function AICareerOptimizerResults() {
             >
               <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
                 {(() => {
-                  // Extract first name from candidate name for personalization
+                  // Use full candidate name for personalization
                   if (analysisResults.candidateName) {
-                    const firstName = analysisResults.candidateName.trim().split(' ')[0];
-                    return `Hi ${firstName}, Your weighted score breakdown.`;
+                    return `Hi (${analysisResults.candidateName}), Your Score Breakdown.`;
                   }
                   return 'Your Weighted Score Breakdown';
                 })()}
