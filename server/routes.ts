@@ -1554,12 +1554,14 @@ Rules:
       
       // Store the analysis score in database (this was accidentally removed)
       try {
-        await storage.updateOptimizerScan(rid, { 
+        console.log(`Attempting to store analysis score ${analysis.overall} for ${rid}`);
+        const updateResult = await storage.updateOptimizerScan(rid, { 
           projectedScore: analysis.overall
         });
-        console.log(`Stored analysis score ${analysis.overall} for ${rid}`);
+        console.log(`✅ Successfully stored analysis score ${analysis.overall} for ${rid}`, updateResult ? 'Updated' : 'No record found');
       } catch (error) {
-        console.error(`Failed to store analysis score for ${rid}:`, error);
+        console.error(`❌ Failed to store analysis score for ${rid}:`, error);
+        console.error('Error details:', error.message);
       }
       
       // Get candidate name from database for personalization
