@@ -1,5 +1,6 @@
 import { Link } from "wouter";
-import { Linkedin, Twitter } from "lucide-react";
+import { Linkedin, Twitter, Facebook, Youtube } from "lucide-react";
+import { FaReddit } from "react-icons/fa";
 
 export default function Footer() {
   const services = [
@@ -51,6 +52,30 @@ export default function Footer() {
                 data-testid="footer-twitter"
               >
                 <Twitter className="w-5 h-5" />
+              </a>
+              <a 
+                href="https://www.facebook.com/people/WorkNovas-Technologies/61581180674720/" 
+                className="text-white hover:text-brand-600 transition-colors" 
+                aria-label="Facebook"
+                data-testid="footer-facebook"
+              >
+                <Facebook className="w-5 h-5" />
+              </a>
+              <a 
+                href="https://www.youtube.com/channel/UCqHuj98D37ChbD5C1rfbY8w" 
+                className="text-white hover:text-brand-600 transition-colors" 
+                aria-label="YouTube"
+                data-testid="footer-youtube"
+              >
+                <Youtube className="w-5 h-5" />
+              </a>
+              <a 
+                href="https://www.reddit.com/r/CareerCatalystAI/" 
+                className="text-white hover:text-brand-600 transition-colors" 
+                aria-label="Reddit"
+                data-testid="footer-reddit"
+              >
+                <FaReddit className="w-5 h-5" />
               </a>
             </div>
           </div>
