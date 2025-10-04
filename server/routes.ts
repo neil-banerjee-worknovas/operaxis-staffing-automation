@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import Stripe from "stripe";
 import crypto from "crypto";
+import bcrypt from "bcrypt";
 import fs from "fs";
 import path from "path";
 import { storage } from "./storage";
@@ -638,6 +639,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Admin logout error:", error);
       res.clearCookie('admin_session'); // Clear cookie anyway
       res.json({ success: true, message: "Logged out successfully" });
+    }
+  });
+
+  // Admin change password endpoint
+  app.post("/api/admin/change-password", authenticateAdmin, async (req: any, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ 
+          message: "Current password and new password are required" 
+        });
+      }
+
+      if (newPassword.length < 8) {
+        return res.status(400).json({ 
+          message: "New password must be at least 8 characters long" 
+        });
+      }
+
+      // Get current user
+      const user = await storage.getUserById(req.adminUser.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Verify current password
+      const isValidPassword = await bcrypt.compare(currentPassword, user.password);
+      if (!isValidPassword) {
+        // Log failed password change attempt
+        await storage.createActivityLog({
+          entityType: 'user',
+          entityId: req.adminUser.id,
+          action: 'password_change_failed',
+          actor: req.adminUser.username,
+          description: `Failed password change attempt - incorrect current password`,
+          metadata: {
+            details: {
+              ipAddress: req.ip,
+              userAgent: req.headers['user-agent']
+            }
+          }
+        });
+
+        return res.status(401).json({ 
+          message: "Current password is incorrect" 
+        });
+      }
+
+      // Hash new password
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      // Update password
+      await storage.updateUserPassword(req.adminUser.id, hashedPassword);
+
+      // Log successful password change
+      await storage.createActivityLog({
+        entityType: 'user',
+        entityId: req.adminUser.id,
+        action: 'password_changed',
+        actor: req.adminUser.username,
+        description: `Admin user ${req.adminUser.username} changed their password`,
+        metadata: {
+          details: {
+            ipAddress: req.ip,
+            userAgent: req.headers['user-agent']
+          }
+        }
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Password changed successfully" 
+      });
+    } catch (error) {
+      console.error("Change password error:", error);
+      res.status(500).json({ 
+        message: "Failed to change password. Please try again." 
+      });
     }
   });
   
