@@ -1272,7 +1272,7 @@ export default function AICareerOptimizerResults() {
                 {(() => {
                   // Use full candidate name for personalization
                   if (analysisResults.candidateName) {
-                    return `Hi (${analysisResults.candidateName}), Your Score Breakdown.`;
+                    return `Hi ${analysisResults.candidateName}, Your Weighted Score Breakdown`;
                   }
                   return 'Your Weighted Score Breakdown';
                 })()}
