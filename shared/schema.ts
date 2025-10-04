@@ -13,6 +13,8 @@ export const users = pgTable("users", {
   role: text("role").notNull().default("admin"), // admin, staff
   failedLoginAttempts: integer("failed_login_attempts").default(0),
   lockedUntil: timestamp("locked_until"),
+  twoFactorSecret: text("two_factor_secret"), // TOTP secret for Google Authenticator
+  twoFactorEnabled: boolean("two_factor_enabled").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

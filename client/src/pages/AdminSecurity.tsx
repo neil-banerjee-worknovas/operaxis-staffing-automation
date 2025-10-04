@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { 
@@ -14,7 +15,8 @@ import {
   Settings,
   Activity,
   FileText,
-  RefreshCw
+  RefreshCw,
+  Smartphone
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +25,19 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { 
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { useToast } from "@/hooks/use-toast";
 
 interface SecurityData {
@@ -67,6 +82,14 @@ export default function AdminSecurity() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  
+  // 2FA state
+  const [show2FASetupDialog, setShow2FASetupDialog] = useState(false);
+  const [show2FADisableDialog, setShow2FADisableDialog] = useState(false);
+  const [qrCode, setQrCode] = useState("");
+  const [twoFactorSecret, setTwoFactorSecret] = useState("");
+  const [verificationCode, setVerificationCode] = useState("");
+  const [disablePassword, setDisablePassword] = useState("");
   
   const { toast } = useToast();
 
@@ -143,6 +166,112 @@ export default function AdminSecurity() {
       toast({
         title: "Password change failed",
         description: error.message || "Failed to change password. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Setup 2FA mutation
+  const setup2FAMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/admin/2fa/setup', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to setup 2FA');
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setQrCode(data.qrCode);
+      setTwoFactorSecret(data.secret);
+      setShow2FASetupDialog(true);
+    },
+    onError: () => {
+      toast({
+        title: "Setup failed",
+        description: "Failed to setup 2FA. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Enable 2FA mutation
+  const enable2FAMutation = useMutation({
+    mutationFn: async ({ secret, token }: { secret: string; token: string }) => {
+      const response = await fetch('/api/admin/2fa/enable', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ secret, token }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to enable 2FA');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "2FA Enabled",
+        description: "Two-factor authentication has been enabled successfully.",
+      });
+      setShow2FASetupDialog(false);
+      setRequireTwoFactor(true);
+      setVerificationCode("");
+      setQrCode("");
+      setTwoFactorSecret("");
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/security"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Verification failed",
+        description: error.message || "Invalid verification code. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Disable 2FA mutation
+  const disable2FAMutation = useMutation({
+    mutationFn: async (password: string) => {
+      const response = await fetch('/api/admin/2fa/disable', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ password }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to disable 2FA');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "2FA Disabled",
+        description: "Two-factor authentication has been disabled.",
+      });
+      setShow2FADisableDialog(false);
+      setRequireTwoFactor(false);
+      setDisablePassword("");
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/security"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Disable failed",
+        description: error.message || "Failed to disable 2FA. Please check your password.",
         variant: "destructive",
       });
     }
@@ -427,14 +556,25 @@ export default function AdminSecurity() {
               </div>
               
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
+                <div className="space-y-1 flex-1">
                   <Label htmlFor="two-factor">Require Two-Factor Authentication</Label>
-                  <p className="text-sm text-muted-foreground">Enforce 2FA for all admin users</p>
+                  <p className="text-sm text-muted-foreground">
+                    {requireTwoFactor 
+                      ? "Google Authenticator 2FA is enabled for your account" 
+                      : "Add an extra layer of security with Google Authenticator"}
+                  </p>
                 </div>
                 <Switch
                   id="two-factor"
                   checked={requireTwoFactor}
-                  onCheckedChange={setRequireTwoFactor}
+                  onCheckedChange={(checked) => {
+                    if (checked) {
+                      setup2FAMutation.mutate();
+                    } else {
+                      setShow2FADisableDialog(true);
+                    }
+                  }}
+                  data-testid="switch-two-factor"
                 />
               </div>
               
@@ -564,6 +704,142 @@ export default function AdminSecurity() {
           </CardContent>
         </Card>
       </div>
+
+      {/* 2FA Setup Dialog */}
+      <Dialog open={show2FASetupDialog} onOpenChange={setShow2FASetupDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Smartphone className="w-5 h-5" />
+              Enable Two-Factor Authentication
+            </DialogTitle>
+            <DialogDescription>
+              Scan the QR code with Google Authenticator or enter the code manually
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            {qrCode && (
+              <div className="flex flex-col items-center space-y-4">
+                <img 
+                  src={qrCode} 
+                  alt="2FA QR Code" 
+                  className="w-48 h-48 border-2 border-border rounded-lg"
+                  data-testid="img-qr-code"
+                />
+                <div className="text-center">
+                  <p className="text-sm text-muted-foreground mb-2">Or enter this code manually:</p>
+                  <code className="text-xs bg-muted px-2 py-1 rounded font-mono" data-testid="text-secret-code">
+                    {twoFactorSecret}
+                  </code>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="verification-code">Enter verification code from your app</Label>
+              <InputOTP 
+                maxLength={6} 
+                value={verificationCode}
+                onChange={setVerificationCode}
+                data-testid="input-otp-code"
+              >
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShow2FASetupDialog(false);
+                setQrCode("");
+                setTwoFactorSecret("");
+                setVerificationCode("");
+              }}
+              data-testid="button-cancel-2fa"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (verificationCode.length === 6) {
+                  enable2FAMutation.mutate({ 
+                    secret: twoFactorSecret, 
+                    token: verificationCode 
+                  });
+                }
+              }}
+              disabled={verificationCode.length !== 6 || enable2FAMutation.isPending}
+              data-testid="button-verify-2fa"
+            >
+              {enable2FAMutation.isPending ? "Verifying..." : "Verify & Enable"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* 2FA Disable Dialog */}
+      <Dialog open={show2FADisableDialog} onOpenChange={setShow2FADisableDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-destructive" />
+              Disable Two-Factor Authentication
+            </DialogTitle>
+            <DialogDescription>
+              Enter your password to disable 2FA. This will reduce your account security.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="disable-password">Current Password</Label>
+              <Input
+                id="disable-password"
+                type="password"
+                value={disablePassword}
+                onChange={(e) => setDisablePassword(e.target.value)}
+                placeholder="Enter your password"
+                data-testid="input-disable-password"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShow2FADisableDialog(false);
+                setDisablePassword("");
+              }}
+              data-testid="button-cancel-disable-2fa"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (disablePassword) {
+                  disable2FAMutation.mutate(disablePassword);
+                }
+              }}
+              disabled={!disablePassword || disable2FAMutation.isPending}
+              data-testid="button-confirm-disable-2fa"
+            >
+              {disable2FAMutation.isPending ? "Disabling..." : "Disable 2FA"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

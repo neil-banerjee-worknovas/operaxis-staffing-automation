@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import Stripe from "stripe";
 import crypto from "crypto";
 import bcrypt from "bcrypt";
+import { authenticator } from "otplib";
+import QRCode from "qrcode";
 import fs from "fs";
 import path from "path";
 import { storage } from "./storage";
@@ -515,6 +517,15 @@ async function adminLogin(req: any, res: any) {
       await storage.updateUserFailedLogins(adminUser.id, 0);
     }
 
+    // Check if 2FA is enabled
+    if (adminUser.twoFactorEnabled) {
+      return res.json({
+        requiresTwoFactor: true,
+        userId: adminUser.id,
+        message: "Two-factor authentication required"
+      });
+    }
+
     // Generate secure session token
     const crypto = await import('crypto');
     const token = crypto.randomBytes(64).toString('hex');
@@ -607,6 +618,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Admin Authentication Routes (login doesn't need CSRF validation)
   app.post("/api/admin/login", adminLogin);
+
+  // Verify 2FA token and complete login
+  app.post("/api/admin/login/verify-2fa", async (req, res) => {
+    try {
+      const { userId, token } = req.body;
+
+      if (!userId || !token) {
+        return res.status(400).json({ 
+          message: "User ID and verification token are required" 
+        });
+      }
+
+      const adminUser = await storage.getUserById(userId);
+      if (!adminUser || adminUser.role !== 'admin') {
+        return res.status(401).json({ message: "Invalid request" });
+      }
+
+      if (!adminUser.twoFactorEnabled || !adminUser.twoFactorSecret) {
+        return res.status(400).json({ 
+          message: "Two-factor authentication is not enabled" 
+        });
+      }
+
+      // Verify the 2FA token
+      const isValid = authenticator.verify({
+        token,
+        secret: adminUser.twoFactorSecret
+      });
+
+      if (!isValid) {
+        return res.status(401).json({ 
+          message: "Invalid verification code" 
+        });
+      }
+
+      // Generate secure session token
+      const sessionToken = crypto.randomBytes(64).toString('hex');
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+      
+      // Create session in database
+      const session = await storage.createAdminSession({
+        userId: adminUser.id,
+        token: sessionToken,
+        userAgent: req.headers['user-agent'] || '',
+        ipAddress: req.ip || '',
+        expiresAt
+      });
+      
+      // Generate CSRF token for double-submit cookie pattern
+      const csrfToken = generateCSRFToken();
+      
+      // Set HTTP-only session cookie
+      res.cookie('admin_session', sessionToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      });
+      
+      // Set CSRF token cookie (not HTTP-only so client can read it)
+      res.cookie('csrf_token', csrfToken, {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 24 * 60 * 60 * 1000
+      });
+      
+      // Log successful login with 2FA
+      await storage.createActivityLog({
+        entityType: 'user',
+        entityId: adminUser.id,
+        action: 'login_with_2fa',
+        actor: adminUser.username,
+        description: `Admin user ${adminUser.username} logged in with 2FA`,
+        metadata: {
+          details: {
+            sessionId: session.id,
+            userAgent: req.headers['user-agent'],
+            ipAddress: req.ip
+          }
+        }
+      });
+
+      res.json({
+        success: true,
+        csrfToken,
+        user: {
+          id: adminUser.id,
+          username: adminUser.username,
+          email: adminUser.email,
+          role: adminUser.role
+        }
+      });
+    } catch (error) {
+      console.error("2FA verification error:", error);
+      res.status(500).json({ 
+        message: "Failed to verify 2FA token" 
+      });
+    }
+  });
   
   // Admin logout endpoint with secure session cleanup
   app.post("/api/admin/logout", authenticateAdmin, validateCSRF, async (req: any, res) => {
@@ -717,6 +828,146 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Change password error:", error);
       res.status(500).json({ 
         message: "Failed to change password. Please try again." 
+      });
+    }
+  });
+
+  // Two-Factor Authentication Endpoints
+  // Generate 2FA secret and QR code
+  app.post("/api/admin/2fa/setup", authenticateAdmin, async (req: any, res) => {
+    try {
+      const user = await storage.getUserById(req.adminUser.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Generate new TOTP secret
+      const secret = authenticator.generateSecret();
+      
+      // Create otpauth URL for Google Authenticator
+      const otpauthUrl = authenticator.keyuri(
+        user.email,
+        'WorkNovas Admin',
+        secret
+      );
+
+      // Generate QR code
+      const qrCode = await QRCode.toDataURL(otpauthUrl);
+
+      res.json({
+        success: true,
+        secret,
+        qrCode,
+        otpauthUrl
+      });
+    } catch (error) {
+      console.error("2FA setup error:", error);
+      res.status(500).json({ 
+        message: "Failed to generate 2FA setup. Please try again." 
+      });
+    }
+  });
+
+  // Enable 2FA after verifying token
+  app.post("/api/admin/2fa/enable", authenticateAdmin, async (req: any, res) => {
+    try {
+      const { secret, token } = req.body;
+
+      if (!secret || !token) {
+        return res.status(400).json({ 
+          message: "Secret and verification token are required" 
+        });
+      }
+
+      // Verify the token
+      const isValid = authenticator.verify({ token, secret });
+      
+      if (!isValid) {
+        return res.status(401).json({ 
+          message: "Invalid verification code. Please try again." 
+        });
+      }
+
+      // Enable 2FA for the user
+      await storage.updateUserTwoFactor(req.adminUser.id, secret, true);
+
+      // Log 2FA enablement
+      await storage.createActivityLog({
+        entityType: 'user',
+        entityId: req.adminUser.id,
+        action: '2fa_enabled',
+        actor: req.adminUser.username,
+        description: `Admin user ${req.adminUser.username} enabled two-factor authentication`,
+        metadata: {
+          details: {
+            ipAddress: req.ip,
+            userAgent: req.headers['user-agent']
+          }
+        }
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Two-factor authentication enabled successfully" 
+      });
+    } catch (error) {
+      console.error("2FA enable error:", error);
+      res.status(500).json({ 
+        message: "Failed to enable 2FA. Please try again." 
+      });
+    }
+  });
+
+  // Disable 2FA
+  app.post("/api/admin/2fa/disable", authenticateAdmin, async (req: any, res) => {
+    try {
+      const { password } = req.body;
+
+      if (!password) {
+        return res.status(400).json({ 
+          message: "Password is required to disable 2FA" 
+        });
+      }
+
+      const user = await storage.getUserById(req.adminUser.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Verify password
+      const isValidPassword = await bcrypt.compare(password, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ 
+          message: "Incorrect password" 
+        });
+      }
+
+      // Disable 2FA
+      await storage.updateUserTwoFactor(req.adminUser.id, null, false);
+
+      // Log 2FA disablement
+      await storage.createActivityLog({
+        entityType: 'user',
+        entityId: req.adminUser.id,
+        action: '2fa_disabled',
+        actor: req.adminUser.username,
+        description: `Admin user ${req.adminUser.username} disabled two-factor authentication`,
+        metadata: {
+          details: {
+            ipAddress: req.ip,
+            userAgent: req.headers['user-agent']
+          }
+        }
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Two-factor authentication disabled successfully" 
+      });
+    } catch (error) {
+      console.error("2FA disable error:", error);
+      res.status(500).json({ 
+        message: "Failed to disable 2FA. Please try again." 
       });
     }
   });
