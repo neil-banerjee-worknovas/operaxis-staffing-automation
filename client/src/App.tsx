@@ -81,9 +81,9 @@ function Router() {
           {/* AI Career OS Routes */}
           <Route path="/ats-scanner" component={ATSScanner} />
           <Route path="/ats-report/:slug" component={ATSReport} />
-          <Route path="/optimizer" component={AICareerOptimizer} />
+          <Route path="/career-catalyst-ai" component={AICareerOptimizer} />
           <Route path="/ai-career-optimizer" component={AICareerOptimizer} />
-          <Route path="/optimizer/results" component={AICareerOptimizerResults} />
+          <Route path="/career-catalyst-ai/results" component={AICareerOptimizerResults} />
           
           {/* Admin Dashboard Routes */}
           <Route path="/admin/login" component={AdminLogin} />

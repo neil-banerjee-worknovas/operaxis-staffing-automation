@@ -488,7 +488,7 @@ export default function AICareerOptimizer() {
           sessionStorage.setItem(`optimizer_results_${analysisResult.rid}`, JSON.stringify(analysisResult));
           
           // Navigate to results page with the RID
-          navigate(`/optimizer/results?rid=${analysisResult.rid}`);
+          navigate(`/career-catalyst-ai/results?rid=${analysisResult.rid}`);
         } else if (analysisResult.documentType === "other") {
           // Handle document rejection
           setErrorState({

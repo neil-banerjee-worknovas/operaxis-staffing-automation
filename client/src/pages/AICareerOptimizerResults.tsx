@@ -1078,7 +1078,7 @@ export default function AICareerOptimizerResults() {
       
     } else {
       // Redirect back to optimizer if no results found
-      navigate('/optimizer');
+      navigate('/career-catalyst-ai');
     }
   }, [rid, reducedMotion, navigate]);
 
@@ -1176,7 +1176,7 @@ export default function AICareerOptimizerResults() {
   };
 
   const handleNewScan = () => {
-    navigate('/optimizer');
+    navigate('/career-catalyst-ai');
   };
 
   return (
@@ -1227,7 +1227,7 @@ export default function AICareerOptimizerResults() {
                     </Button>
                     <Button 
                       variant="secondary"
-                      onClick={() => navigate('/optimizer')}
+                      onClick={() => navigate('/career-catalyst-ai')}
                       data-testid="button-back-optimizer"
                     >
                       Back to Optimizer

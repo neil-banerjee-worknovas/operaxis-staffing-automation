@@ -34,7 +34,7 @@ const CheckoutForm = ({ onPaymentSuccess, onPaymentError }: CheckoutFormProps) =
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: `${window.location.origin}/optimizer`,
+        return_url: `${window.location.origin}/career-catalyst-ai`,
       },
       redirect: 'if_required'
     });
