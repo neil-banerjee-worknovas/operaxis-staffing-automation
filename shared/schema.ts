@@ -487,7 +487,7 @@ export const atsScans = pgTable("ats_scans", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// AI CareerCatalyst scans with payment verification and enhanced content
+// CareerCatalyst AI scans with payment verification and enhanced content
 export const optimizerScans = pgTable("optimizer_scans", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`), // This is the 'rid'
   filename: text("filename").notNull(),

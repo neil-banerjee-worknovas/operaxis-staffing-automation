@@ -53,7 +53,7 @@ const ParallaxHero = () => {
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
           >
-            AI CareerCatalyst
+            CareerCatalyst AI
           </motion.h1>
           <motion.p 
             className="text-xl md:text-2xl text-white/90 max-w-4xl mx-auto"

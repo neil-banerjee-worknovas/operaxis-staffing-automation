@@ -302,7 +302,7 @@ export default function AdminAnalytics() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-                    <span className="text-sm">AI CareerCatalyst</span>
+                    <span className="text-sm">CareerCatalyst AI</span>
                   </div>
                   <span className="font-bold">{formatCurrency(data.revenueBreakdown.aiOptimizer)}</span>
                 </div>

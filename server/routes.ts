@@ -1477,7 +1477,7 @@ Text: ${truncatedText}`;
         emitProgress(rid, 4, "other_experiences", "running");
       }
       
-      const promptSystem = `You are an AI CareerCatalyst that evaluates resumes with the rigor of Resume Worded, but enhanced with ATS-alignment, recruiter psychology, and live coaching. Your job is to score, critique, and rewrite resumes while providing detailed reports and previews.
+      const promptSystem = `You are an CareerCatalyst AI that evaluates resumes with the rigor of Resume Worded, but enhanced with ATS-alignment, recruiter psychology, and live coaching. Your job is to score, critique, and rewrite resumes while providing detailed reports and previews.
 
 Core Resume Scoring Logic:
 - Impact (40%): Rewards quantified achievements, outcome-driven language, strong action verbs. Penalties for vague bullets, "responsible for", no numbers.
@@ -1546,7 +1546,7 @@ Resume Text:
 """${truncatedText}"""
 ${jobDescriptionContext}
 
-Analyze this resume using the comprehensive AI CareerCatalyst framework:
+Analyze this resume using the comprehensive CareerCatalyst AI framework:
 
 Step 1: Parse resume into sections (Header, Summary, Skills, Experience, Education)
 Step 2: Identify bullet points & work experience scope  
@@ -1891,7 +1891,7 @@ Rules:
       // Step 2 complete - parsing and classification successful  
       emitProgress(rid, 1, "parsing", "done");
       
-      // Analyze resume with comprehensive AI CareerCatalyst framework (REAL WORK HAPPENING)
+      // Analyze resume with comprehensive CareerCatalyst AI framework (REAL WORK HAPPENING)
       const analysis = await analyzeResume(extractedText, jobDescription, rid, emitProgress);
       
       // Store extracted text in database for persistence

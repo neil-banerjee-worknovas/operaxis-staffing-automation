@@ -50,7 +50,7 @@ export default function Header() {
             <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#0D47A1] transition-all duration-300 group-hover:w-full"></span>
           </Link>
           <Link href="/career-catalyst-ai" className="text-[#0D47A1] hover:text-[#0D47A1]/80">
-            AI CareerCatalyst
+            CareerCatalyst AI
           </Link>
           <Link href="/jobs" className="relative text-slate-700 transition-all duration-300 hover:text-[#0D47A1] hover:scale-105 hover:-translate-y-0.5 group">
             <span className="relative z-10">Jobs</span>
@@ -107,7 +107,7 @@ export default function Header() {
               Services
             </Link>
             <Link href="/career-catalyst-ai" onClick={() => setMobileOpen(false)} className="text-[#0D47A1] py-2 px-3">
-              AI CareerCatalyst
+              CareerCatalyst AI
             </Link>
             <Link href="/jobs" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-[#0D47A1] hover:bg-blue-50 transition-all duration-300">
               Jobs

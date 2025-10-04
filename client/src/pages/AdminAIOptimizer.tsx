@@ -104,7 +104,7 @@ const ScanDetailsDialog = ({ scan }: { scan: OptimizerScan }) => {
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <Brain className="w-5 h-5 text-primary" />
-          AI CareerCatalyst Scan: {scan.filename}
+          CareerCatalyst AI Scan: {scan.filename}
         </DialogTitle>
         <DialogDescription>
           View detailed analysis results and extracted information from this AI career optimization scan.
@@ -363,7 +363,7 @@ export default function AdminAIOptimizer() {
             <div>
               <h1 className="text-3xl font-bold text-ink flex items-center gap-2">
                 <Brain className="w-8 h-8 text-primary" />
-                AI CareerCatalyst
+                CareerCatalyst AI
               </h1>
               <p className="text-muted-foreground mt-1">
                 Monitor AI resume optimization scans and performance metrics
