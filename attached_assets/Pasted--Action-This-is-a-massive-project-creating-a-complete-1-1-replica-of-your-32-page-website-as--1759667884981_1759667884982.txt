@@ -1,0 +1,72 @@
+
+Action: This is a **massive project** - creating a complete 1:1 replica of your 32-page website as an iOS app. Before I start, I need to confirm the approach and priorities:
+
+## 📊 Project Scope Analysis
+
+**Total Pages:** 32 (20 public + 11 admin + 1 error)
+**Estimated Development Time:** This is a multi-phase, extensive project
+
+## 🎯 Proposed Implementation Strategy
+
+**PHASE 1: Core Infrastructure (Foundation)**
+- API client with JWT auth preparation
+- Navigation structure (tabs + stacks)
+- Auth context & secure storage
+- Data fetching with React Query
+- Offline caching setup
+
+**PHASE 2: Public Pages - Essential (Priority 1)**
+1. Home (with hero, metrics, features)
+2. Jobs (browse, search, filter)
+3. Job Details + Application (with resume upload)
+4. Services
+5. About
+6. Contact Form
+
+**PHASE 3: Public Pages - AI Tools (Priority 2)**
+7. ATS Scanner (resume upload + AI analysis)
+8. AI Career Optimizer
+9. Career Advisory + Checkout (Stripe)
+10. Case Studies & Testimonials
+
+**PHASE 4: Public Pages - Remaining (Priority 3)**
+11. Employers, Candidates pages
+12. Legal pages (Privacy, Terms, etc.)
+
+**PHASE 5: Admin Dashboard (Priority 4)**
+13. Admin Login with 2FA
+14. Admin Dashboard + Analytics
+15. Job Management (CRUD)
+16. Application Management
+17. Other admin pages (11 total)
+
+**PHASE 6: Mobile Enhancements (Priority 5)**
+18. Push notifications
+19. Biometric auth
+20. Advanced offline mode
+21. Polish & animations
+
+## ❓ Questions Before Starting:
+
+1. **Priority Order**: Do you want me to:
+   a. Build all pages as MVP first, then add advanced features?
+   b. Complete each page fully before moving to next?
+   c. Follow the phased approach above?
+
+2. **Starting Point**: Should I start with:
+   a. Public pages (home, jobs, services)?
+   b. Admin dashboard first?
+   c. Your preference?
+
+3. **Time Expectation**: This will require multiple development sessions. Are you prepared for:
+   a. Incremental delivery (finish after each phase for your testing)?
+   b. Complete delivery at the end?
+
+4. **Backend Status**: You mentioned backend will support JWT separately. Should I:
+   a. Mock auth for now and prepare for real JWT later?
+   b. Wait for backend updates before proceeding?
+
+**Recommended Approach**: Start with Phase 1 + Phase 2 (core infrastructure + essential public pages), test thoroughly, then proceed to remaining phases based on your feedback.
+
+Please confirm your preferred approach!
+Observation: Question has been sent to the user. Waiting for response.
