@@ -17,6 +17,10 @@ import {
   Calendar,
   TrendingUp
 } from "lucide-react";
+import mukeshPandeyImg from "@assets/Mukesh Pandey_1759649410203.jpeg";
+import shrirajTrivediImg from "@assets/Shriraj Trivedi_1759649410204.png";
+import vijayKumarImg from "@assets/Vijay Kumar_1759649410204.jpeg";
+import sadafSajidImg from "@assets/Sadaf Sajid_1759649410204.jpeg";
 
 export default function About() {
   const values = [
@@ -48,28 +52,28 @@ export default function About() {
       title: "Recruitment Lead / Account Manager",
       bio: "Talent acquisition expert with 10+ years in US staffing, specialising in contract placements and scalable hiring strategies.",
       location: "Austin, TX",
-      image: "/attached_assets/Mukesh Pandey_1759649410203.jpeg"
+      image: mukeshPandeyImg
     },
     {
       name: "Shriraj Trivedi",
       title: "Marketing Manager",
       bio: "Recruitment marketing strategist specialising in employer branding, candidate engagement, and data-driven talent acquisition campaigns.",
       location: "United States",
-      image: "/attached_assets/Shriraj Trivedi_1759649410204.png"
+      image: shrirajTrivediImg
     },
     {
       name: "Vijay Kumar",
       title: "Account Manager",
       bio: "Staffing solutions expert with 5+ years at WorkNovas, building client partnerships and driving successful tech consulting & placements.",
       location: "Austin, TX",
-      image: "/attached_assets/Vijay Kumar_1759649410204.jpeg"
+      image: vijayKumarImg
     },
     {
       name: "Sadaf Sajid",
       title: "Human Resources Manager",
       bio: "HR Operations, Recruitment & Compliance specialist driving compliant hiring, employee experience, and scalable people processes.",
       location: "Lucknow, India",
-      image: "/attached_assets/Sadaf Sajid_1759649410204.jpeg"
+      image: sadafSajidImg
     }
   ];
 
