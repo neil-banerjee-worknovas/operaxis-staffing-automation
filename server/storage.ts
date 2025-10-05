@@ -4,8 +4,8 @@ import {
   candidateStories, blogPosts,
   // AI Career OS Tables
   profiles, authTokens, sessions, resumes, atsScans, aiDocuments, linkedinOptimizations,
-  interviewSessions, skillAssessments, subscriptions, usageLog, optimizerScans, activityLogs, adminSessions,
-  type User, type InsertUser, type AdminSession, type InsertAdminSession, type Service, type InsertService,
+  interviewSessions, skillAssessments, subscriptions, usageLog, optimizerScans, activityLogs, adminSessions, refreshTokens,
+  type User, type InsertUser, type AdminSession, type InsertAdminSession, type RefreshToken, type InsertRefreshToken, type Service, type InsertService,
   type Specialty, type InsertSpecialty, type Logo, type InsertLogo,
   type Testimonial, type InsertTestimonial, type CaseStudy, type InsertCaseStudy,
   type Job, type InsertJob, type JobApplication, type InsertJobApplication,
@@ -187,6 +187,14 @@ export interface IStorage {
   deleteAdminSession(id: string): Promise<boolean>;
   cleanupExpiredSessions(): Promise<number>;
   updateUserFailedLogins(userId: string, attempts: number, lockedUntil?: Date): Promise<void>;
+
+  // Mobile refresh token methods
+  createRefreshToken(token: InsertRefreshToken): Promise<RefreshToken>;
+  getRefreshTokenByToken(token: string): Promise<RefreshToken | undefined>;
+  updateRefreshTokenLastUsed(id: string): Promise<RefreshToken | undefined>;
+  deleteRefreshToken(id: string): Promise<boolean>;
+  deleteAllUserRefreshTokens(userId: string): Promise<number>;
+  cleanupExpiredRefreshTokens(): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -896,6 +904,57 @@ export class DatabaseStorage implements IStorage {
         lockedUntil: lockedUntil 
       })
       .where(eq(users.id, userId));
+  }
+
+  // Mobile refresh token methods
+  async createRefreshToken(insertToken: InsertRefreshToken): Promise<RefreshToken> {
+    const [token] = await db.insert(refreshTokens).values(insertToken).returning();
+    return token;
+  }
+
+  async getRefreshTokenByToken(token: string): Promise<RefreshToken | undefined> {
+    const [refreshToken] = await db
+      .select()
+      .from(refreshTokens)
+      .where(and(
+        eq(refreshTokens.token, token),
+        eq(refreshTokens.isActive, true),
+        sql`${refreshTokens.expiresAt} > now()`
+      ));
+    return refreshToken;
+  }
+
+  async updateRefreshTokenLastUsed(id: string): Promise<RefreshToken | undefined> {
+    const [updated] = await db
+      .update(refreshTokens)
+      .set({ lastUsed: new Date() })
+      .where(eq(refreshTokens.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteRefreshToken(id: string): Promise<boolean> {
+    const result = await db
+      .update(refreshTokens)
+      .set({ isActive: false })
+      .where(eq(refreshTokens.id, id));
+    return result.rowCount > 0;
+  }
+
+  async deleteAllUserRefreshTokens(userId: string): Promise<number> {
+    const result = await db
+      .update(refreshTokens)
+      .set({ isActive: false })
+      .where(eq(refreshTokens.userId, userId));
+    return result.rowCount;
+  }
+
+  async cleanupExpiredRefreshTokens(): Promise<number> {
+    const result = await db
+      .update(refreshTokens)
+      .set({ isActive: false })
+      .where(sql`${refreshTokens.expiresAt} <= now()`);
+    return result.rowCount;
   }
 }
 
