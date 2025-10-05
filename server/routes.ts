@@ -4153,6 +4153,427 @@ function convertStructuredToText(data: any): string {
     }
   });
 
+  // ====================================
+  // MOBILE AUTH ENDPOINTS (JWT-based)
+  // ====================================
+  
+  // Mobile login endpoint
+  app.post("/api/v1/mobile/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+
+      if (!email || !password) {
+        return res.status(400).json({
+          error: {
+            code: 'MISSING_CREDENTIALS',
+            message: 'Email and password are required'
+          }
+        });
+      }
+
+      // Get user by email or username
+      const user = await storage.getUserByUsername(email);
+
+      if (!user) {
+        return res.status(401).json({
+          error: {
+            code: 'INVALID_CREDENTIALS',
+            message: 'Invalid email or password'
+          }
+        });
+      }
+
+      // Check if account is locked
+      if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
+        const lockMinutes = Math.ceil((new Date(user.lockedUntil).getTime() - Date.now()) / 60000);
+        return res.status(403).json({
+          error: {
+            code: 'ACCOUNT_LOCKED',
+            message: `Account is locked. Try again in ${lockMinutes} minutes.`
+          }
+        });
+      }
+
+      // Verify password
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+
+      if (!isPasswordValid) {
+        // Increment failed login attempts
+        const newAttempts = (user.failedLoginAttempts || 0) + 1;
+        const lockUntil = newAttempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : undefined;
+        await storage.updateUserFailedLogins(user.id, newAttempts, lockUntil);
+
+        return res.status(401).json({
+          error: {
+            code: 'INVALID_CREDENTIALS',
+            message: 'Invalid email or password',
+            attemptsRemaining: Math.max(0, 5 - newAttempts)
+          }
+        });
+      }
+
+      // Reset failed login attempts
+      if (user.failedLoginAttempts > 0) {
+        await storage.updateUserFailedLogins(user.id, 0);
+      }
+
+      // Check if 2FA is enabled
+      if (user.twoFactorEnabled) {
+        // Generate temporary session token for 2FA step
+        const tempToken = crypto.randomBytes(32).toString('hex');
+        
+        // Store temporary session (expires in 5 minutes)
+        await storage.createAdminSession({
+          userId: user.id,
+          token: tempToken,
+          expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+          ipAddress: req.ip || '',
+          userAgent: req.headers['user-agent'] || '',
+          isActive: true
+        });
+
+        return res.json({
+          requiresTwoFactor: true,
+          tempToken,
+          message: 'Two-factor authentication required'
+        });
+      }
+
+      // Generate JWT tokens
+      const { generateAccessToken, generateRefreshToken } = await import('./utils/jwt');
+      const accessToken = generateAccessToken({
+        userId: user.id,
+        email: user.email,
+        role: user.role
+      });
+      const refreshToken = generateRefreshToken({
+        userId: user.id,
+        email: user.email,
+        role: user.role
+      });
+
+      // Store refresh token in database
+      await storage.createRefreshToken({
+        userId: user.id,
+        token: refreshToken,
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+        isActive: true
+      });
+
+      // Log successful login
+      await storage.createActivityLog({
+        entityType: 'auth',
+        entityId: user.id,
+        action: 'mobile_login',
+        actor: user.email,
+        description: `User ${user.email} logged in via mobile app`,
+        metadata: {
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip
+        }
+      });
+
+      res.json({
+        accessToken,
+        refreshToken,
+        user: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          role: user.role
+        }
+      });
+    } catch (error: any) {
+      console.error("Mobile login error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Login failed'
+        }
+      });
+    }
+  });
+
+  // Mobile 2FA verification endpoint
+  app.post("/api/v1/mobile/auth/verify-2fa", async (req, res) => {
+    try {
+      const { tempToken, code } = req.body;
+
+      if (!tempToken || !code) {
+        return res.status(400).json({
+          error: {
+            code: 'MISSING_PARAMETERS',
+            message: 'Temporary token and code are required'
+          }
+        });
+      }
+
+      // Get temporary session
+      const session = await storage.getAdminSessionByToken(tempToken);
+
+      if (!session) {
+        return res.status(401).json({
+          error: {
+            code: 'INVALID_SESSION',
+            message: 'Invalid or expired temporary session'
+          }
+        });
+      }
+
+      // Get user
+      const user = await storage.getUserById(session.userId);
+
+      if (!user || !user.twoFactorEnabled || !user.twoFactorSecret) {
+        return res.status(401).json({
+          error: {
+            code: 'INVALID_REQUEST',
+            message: 'Two-factor authentication not enabled'
+          }
+        });
+      }
+
+      // Verify 2FA code
+      const isValid = authenticator.verify({
+        token: code,
+        secret: user.twoFactorSecret
+      });
+
+      if (!isValid) {
+        return res.status(401).json({
+          error: {
+            code: 'INVALID_CODE',
+            message: 'Invalid two-factor authentication code'
+          }
+        });
+      }
+
+      // Invalidate temporary session
+      await storage.deleteAdminSession(session.id);
+
+      // Generate JWT tokens
+      const { generateAccessToken, generateRefreshToken } = await import('./utils/jwt');
+      const accessToken = generateAccessToken({
+        userId: user.id,
+        email: user.email,
+        role: user.role
+      });
+      const refreshToken = generateRefreshToken({
+        userId: user.id,
+        email: user.email,
+        role: user.role
+      });
+
+      // Store refresh token in database
+      await storage.createRefreshToken({
+        userId: user.id,
+        token: refreshToken,
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+        isActive: true
+      });
+
+      // Log successful 2FA verification
+      await storage.createActivityLog({
+        entityType: 'auth',
+        entityId: user.id,
+        action: 'mobile_2fa_verified',
+        actor: user.email,
+        description: `User ${user.email} completed 2FA verification on mobile`,
+        metadata: {
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip
+        }
+      });
+
+      res.json({
+        accessToken,
+        refreshToken,
+        user: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          role: user.role
+        }
+      });
+    } catch (error: any) {
+      console.error("Mobile 2FA verification error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: '2FA verification failed'
+        }
+      });
+    }
+  });
+
+  // Mobile token refresh endpoint
+  app.post("/api/v1/mobile/auth/refresh", async (req, res) => {
+    try {
+      const { refreshToken } = req.body;
+
+      if (!refreshToken) {
+        return res.status(400).json({
+          error: {
+            code: 'MISSING_TOKEN',
+            message: 'Refresh token is required'
+          }
+        });
+      }
+
+      // Get refresh token from database
+      const storedToken = await storage.getRefreshTokenByToken(refreshToken);
+
+      if (!storedToken) {
+        return res.status(401).json({
+          error: {
+            code: 'INVALID_TOKEN',
+            message: 'Invalid or expired refresh token'
+          }
+        });
+      }
+
+      // Verify refresh token
+      const { verifyRefreshToken, generateAccessToken } = await import('./utils/jwt');
+      const payload = verifyRefreshToken(refreshToken);
+
+      if (!payload) {
+        // Invalidate stored token
+        await storage.deleteRefreshToken(storedToken.id);
+        
+        return res.status(401).json({
+          error: {
+            code: 'INVALID_TOKEN',
+            message: 'Invalid or expired refresh token'
+          }
+        });
+      }
+
+      // Update last used timestamp
+      await storage.updateRefreshTokenLastUsed(storedToken.id);
+
+      // Generate new access token
+      const accessToken = generateAccessToken({
+        userId: payload.userId,
+        email: payload.email,
+        role: payload.role
+      });
+
+      res.json({ accessToken });
+    } catch (error: any) {
+      console.error("Mobile token refresh error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Token refresh failed'
+        }
+      });
+    }
+  });
+
+  // Mobile logout endpoint
+  app.post("/api/v1/mobile/auth/logout", async (req, res) => {
+    try {
+      const { refreshToken } = req.body;
+
+      if (!refreshToken) {
+        return res.status(400).json({
+          error: {
+            code: 'MISSING_TOKEN',
+            message: 'Refresh token is required'
+          }
+        });
+      }
+
+      // Get and invalidate refresh token
+      const storedToken = await storage.getRefreshTokenByToken(refreshToken);
+
+      if (storedToken) {
+        await storage.deleteRefreshToken(storedToken.id);
+        
+        // Log logout
+        await storage.createActivityLog({
+          entityType: 'auth',
+          entityId: storedToken.userId,
+          action: 'mobile_logout',
+          actor: 'user',
+          description: 'User logged out from mobile app',
+          metadata: {
+            userAgent: req.headers['user-agent'],
+            ipAddress: req.ip
+          }
+        });
+      }
+
+      res.json({ message: 'Logged out successfully' });
+    } catch (error: any) {
+      console.error("Mobile logout error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Logout failed'
+        }
+      });
+    }
+  });
+
+  // Mobile logout from all devices endpoint
+  app.post("/api/v1/mobile/auth/logout-all", async (req, res) => {
+    try {
+      const authHeader = req.headers.authorization;
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({
+          error: {
+            code: 'UNAUTHORIZED',
+            message: 'Missing authorization header'
+          }
+        });
+      }
+
+      const accessToken = authHeader.substring(7);
+      const { verifyAccessToken } = await import('./utils/jwt');
+      const payload = verifyAccessToken(accessToken);
+
+      if (!payload) {
+        return res.status(401).json({
+          error: {
+            code: 'INVALID_TOKEN',
+            message: 'Invalid access token'
+          }
+        });
+      }
+
+      // Invalidate all refresh tokens for this user
+      const deletedCount = await storage.deleteAllUserRefreshTokens(payload.userId);
+
+      // Log logout from all devices
+      await storage.createActivityLog({
+        entityType: 'auth',
+        entityId: payload.userId,
+        action: 'mobile_logout_all',
+        actor: payload.email,
+        description: `User ${payload.email} logged out from all devices`,
+        metadata: {
+          tokensInvalidated: deletedCount,
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip
+        }
+      });
+
+      res.json({
+        message: 'Logged out from all devices successfully',
+        devicesLoggedOut: deletedCount
+      });
+    } catch (error: any) {
+      console.error("Mobile logout all error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Logout failed'
+        }
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
