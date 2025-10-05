@@ -758,7 +758,7 @@ export default function AdminSecurity() {
 
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 setShow2FASetupDialog(false);
                 setQrCode("");
@@ -816,7 +816,7 @@ export default function AdminSecurity() {
 
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 setShow2FADisableDialog(false);
                 setDisablePassword("");
@@ -826,7 +826,7 @@ export default function AdminSecurity() {
               Cancel
             </Button>
             <Button
-              variant="destructive"
+              variant="danger"
               onClick={() => {
                 if (disablePassword) {
                   disable2FAMutation.mutate(disablePassword);
