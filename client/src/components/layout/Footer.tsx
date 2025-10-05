@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Linkedin, Twitter, Facebook, Youtube } from "lucide-react";
+import { Linkedin, Twitter, Facebook, Youtube, Instagram } from "lucide-react";
 import { FaReddit } from "react-icons/fa";
 
 export default function Footer() {
@@ -76,6 +76,14 @@ export default function Footer() {
                 data-testid="footer-reddit"
               >
                 <FaReddit className="w-5 h-5" />
+              </a>
+              <a 
+                href="https://www.instagram.com/worknovas_tech/" 
+                className="text-white hover:text-brand-600 transition-colors" 
+                aria-label="Instagram"
+                data-testid="footer-instagram"
+              >
+                <Instagram className="w-5 h-5" />
               </a>
             </div>
           </div>
