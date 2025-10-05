@@ -274,7 +274,7 @@ export default function About() {
                   transition={{ duration: 0.6, delay: 0.1 }}
                   viewport={{ once: true }}
                 >
-                  Experienced leaders driving innovation and growth
+                  Innovation fueling growth
                 </motion.p>
               </div>
               
