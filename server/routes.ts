@@ -517,69 +517,44 @@ async function adminLogin(req: any, res: any) {
       await storage.updateUserFailedLogins(adminUser.id, 0);
     }
 
-    // Check if 2FA is enabled
-    if (adminUser.twoFactorEnabled) {
-      return res.json({
-        requiresTwoFactor: true,
+    // MANDATORY 2FA: All admins must have 2FA enabled
+    if (!adminUser.twoFactorEnabled) {
+      // Generate a temporary setup token that proves recent password auth
+      const crypto = await import('crypto');
+      const setupToken = crypto.randomBytes(32).toString('hex');
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+      
+      // Store the setup token temporarily (associate with userId)
+      // Using admin session table with a special flag
+      await storage.createAdminSession({
         userId: adminUser.id,
-        message: "Two-factor authentication required"
+        token: setupToken,
+        userAgent: req.headers['user-agent'] || '',
+        ipAddress: req.ip || '',
+        expiresAt,
+        isSetupToken: true // Flag to indicate this is a setup token, not a full session
+      });
+      
+      // Set setup token as httpOnly cookie for security
+      res.cookie('setup_token', setupToken, {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'strict',
+        maxAge: 5 * 60 * 1000 // 5 minutes
+      });
+      
+      return res.json({
+        requires2FASetup: true,
+        userId: adminUser.id,
+        message: "Two-factor authentication setup required. All admin accounts must have 2FA enabled for security."
       });
     }
 
-    // Generate secure session token
-    const crypto = await import('crypto');
-    const token = crypto.randomBytes(64).toString('hex');
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-    
-    // Create session in database
-    const session = await storage.createAdminSession({
+    // 2FA is enabled - require verification
+    return res.json({
+      requiresTwoFactor: true,
       userId: adminUser.id,
-      token,
-      userAgent: req.headers['user-agent'] || '',
-      ipAddress: req.ip || '',
-      expiresAt
-    });
-    
-    // Generate CSRF token for double-submit cookie pattern
-    const csrfToken = generateCSRFToken();
-    
-    // Set secure cookies with proper development settings for Replit
-    res.cookie('admin_session', token, {
-      httpOnly: true,
-      secure: false, // Allow HTTP in development
-      sameSite: 'lax', // Works without secure flag, good for our use case
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
-    });
-    
-    res.cookie('csrf_token', csrfToken, {
-      httpOnly: false, // Allow JavaScript access for CSRF header
-      secure: false, // Allow HTTP in development  
-      sameSite: 'lax', // Works without secure flag
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
-    });
-
-    // Log successful admin login
-    await storage.createActivityLog({
-      entityType: 'user',
-      entityId: adminUser.id,
-      action: 'login',
-      actor: adminUser.username,
-      description: `Admin user ${adminUser.username} logged in successfully`,
-      metadata: {
-        userAgent: req.headers['user-agent'],
-        ipAddress: req.ip
-      }
-    });
-
-    res.json({
-      success: true,
-      user: {
-        id: adminUser.id,
-        username: adminUser.username,
-        email: adminUser.email,
-        role: adminUser.role
-      },
-      csrfToken: csrfToken
+      message: "Two-factor authentication required"
     });
 
   } catch (error) {
@@ -833,6 +808,220 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Two-Factor Authentication Endpoints
+  // Forced 2FA setup during login (for admins without 2FA)
+  // SECURITY: Requires valid setup token from recent password authentication
+  app.post("/api/admin/2fa/forced-setup", async (req, res) => {
+    try {
+      const setupToken = req.cookies?.setup_token;
+
+      if (!setupToken) {
+        return res.status(401).json({ 
+          message: "Setup token required. Please log in again." 
+        });
+      }
+
+      // SECURITY CHECK: Verify setup token is valid and get userId from it (don't trust request body)
+      const session = await storage.getAdminSessionByToken(setupToken);
+      if (!session || session.expiresAt < new Date()) {
+        return res.status(401).json({ 
+          message: "Invalid or expired setup token. Please log in again." 
+        });
+      }
+
+      // Get userId from validated session - don't trust request body
+      const userId = session.userId;
+      const user = await storage.getUserById(userId);
+      if (!user || user.role !== 'admin') {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // SECURITY CHECK: Refuse if 2FA is already enabled
+      if (user.twoFactorEnabled) {
+        // Log suspicious attempt to setup 2FA for account that already has it
+        await storage.createActivityLog({
+          entityType: 'user',
+          entityId: userId,
+          action: '2fa_setup_blocked',
+          actor: user.username,
+          description: `Blocked forced 2FA setup attempt - account already has 2FA enabled`,
+          metadata: {
+            details: {
+              ipAddress: req.ip,
+              userAgent: req.headers['user-agent'],
+              suspicious: true
+            }
+          }
+        });
+        
+        return res.status(403).json({ 
+          message: "Two-factor authentication is already enabled for this account" 
+        });
+      }
+
+      // Log forced 2FA setup initiation
+      await storage.createActivityLog({
+        entityType: 'user',
+        entityId: userId,
+        action: '2fa_forced_setup_initiated',
+        actor: user.username,
+        description: `Initiated mandatory 2FA setup for ${user.username}`,
+        metadata: {
+          details: {
+            ipAddress: req.ip,
+            userAgent: req.headers['user-agent']
+          }
+        }
+      });
+
+      // Generate new TOTP secret
+      const secret = authenticator.generateSecret();
+      
+      // Create otpauth URL for Google Authenticator
+      const otpauthUrl = authenticator.keyuri(
+        user.email,
+        'WorkNovas Admin',
+        secret
+      );
+
+      // Generate QR code
+      const qrCode = await QRCode.toDataURL(otpauthUrl);
+
+      res.json({
+        success: true,
+        secret,
+        qrCode,
+        otpauthUrl
+      });
+    } catch (error) {
+      console.error("Forced 2FA setup error:", error);
+      res.status(500).json({ 
+        message: "Failed to generate 2FA setup. Please try again." 
+      });
+    }
+  });
+
+  // Complete forced 2FA setup and login
+  app.post("/api/admin/2fa/complete-forced-setup", async (req, res) => {
+    try {
+      const { secret, token } = req.body;
+      const setupToken = req.cookies?.setup_token;
+
+      if (!secret || !token) {
+        return res.status(400).json({ 
+          message: "Secret and verification token are required" 
+        });
+      }
+
+      if (!setupToken) {
+        return res.status(401).json({ 
+          message: "Setup token required. Please log in again." 
+        });
+      }
+
+      // SECURITY CHECK: Verify setup token is valid and get userId from it (don't trust request body)
+      const session = await storage.getAdminSessionByToken(setupToken);
+      if (!session || session.expiresAt < new Date()) {
+        return res.status(401).json({ 
+          message: "Invalid or expired setup token. Please log in again." 
+        });
+      }
+
+      // Get userId from validated session - don't trust request body
+      const userId = session.userId;
+      const user = await storage.getUserById(userId);
+      if (!user || user.role !== 'admin') {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // SECURITY CHECK: Refuse if 2FA is already enabled
+      if (user.twoFactorEnabled) {
+        return res.status(403).json({ 
+          message: "Two-factor authentication is already enabled for this account" 
+        });
+      }
+
+      // Verify the token
+      const isValid = authenticator.verify({ token, secret });
+      
+      if (!isValid) {
+        return res.status(401).json({ 
+          message: "Invalid verification code. Please try again." 
+        });
+      }
+
+      // Enable 2FA for the user
+      await storage.updateUserTwoFactor(userId, secret, true);
+
+      // Log 2FA enablement
+      await storage.createActivityLog({
+        entityType: 'user',
+        entityId: userId,
+        action: '2fa_enabled',
+        actor: user.username,
+        description: `Admin user ${user.username} completed mandatory 2FA setup`,
+        metadata: {
+          details: {
+            ipAddress: req.ip,
+            userAgent: req.headers['user-agent'],
+            forced: true
+          }
+        }
+      });
+
+      // Delete the setup token (no longer needed)
+      await storage.deleteAdminSession(setupToken);
+      
+      // Now create session and log them in
+      const crypto = await import('crypto');
+      const sessionToken = crypto.randomBytes(64).toString('hex');
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      
+      await storage.createAdminSession({
+        userId: user.id,
+        token: sessionToken,
+        userAgent: req.headers['user-agent'] || '',
+        ipAddress: req.ip || '',
+        expiresAt
+      });
+      
+      const csrfToken = generateCSRFToken();
+      
+      // Clear setup token cookie
+      res.clearCookie('setup_token');
+      
+      res.cookie('admin_session', sessionToken, {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000
+      });
+      
+      res.cookie('csrf_token', csrfToken, {
+        httpOnly: false,
+        secure: false,
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Two-factor authentication enabled and login successful",
+        user: {
+          id: user.id,
+          username: user.username,
+          email: user.email,
+          role: user.role
+        },
+        csrfToken
+      });
+    } catch (error) {
+      console.error("Complete forced 2FA setup error:", error);
+      res.status(500).json({ 
+        message: "Failed to complete 2FA setup. Please try again." 
+      });
+    }
+  });
+
   // Generate 2FA secret and QR code
   app.post("/api/admin/2fa/setup", authenticateAdmin, async (req: any, res) => {
     try {

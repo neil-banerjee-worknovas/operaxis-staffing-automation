@@ -37,8 +37,11 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
+  const [requires2FASetup, setRequires2FASetup] = useState(false);
   const [userId, setUserId] = useState("");
   const [twoFactorCode, setTwoFactorCode] = useState("");
+  const [qrCodeUrl, setQrCodeUrl] = useState("");
+  const [twoFactorSecret, setTwoFactorSecret] = useState("");
   const { toast } = useToast();
   const { isAuthenticated, checkAuth } = useAdminAuth();
   const [, navigate] = useLocation();
@@ -89,7 +92,15 @@ export default function AdminLogin() {
         throw new Error(result.message || "Login failed");
       }
 
-      // Check if 2FA is required
+      // Check if 2FA setup is required (mandatory for all admins)
+      if (result.requires2FASetup) {
+        setUserId(result.userId);
+        // Immediately trigger 2FA setup
+        await initiate2FASetup(result.userId);
+        return;
+      }
+
+      // Check if 2FA verification is required
       if (result.requiresTwoFactor) {
         setRequiresTwoFactor(true);
         setUserId(result.userId);
@@ -135,6 +146,100 @@ export default function AdminLogin() {
         description: error.message || "Invalid credentials. Please try again.",
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const initiate2FASetup = async (userId: string) => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/admin/2fa/forced-setup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include", // Send cookies including setup_token
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to initiate 2FA setup");
+      }
+
+      setQrCodeUrl(result.qrCode);
+      setTwoFactorSecret(result.secret);
+      setRequires2FASetup(true);
+      setIsLoading(false);
+      
+      toast({
+        title: "2FA Setup Required",
+        description: "Please scan the QR code with Google Authenticator to enable two-factor authentication.",
+      });
+    } catch (error: any) {
+      console.error("2FA setup error:", error);
+      toast({
+        title: "Setup failed",
+        description: error.message || "Failed to initiate 2FA setup. Please try again.",
+        variant: "destructive",
+      });
+      setIsLoading(false);
+    }
+  };
+
+  const completeForcedSetup = async () => {
+    if (twoFactorCode.length !== 6) {
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/admin/2fa/complete-forced-setup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ 
+          secret: twoFactorSecret,
+          token: twoFactorCode 
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Setup failed");
+      }
+
+      toast({
+        title: "2FA Enabled Successfully",
+        description: "Two-factor authentication is now enabled. Logging you in...",
+      });
+
+      // Small delay to ensure session cookie is processed
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // Re-check authentication and navigate
+      const authResult = await checkAuth();
+      if (authResult) {
+        navigate("/admin");
+      } else {
+        toast({
+          title: "Authentication Error",
+          description: "2FA enabled but session verification failed. Please try logging in again.",
+          variant: "destructive",
+        });
+      }
+    } catch (error: any) {
+      console.error("2FA setup completion error:", error);
+      toast({
+        title: "Setup failed",
+        description: error.message || "Invalid verification code. Please try again.",
+        variant: "destructive",
+      });
+      setTwoFactorCode("");
     } finally {
       setIsLoading(false);
     }
@@ -218,7 +323,12 @@ export default function AdminLogin() {
               </div>
             </Link>
             <CardTitle className="text-2xl font-bold flex items-center justify-center gap-2">
-              {requiresTwoFactor ? (
+              {requires2FASetup ? (
+                <>
+                  <AlertTriangle className="w-6 h-6 text-orange-500" />
+                  Security Setup Required
+                </>
+              ) : requiresTwoFactor ? (
                 <>
                   <Smartphone className="w-6 h-6 text-primary" />
                   Two-Factor Authentication
@@ -231,13 +341,79 @@ export default function AdminLogin() {
               )}
             </CardTitle>
             <CardDescription>
-              {requiresTwoFactor 
-                ? "Enter the 6-digit code from your authenticator app"
-                : "Enter your credentials to access the admin dashboard"}
+              {requires2FASetup 
+                ? "Two-factor authentication is mandatory for all admins. Set it up now to continue."
+                : requiresTwoFactor 
+                  ? "Enter the 6-digit code from your authenticator app"
+                  : "Enter your credentials to access the admin dashboard"}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {requiresTwoFactor ? (
+            {requires2FASetup ? (
+              // Forced 2FA Setup UI
+              <div className="space-y-6">
+                <div className="bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900 rounded-lg p-4">
+                  <p className="text-sm text-orange-800 dark:text-orange-300">
+                    <strong>Security Policy:</strong> All admin accounts must have two-factor authentication enabled.
+                  </p>
+                </div>
+
+                {qrCodeUrl && (
+                  <div className="space-y-4">
+                    <div className="text-center">
+                      <p className="text-sm font-medium mb-3">Step 1: Scan this QR code with Google Authenticator</p>
+                      <div className="flex justify-center p-4 bg-white rounded-lg">
+                        <img 
+                          src={qrCodeUrl} 
+                          alt="2FA QR Code" 
+                          className="w-48 h-48"
+                          data-testid="img-qr-code"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="text-center">
+                      <p className="text-sm text-muted-foreground mb-2">Or enter this code manually:</p>
+                      <code className="text-xs bg-muted px-3 py-1 rounded font-mono" data-testid="text-secret">
+                        {twoFactorSecret}
+                      </code>
+                    </div>
+
+                    <div className="text-center space-y-3">
+                      <Label className="text-sm font-medium">
+                        Step 2: Enter the 6-digit code from your app
+                      </Label>
+                      <div className="flex justify-center">
+                        <InputOTP 
+                          maxLength={6} 
+                          value={twoFactorCode}
+                          onChange={setTwoFactorCode}
+                          data-testid="input-otp-setup"
+                        >
+                          <InputOTPGroup>
+                            <InputOTPSlot index={0} />
+                            <InputOTPSlot index={1} />
+                            <InputOTPSlot index={2} />
+                            <InputOTPSlot index={3} />
+                            <InputOTPSlot index={4} />
+                            <InputOTPSlot index={5} />
+                          </InputOTPGroup>
+                        </InputOTP>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <Button 
+                  className="w-full" 
+                  onClick={completeForcedSetup}
+                  disabled={twoFactorCode.length !== 6 || isLoading}
+                  data-testid="button-complete-setup"
+                >
+                  {isLoading ? "Enabling 2FA..." : "Enable 2FA & Login"}
+                </Button>
+              </div>
+            ) : requiresTwoFactor ? (
               // 2FA Verification UI
               <div className="space-y-6">
                 <div className="text-center space-y-4">
