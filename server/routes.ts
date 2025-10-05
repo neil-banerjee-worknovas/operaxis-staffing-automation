@@ -4241,16 +4241,9 @@ function convertStructuredToText(data: any): string {
 
       // Generate JWT tokens
       const { generateAccessToken, generateRefreshToken } = await import('./utils/jwt');
-      const accessToken = generateAccessToken({
-        userId: user.id,
-        email: user.email,
-        role: user.role
-      });
-      const refreshToken = generateRefreshToken({
-        userId: user.id,
-        email: user.email,
-        role: user.role
-      });
+      const tokenId = crypto.randomBytes(16).toString('hex');
+      const accessToken = generateAccessToken(user.id, user.email, user.role);
+      const refreshToken = generateRefreshToken(user.id, tokenId);
 
       // Store refresh token in database
       await storage.createRefreshToken({
@@ -4352,16 +4345,9 @@ function convertStructuredToText(data: any): string {
 
       // Generate JWT tokens
       const { generateAccessToken, generateRefreshToken } = await import('./utils/jwt');
-      const accessToken = generateAccessToken({
-        userId: user.id,
-        email: user.email,
-        role: user.role
-      });
-      const refreshToken = generateRefreshToken({
-        userId: user.id,
-        email: user.email,
-        role: user.role
-      });
+      const tokenId = crypto.randomBytes(16).toString('hex');
+      const accessToken = generateAccessToken(user.id, user.email, user.role);
+      const refreshToken = generateRefreshToken(user.id, tokenId);
 
       // Store refresh token in database
       await storage.createRefreshToken({
@@ -4447,15 +4433,23 @@ function convertStructuredToText(data: any): string {
         });
       }
 
+      // Get user for fresh data
+      const user = await storage.getUserById(payload.userId);
+      if (!user) {
+        await storage.deleteRefreshToken(storedToken.id);
+        return res.status(401).json({
+          error: {
+            code: 'USER_NOT_FOUND',
+            message: 'User not found'
+          }
+        });
+      }
+
       // Update last used timestamp
       await storage.updateRefreshTokenLastUsed(storedToken.id);
 
-      // Generate new access token
-      const accessToken = generateAccessToken({
-        userId: payload.userId,
-        email: payload.email,
-        role: payload.role
-      });
+      // Generate new access token with fresh user data
+      const accessToken = generateAccessToken(user.id, user.email, user.role);
 
       res.json({ accessToken });
     } catch (error: any) {
@@ -4569,6 +4563,358 @@ function convertStructuredToText(data: any): string {
         error: {
           code: 'SERVER_ERROR',
           message: 'Logout failed'
+        }
+      });
+    }
+  });
+
+  // ====================================
+  // MOBILE DATA ENDPOINTS (JWT-protected)
+  // ====================================
+
+  // Import mobile auth middleware
+  const { mobileAuth, optionalMobileAuth } = await import('./middleware/mobileAuth');
+
+  // Get all jobs (mobile-optimized)
+  app.get("/api/v1/mobile/jobs", optionalMobileAuth, async (req, res) => {
+    try {
+      const { category, type, experience, remote, page = '1', limit = '20' } = req.query;
+      
+      const pageNum = Math.max(1, parseInt(page as string));
+      const limitNum = Math.min(50, Math.max(1, parseInt(limit as string)));
+
+      const jobs = await storage.getJobs({
+        category: category as string,
+        type: type as string,
+        experience: experience as string,
+        remote: remote === 'true'
+      });
+
+      // Manual pagination
+      const start = (pageNum - 1) * limitNum;
+      const paginatedJobs = jobs.slice(start, start + limitNum);
+
+      res.json({
+        jobs: paginatedJobs.map(job => ({
+          id: job.id,
+          title: job.title,
+          company: job.company,
+          location: job.location,
+          type: job.type,
+          category: job.category,
+          experience: job.experience,
+          description: job.description?.substring(0, 200) + '...',
+          postedDate: job.postedDate,
+          salary: job.salary
+        })),
+        pagination: {
+          page: pageNum,
+          limit: limitNum,
+          total: jobs.length,
+          hasMore: start + limitNum < jobs.length
+        }
+      });
+    } catch (error: any) {
+      console.error("Mobile jobs fetch error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Failed to fetch jobs'
+        }
+      });
+    }
+  });
+
+  // Get single job details (mobile-optimized)
+  app.get("/api/v1/mobile/jobs/:id", optionalMobileAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const job = await storage.getJobById(id);
+
+      if (!job) {
+        return res.status(404).json({
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Job not found'
+          }
+        });
+      }
+
+      res.json({ job });
+    } catch (error: any) {
+      console.error("Mobile job fetch error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Failed to fetch job details'
+        }
+      });
+    }
+  });
+
+  // Submit job application (requires auth)
+  app.post("/api/v1/mobile/applications", mobileAuth, async (req: any, res) => {
+    try {
+      const { 
+        jobId, 
+        firstName, 
+        lastName, 
+        phone, 
+        coverLetter, 
+        resumeUrl, 
+        linkedinUrl,
+        portfolioUrl,
+        yearsExperience,
+        currentSalary,
+        expectedSalary,
+        availabilityDate
+      } = req.body;
+
+      if (!jobId || !firstName || !lastName) {
+        return res.status(400).json({
+          error: {
+            code: 'MISSING_FIELDS',
+            message: 'Job ID, first name, and last name are required'
+          }
+        });
+      }
+
+      // Verify job exists
+      const job = await storage.getJobById(jobId);
+      if (!job) {
+        return res.status(404).json({
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Job not found'
+          }
+        });
+      }
+
+      // Create application
+      const application = await storage.createJobApplication({
+        jobId,
+        firstName,
+        lastName,
+        email: req.user.email,
+        phone: phone || null,
+        resumeUrl: resumeUrl || null,
+        coverLetter: coverLetter || null,
+        linkedinUrl: linkedinUrl || null,
+        portfolioUrl: portfolioUrl || null,
+        yearsExperience: yearsExperience || null,
+        currentSalary: currentSalary || null,
+        expectedSalary: expectedSalary || null,
+        availabilityDate: availabilityDate ? new Date(availabilityDate) : null,
+        status: 'submitted'
+      });
+
+      // Log application submission
+      await storage.createActivityLog({
+        entityType: 'job_application',
+        entityId: application.id,
+        action: 'submitted',
+        actor: req.user.email,
+        description: `User ${req.user.email} applied to job: ${job.title}`,
+        metadata: {
+          jobId: job.id,
+          jobTitle: job.title,
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip
+        }
+      });
+
+      res.status(201).json({
+        application: {
+          id: application.id,
+          jobId: application.jobId,
+          status: application.status,
+          createdAt: application.createdAt
+        }
+      });
+    } catch (error: any) {
+      console.error("Mobile application submit error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Failed to submit application'
+        }
+      });
+    }
+  });
+
+  // Get user's applications (requires auth)
+  app.get("/api/v1/mobile/applications", mobileAuth, async (req: any, res) => {
+    try {
+      const { page = '1', limit = '20' } = req.query;
+      
+      const pageNum = Math.max(1, parseInt(page as string));
+      const limitNum = Math.min(50, Math.max(1, parseInt(limit as string)));
+
+      // Get all applications (storage method doesn't support filtering by email yet)
+      const allApplications = await storage.getJobApplications();
+      
+      // Filter by user's email
+      const userApplications = allApplications.filter(app => app.email === req.user.email);
+
+      // Manual pagination
+      const start = (pageNum - 1) * limitNum;
+      const paginatedApplications = userApplications.slice(start, start + limitNum);
+
+      // Fetch associated job details
+      const applicationsWithJobs = await Promise.all(
+        paginatedApplications.map(async (app) => {
+          const job = await storage.getJobById(app.jobId);
+          return {
+            id: app.id,
+            jobId: app.jobId,
+            jobTitle: job?.title,
+            company: job?.company,
+            status: app.status,
+            createdAt: app.createdAt,
+            updatedAt: app.updatedAt
+          };
+        })
+      );
+
+      res.json({
+        applications: applicationsWithJobs,
+        pagination: {
+          page: pageNum,
+          limit: limitNum,
+          total: userApplications.length,
+          hasMore: start + limitNum < userApplications.length
+        }
+      });
+    } catch (error: any) {
+      console.error("Mobile applications fetch error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Failed to fetch applications'
+        }
+      });
+    }
+  });
+
+  // Get all services (mobile-optimized)
+  app.get("/api/v1/mobile/services", async (req, res) => {
+    try {
+      const services = await storage.getServices();
+      
+      res.json({
+        services: services.map(service => ({
+          id: service.id,
+          name: service.name,
+          description: service.description,
+          icon: service.icon
+        }))
+      });
+    } catch (error: any) {
+      console.error("Mobile services fetch error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Failed to fetch services'
+        }
+      });
+    }
+  });
+
+  // Get all specialties (mobile-optimized)
+  app.get("/api/v1/mobile/specialties", async (req, res) => {
+    try {
+      const specialties = await storage.getSpecialties();
+      
+      res.json({
+        specialties: specialties.map(specialty => ({
+          id: specialty.id,
+          name: specialty.name,
+          description: specialty.description
+        }))
+      });
+    } catch (error: any) {
+      console.error("Mobile specialties fetch error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Failed to fetch specialties'
+        }
+      });
+    }
+  });
+
+  // Get user profile (requires auth)
+  app.get("/api/v1/mobile/profile", mobileAuth, async (req: any, res) => {
+    try {
+      const user = await storage.getUserById(req.user.userId);
+
+      if (!user) {
+        return res.status(404).json({
+          error: {
+            code: 'NOT_FOUND',
+            message: 'User not found'
+          }
+        });
+      }
+
+      res.json({
+        profile: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          role: user.role,
+          twoFactorEnabled: user.twoFactorEnabled
+        }
+      });
+    } catch (error: any) {
+      console.error("Mobile profile fetch error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Failed to fetch profile'
+        }
+      });
+    }
+  });
+
+  // Update user profile (requires auth)
+  app.patch("/api/v1/mobile/profile", mobileAuth, async (req: any, res) => {
+    try {
+      const { username } = req.body;
+
+      if (!username) {
+        return res.status(400).json({
+          error: {
+            code: 'MISSING_FIELDS',
+            message: 'Username is required'
+          }
+        });
+      }
+
+      // Update user (only allow updating username for now)
+      await storage.updateUser(req.user.userId, { username });
+
+      // Log profile update
+      await storage.createActivityLog({
+        entityType: 'user',
+        entityId: req.user.userId,
+        action: 'profile_updated',
+        actor: req.user.email,
+        description: `User ${req.user.email} updated profile from mobile`,
+        metadata: {
+          changes: { username },
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip
+        }
+      });
+
+      res.json({ message: 'Profile updated successfully' });
+    } catch (error: any) {
+      console.error("Mobile profile update error:", error);
+      res.status(500).json({
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'Failed to update profile'
         }
       });
     }

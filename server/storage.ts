@@ -33,6 +33,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUserPassword(userId: string, hashedPassword: string): Promise<void>;
   updateUserTwoFactor(userId: string, secret: string | null, enabled: boolean): Promise<void>;
+  updateUser(userId: string, updates: Partial<Omit<User, 'id' | 'createdAt' | 'password'>>): Promise<User | undefined>;
   
   // Service methods
   getServices(): Promise<Service[]>;
@@ -237,6 +238,15 @@ export class DatabaseStorage implements IStorage {
         twoFactorEnabled: enabled 
       })
       .where(eq(users.id, userId));
+  }
+
+  async updateUser(userId: string, updates: Partial<Omit<User, 'id' | 'createdAt' | 'password'>>): Promise<User | undefined> {
+    const [updated] = await db
+      .update(users)
+      .set(updates)
+      .where(eq(users.id, userId))
+      .returning();
+    return updated;
   }
 
   // Service methods
