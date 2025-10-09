@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Button from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogOverlay } from "@/components/ui/dialog";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -20,7 +21,8 @@ import {
   ArrowRight,
   Users,
   Calendar,
-  Building
+  Building,
+  X
 } from "lucide-react";
 
 interface Job {
@@ -46,6 +48,7 @@ export default function Jobs() {
   const [selectedType, setSelectedType] = useState<string>("");
   const [selectedExperience, setSelectedExperience] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
 
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ['/api/jobs'],
@@ -369,7 +372,11 @@ export default function Jobs() {
                       transition={{ duration: 0.6, delay: index * 0.05 }}
                       viewport={{ once: true }}
                     >
-                      <Card className="card-hover" data-testid={`job-${job.id}`}>
+                      <Card 
+                        className="card-hover cursor-pointer transition-transform hover:scale-[1.01]" 
+                        data-testid={`job-${job.id}`}
+                        onClick={() => setSelectedJob(job)}
+                      >
                         <CardContent className="p-6">
                           <div className="grid lg:grid-cols-4 gap-6">
                             <div className="lg:col-span-3">
@@ -438,13 +445,23 @@ export default function Jobs() {
                                 <Separator />
 
                                 <div className="space-y-2">
-                                  <Link href={`/jobs/${job.id}/apply`}>
-                                    <Button className="w-full bg-primary text-primary-foreground" data-testid={`button-apply-job-${job.id}`}>
-                                      Apply Now
-                                      <ArrowRight className="w-4 h-4 ml-2" />
-                                    </Button>
-                                  </Link>
-                                  <Button variant="secondary" className="w-full" data-testid={`button-save-job-${job.id}`}>
+                                  <Button 
+                                    className="w-full bg-primary text-primary-foreground" 
+                                    data-testid={`button-view-details-${job.id}`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedJob(job);
+                                    }}
+                                  >
+                                    View Details
+                                    <ArrowRight className="w-4 h-4 ml-2" />
+                                  </Button>
+                                  <Button 
+                                    variant="secondary" 
+                                    className="w-full" 
+                                    data-testid={`button-save-job-${job.id}`}
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
                                     Save Job
                                   </Button>
                                 </div>
@@ -488,6 +505,129 @@ export default function Jobs() {
           </div>
         </section>
       </main>
+
+      {/* 3D Job Details Modal with Blurred Background */}
+      <Dialog open={!!selectedJob} onOpenChange={(open) => !open && setSelectedJob(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white border-2 shadow-2xl">
+          {selectedJob && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, rotateX: -10 }}
+              animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+              exit={{ opacity: 0, scale: 0.95, rotateX: 10 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="transform-gpu"
+            >
+              <DialogHeader>
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex-1">
+                    <DialogTitle className="text-3xl font-sora font-bold text-brand-700 mb-2" data-testid="modal-job-title">
+                      {selectedJob.title}
+                    </DialogTitle>
+                    <DialogDescription className="text-lg text-brand-600">
+                      {selectedJob.company} • {selectedJob.location}
+                    </DialogDescription>
+                  </div>
+                  {selectedJob.urgent && (
+                    <Badge className="bg-amber text-white text-sm">Urgent</Badge>
+                  )}
+                </div>
+              </DialogHeader>
+
+              <div className="space-y-6 mt-6">
+                {/* Job Meta Information */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-brand-50 rounded-lg">
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                      <Clock className="w-4 h-4" />
+                      <span>Type</span>
+                    </div>
+                    <div className="font-semibold text-brand-700">{getTypeLabel(selectedJob.type)}</div>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                      <Users className="w-4 h-4" />
+                      <span>Level</span>
+                    </div>
+                    <div className="font-semibold text-brand-700">{getExperienceLabel(selectedJob.experience)}</div>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                      <DollarSign className="w-4 h-4" />
+                      <span>Salary</span>
+                    </div>
+                    <div className="font-semibold text-brand-700">{selectedJob.salaryRange}</div>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                      <Calendar className="w-4 h-4" />
+                      <span>Posted</span>
+                    </div>
+                    <div className="font-semibold text-brand-700">{selectedJob.postedDate}</div>
+                  </div>
+                </div>
+
+                {/* Job Description */}
+                <div>
+                  <h3 className="font-sora font-semibold text-xl text-brand-700 mb-3">Job Description</h3>
+                  <p className="text-brand-600 leading-relaxed whitespace-pre-line" data-testid="modal-job-description">
+                    {selectedJob.description}
+                  </p>
+                </div>
+
+                {/* Requirements */}
+                {selectedJob.requirements && selectedJob.requirements.length > 0 && (
+                  <div>
+                    <h3 className="font-sora font-semibold text-xl text-brand-700 mb-3">Requirements</h3>
+                    <ul className="space-y-2">
+                      {selectedJob.requirements.map((req, index) => (
+                        <li key={index} className="flex items-start gap-2 text-brand-600">
+                          <ArrowRight className="w-4 h-4 text-brand-500 mt-1 flex-shrink-0" />
+                          <span>{req}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Technologies */}
+                <div>
+                  <h3 className="font-sora font-semibold text-xl text-brand-700 mb-3">Technologies & Skills</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedJob.technologies.map((tech, index) => (
+                      <Badge key={index} variant="secondary" className="text-sm px-3 py-1">
+                        {tech}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Apply CTA */}
+                <div className="pt-6 border-t">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Link href={`/jobs/${selectedJob.id}/apply`} className="flex-1">
+                      <Button 
+                        className="w-full bg-brand-700 text-white hover:bg-brand-800 text-lg py-6" 
+                        data-testid="modal-button-apply"
+                      >
+                        Apply Now
+                        <ArrowRight className="w-5 h-5 ml-2" />
+                      </Button>
+                    </Link>
+                    <Button 
+                      variant="secondary" 
+                      className="border-brand-700 text-brand-700 hover:bg-brand-50 py-6"
+                      onClick={() => setSelectedJob(null)}
+                      data-testid="modal-button-close"
+                    >
+                      Close
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </motion.div>
