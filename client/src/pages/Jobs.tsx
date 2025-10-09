@@ -198,56 +198,48 @@ export default function Jobs() {
                   
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {featuredJobs.map((job, index) => (
-                      <motion.div
-                        key={job.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: index * 0.1 }}
-                        viewport={{ once: true }}
-                      >
-                        <Card className="h-full border-amber/30 bg-gradient-to-br from-amber/5 to-transparent" data-testid={`featured-job-${job.id}`}>
-                          <CardHeader>
-                            <div className="flex justify-between items-start mb-2">
-                              <Badge className="bg-amber text-white">Urgent</Badge>
-                              <span className="text-xs text-muted-foreground">{job.postedDate}</span>
+                      <Card key={job.id} className="h-full border-amber/30 bg-gradient-to-br from-amber/5 to-transparent" data-testid={`featured-job-${job.id}`}>
+                        <CardHeader>
+                          <div className="flex justify-between items-start mb-2">
+                            <Badge className="bg-amber text-white">Urgent</Badge>
+                            <span className="text-xs text-muted-foreground">{job.postedDate}</span>
+                          </div>
+                          <CardTitle className="text-lg" data-testid={`featured-job-title-${job.id}`}>
+                            {job.title}
+                          </CardTitle>
+                          <CardDescription>
+                            <div className="flex items-center gap-2 mb-1">
+                              <Building className="w-4 h-4" />
+                              <span>{job.company}</span>
                             </div>
-                            <CardTitle className="text-lg" data-testid={`featured-job-title-${job.id}`}>
-                              {job.title}
-                            </CardTitle>
-                            <CardDescription>
-                              <div className="flex items-center gap-2 mb-1">
-                                <Building className="w-4 h-4" />
-                                <span>{job.company}</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <MapPin className="w-4 h-4" />
-                                <span>{job.location}</span>
-                                {job.remote && <Badge variant="outline">Remote</Badge>}
-                              </div>
-                            </CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <div className="space-y-3">
-                              <div className="flex flex-wrap gap-1">
-                                {job.technologies.slice(0, 3).map((tech, techIndex) => (
-                                  <Badge key={techIndex} variant="secondary" className="text-xs">
-                                    {tech}
-                                  </Badge>
-                                ))}
-                              </div>
-                              <div className="flex justify-between text-sm">
-                                <span className="text-muted-foreground">{getTypeLabel(job.type)}</span>
-                                <span className="font-semibold text-primary">{job.salaryRange}</span>
-                              </div>
-                              <Link href={`/jobs/${job.id}/apply`}>
-                                <Button className="w-full bg-amber text-white hover:bg-amber/90" data-testid={`button-apply-${job.id}`}>
-                                  Apply Now
-                                </Button>
-                              </Link>
+                            <div className="flex items-center gap-2">
+                              <MapPin className="w-4 h-4" />
+                              <span>{job.location}</span>
+                              {job.remote && <Badge variant="outline">Remote</Badge>}
                             </div>
-                          </CardContent>
-                        </Card>
-                      </motion.div>
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-3">
+                            <div className="flex flex-wrap gap-1">
+                              {job.technologies.slice(0, 3).map((tech, techIndex) => (
+                                <Badge key={techIndex} variant="secondary" className="text-xs">
+                                  {tech}
+                                </Badge>
+                              ))}
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-muted-foreground">{getTypeLabel(job.type)}</span>
+                              <span className="font-semibold text-primary">{job.salaryRange}</span>
+                            </div>
+                            <Link href={`/jobs/${job.id}/apply`}>
+                              <Button className="w-full bg-amber text-white hover:bg-amber/90" data-testid={`button-apply-${job.id}`}>
+                                Apply Now
+                              </Button>
+                            </Link>
+                          </div>
+                        </CardContent>
+                      </Card>
                     ))}
                   </div>
                 </motion.div>
