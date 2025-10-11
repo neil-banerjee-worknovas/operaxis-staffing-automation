@@ -17,7 +17,9 @@ import {
   AlertTriangle,
   Eye,
   Download,
-  Building2
+  Building2,
+  Sparkles,
+  TrendingUp
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +40,7 @@ interface JobApplication {
   email: string;
   phone?: string;
   resumeUrl?: string;
+  resumeText?: string;
   coverLetter?: string;
   linkedinUrl?: string;
   portfolioUrl?: string;
@@ -47,6 +50,17 @@ interface JobApplication {
   availabilityDate?: Date;
   status: string;
   notes?: string;
+  // AI Scoring fields
+  aiScore?: number;
+  aiScoreBreakdown?: {
+    technicalSkills: { score: number; maxScore: number; feedback: string };
+    experienceLevel: { score: number; maxScore: number; feedback: string };
+    requirementsCoverage: { score: number; maxScore: number; feedback: string };
+    jobTypeCompatibility: { score: number; maxScore: number; feedback: string };
+    industryFit: { score: number; maxScore: number; feedback: string };
+  };
+  aiInsights?: string;
+  aiScoredAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -99,8 +113,45 @@ const ApplicationDetailsDialog = ({ application, job }: { application: JobApplic
     },
   });
 
+  const scoreApplicationMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", `/api/admin/applications/${application.id}/score`, {});
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/job-applications"] });
+      toast({
+        title: "AI Scoring Complete",
+        description: "Candidate has been scored successfully using AI analysis",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Scoring Failed",
+        description: error.message || "Failed to score application with AI",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleStatusUpdate = (newStatus: string) => {
     updateApplicationMutation.mutate({ status: newStatus });
+  };
+
+  const handleAIScore = () => {
+    scoreApplicationMutation.mutate();
+  };
+
+  const getScoreColor = (score: number) => {
+    if (score >= 80) return "text-green-600 bg-green-50";
+    if (score >= 60) return "text-yellow-600 bg-yellow-50";
+    return "text-red-600 bg-red-50";
+  };
+
+  const getScoreBadgeColor = (score: number) => {
+    if (score >= 80) return "bg-green-500";
+    if (score >= 60) return "bg-yellow-500";
+    return "bg-red-500";
   };
 
   return (
@@ -252,6 +303,99 @@ const ApplicationDetailsDialog = ({ application, job }: { application: JobApplic
               );
             })}
           </div>
+        </div>
+
+        {/* AI Scoring Section */}
+        <div className="border-t pt-6">
+          <div className="flex items-center justify-between mb-4">
+            <h4 className="font-semibold flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-purple-600" />
+              AI Candidate Analysis
+            </h4>
+            <Button
+              onClick={handleAIScore}
+              disabled={scoreApplicationMutation.isPending || !application.resumeText}
+              size="sm"
+              className="flex items-center gap-2"
+              data-testid={`ai-score-${application.id}`}
+            >
+              {scoreApplicationMutation.isPending ? (
+                <>
+                  <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                  Analyzing...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4" />
+                  {application.aiScore ? 'Re-Score with AI' : 'Score with AI'}
+                </>
+              )}
+            </Button>
+          </div>
+
+          {!application.resumeText && (
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
+              Resume text not available. AI scoring requires resume content to be extracted.
+            </div>
+          )}
+
+          {application.aiScore !== undefined && application.aiScoreBreakdown && (
+            <div className="space-y-4">
+              {/* Overall Score */}
+              <div className={`rounded-lg p-6 ${getScoreColor(application.aiScore)}`}>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-sm font-medium opacity-80">Overall Match Score</div>
+                    <div className="text-4xl font-bold mt-1">{application.aiScore}/100</div>
+                    <div className={`inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full text-sm font-medium ${getScoreBadgeColor(application.aiScore)} text-white`}>
+                      <TrendingUp className="w-4 h-4" />
+                      {application.aiScore >= 80 ? 'Strong Match' : application.aiScore >= 60 ? 'Good Match' : 'Below Threshold'}
+                    </div>
+                  </div>
+                  {application.aiScoredAt && (
+                    <div className="text-xs opacity-70">
+                      Scored {new Date(application.aiScoredAt).toLocaleDateString()}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Score Breakdown */}
+              <div className="space-y-3">
+                <h5 className="font-semibold text-sm">Detailed Breakdown</h5>
+                {Object.entries(application.aiScoreBreakdown).map(([key, value]) => (
+                  <div key={key} className="bg-gray-50 rounded-lg p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium capitalize">
+                        {key.replace(/([A-Z])/g, ' $1').trim()}
+                      </span>
+                      <span className="text-sm font-bold">
+                        {value.score}/{value.maxScore}
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
+                      <div
+                        className={`h-2 rounded-full ${
+                          (value.score / value.maxScore) * 100 >= 80 ? 'bg-green-500' :
+                          (value.score / value.maxScore) * 100 >= 60 ? 'bg-yellow-500' : 'bg-red-500'
+                        }`}
+                        style={{ width: `${(value.score / value.maxScore) * 100}%` }}
+                      />
+                    </div>
+                    <p className="text-sm text-gray-600">{value.feedback}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* AI Insights */}
+              {application.aiInsights && (
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                  <h5 className="font-semibold text-sm mb-2 text-purple-900">AI Insights & Recommendation</h5>
+                  <p className="text-sm text-purple-800">{application.aiInsights}</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Application Dates */}
