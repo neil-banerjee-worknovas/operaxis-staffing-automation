@@ -543,7 +543,7 @@ export default function AdminJobApplications() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input
@@ -576,12 +576,28 @@ export default function AdminJobApplications() {
               data-testid="search-jobs"
             />
 
+            <Select value={scoreSort} onValueChange={setScoreSort}>
+              <SelectTrigger data-testid="filter-ai-score">
+                <SelectValue placeholder="AI Score Filter" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">All Applications</SelectItem>
+                <SelectItem value="scored-only">Scored Only (High→Low)</SelectItem>
+                <SelectItem value="highest-first">Highest Score First</SelectItem>
+                <SelectItem value="lowest-first">Lowest Score First</SelectItem>
+                <SelectItem value="high-match">Strong Match (≥80)</SelectItem>
+                <SelectItem value="good-match">Good Match (≥60)</SelectItem>
+                <SelectItem value="below-threshold">Below Threshold (&lt;60)</SelectItem>
+              </SelectContent>
+            </Select>
+
             <Button 
               variant="secondary" 
               onClick={() => {
                 setSearchTerm("");
                 setSelectedStatus("all");
                 setJobSearchTerm("");
+                setScoreSort("none");
               }}
               data-testid="button-clear-filters"
             >
@@ -612,6 +628,7 @@ export default function AdminJobApplications() {
                   <TableHead>Position</TableHead>
                   <TableHead>Experience</TableHead>
                   <TableHead>Expected Salary</TableHead>
+                  <TableHead>AI Score</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Applied</TableHead>
                   <TableHead>Actions</TableHead>
@@ -643,6 +660,24 @@ export default function AdminJobApplications() {
                       </TableCell>
                       <TableCell>
                         {application.expectedSalary ? `$${application.expectedSalary}` : '-'}
+                      </TableCell>
+                      <TableCell>
+                        {application.aiScore !== undefined && application.aiScore !== null ? (
+                          <div className="flex items-center gap-2">
+                            <span className={`font-semibold ${
+                              application.aiScore >= 80 ? 'text-green-600' :
+                              application.aiScore >= 60 ? 'text-yellow-600' : 'text-red-600'
+                            }`}>
+                              {application.aiScore}
+                            </span>
+                            <div className={`w-2 h-2 rounded-full ${
+                              application.aiScore >= 80 ? 'bg-green-500' :
+                              application.aiScore >= 60 ? 'bg-yellow-500' : 'bg-red-500'
+                            }`} />
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 text-sm">Not scored</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         <Badge className={statusColors[application.status as keyof typeof statusColors]}>
