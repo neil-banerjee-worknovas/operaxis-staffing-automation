@@ -21,8 +21,12 @@ const jobApplicationSchema = z.object({
   lastName: z.string().min(2, "Last name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
   phone: z.string().min(10, "Please enter a valid phone number"),
-  linkedinUrl: z.string().url("Please enter a valid LinkedIn URL").optional().or(z.literal("")),
-  portfolioUrl: z.string().url("Please enter a valid portfolio URL").optional().or(z.literal("")),
+  linkedinUrl: z.string().refine((val) => !val || z.string().url().safeParse(val).success, {
+    message: "Please enter a valid LinkedIn URL or leave empty"
+  }).optional(),
+  portfolioUrl: z.string().refine((val) => !val || z.string().url().safeParse(val).success, {
+    message: "Please enter a valid portfolio URL or leave empty"
+  }).optional(),
   yearsExperience: z.coerce.number().min(0, "Years of experience must be 0 or greater").max(50, "Years of experience must be less than 50"),
   currentSalary: z.string().optional(),
   expectedSalary: z.string().min(1, "Expected salary is required"),
