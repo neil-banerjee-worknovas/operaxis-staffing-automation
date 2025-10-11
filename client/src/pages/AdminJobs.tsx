@@ -483,7 +483,7 @@ const CreateJobDialog = ({
   );
 };
 
-const JobDetailsDialog = ({ job, onEdit }: { job: Job, onEdit: (job: Job) => void }) => {
+const JobDetailsDialog = ({ job, onEdit, navigate }: { job: Job, onEdit: (job: Job) => void, navigate: (path: string) => void }) => {
   const { toast } = useToast();
 
   const updateJobMutation = useMutation({
@@ -945,6 +945,7 @@ export default function AdminJobs() {
                             setEditingJob(job);
                             setShowCreateDialog(true);
                           }}
+                          navigate={navigate}
                         />
                       </Dialog>
                     </TableCell>

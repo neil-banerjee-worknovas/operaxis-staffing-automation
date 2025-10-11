@@ -81,7 +81,7 @@ Provide your analysis in JSON format with this exact structure:
 }`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-4o",
       messages: [
         {
           role: "system",
