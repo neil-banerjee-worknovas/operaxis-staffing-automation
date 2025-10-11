@@ -3609,6 +3609,7 @@ function convertStructuredToText(data: any): string {
       }
 
       let resumeUrl = null;
+      let resumeText = null;
       
       // Handle resume file upload if provided
       if (req.file) {
@@ -3630,6 +3631,24 @@ function convertStructuredToText(data: any): string {
           resumeUrl = `/uploads/resumes/${filename}`;
           
           console.log(`Resume uploaded successfully: ${resumeUrl}`);
+
+          // Extract text from PDF for AI scoring
+          try {
+            if (req.file.mimetype === 'application/pdf') {
+              const pdfParse = require('pdf-parse');
+              const pdfData = await pdfParse(req.file.buffer);
+              resumeText = pdfData.text;
+              console.log(`Extracted ${resumeText.length} characters from PDF resume`);
+            } else if (req.file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+              const mammoth = require('mammoth');
+              const result = await mammoth.extractRawText({ buffer: req.file.buffer });
+              resumeText = result.value;
+              console.log(`Extracted ${resumeText.length} characters from DOCX resume`);
+            }
+          } catch (extractError) {
+            console.error("Error extracting text from resume:", extractError);
+            // Don't fail the upload if text extraction fails
+          }
         } catch (uploadError) {
           console.error("Error saving resume file:", uploadError);
           console.error("Upload error details:", {
@@ -3651,6 +3670,7 @@ function convertStructuredToText(data: any): string {
         email,
         phone,
         resumeUrl,
+        resumeText,
         coverLetter: coverLetter || null,
         linkedinUrl: linkedinUrl || null,
         portfolioUrl: portfolioUrl || null,
