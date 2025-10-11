@@ -3729,6 +3729,59 @@ function convertStructuredToText(data: any): string {
     }
   });
 
+  // Admin: Extract text from resume retroactively
+  app.post("/api/admin/applications/:id/extract-text", authenticateAdmin, validateCSRF, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      
+      const application = await storage.getJobApplicationById(id);
+      if (!application) {
+        return res.status(404).json({ message: "Application not found" });
+      }
+
+      if (!application.resumeUrl) {
+        return res.status(400).json({ message: "No resume file found" });
+      }
+
+      // Read the resume file
+      const filepath = path.join(process.cwd(), application.resumeUrl);
+      
+      try {
+        const fileBuffer = await fs.promises.readFile(filepath);
+        let resumeText = null;
+
+        // Determine file type and extract text
+        const fileExtension = path.extname(filepath).toLowerCase();
+        
+        if (fileExtension === '.pdf') {
+          const pdfParse = require('pdf-parse');
+          const pdfData = await pdfParse(fileBuffer);
+          resumeText = pdfData.text;
+          console.log(`Extracted ${resumeText.length} characters from PDF`);
+        } else if (fileExtension === '.docx') {
+          const mammoth = require('mammoth');
+          const result = await mammoth.extractRawText({ buffer: fileBuffer });
+          resumeText = result.value;
+          console.log(`Extracted ${resumeText.length} characters from DOCX`);
+        }
+
+        if (resumeText) {
+          // Update application with extracted text
+          await storage.updateJobApplication(id, { resumeText });
+          res.json({ message: "Text extracted successfully", textLength: resumeText.length });
+        } else {
+          res.status(400).json({ message: "Unsupported file format" });
+        }
+      } catch (fileError) {
+        console.error("Error reading/extracting file:", fileError);
+        res.status(500).json({ message: "Failed to extract text from resume file" });
+      }
+    } catch (error: any) {
+      console.error("Error extracting text:", error);
+      res.status(500).json({ message: "Error extracting text" });
+    }
+  });
+
   // Admin: AI Score job application
   app.post("/api/admin/applications/:id/score", authenticateAdmin, validateCSRF, async (req: any, res) => {
     try {
@@ -3746,8 +3799,36 @@ function convertStructuredToText(data: any): string {
         return res.status(404).json({ message: "Job not found" });
       }
 
-      // Check if we have resume text
-      if (!application.resumeText) {
+      // Check if we have resume text - if not, try to extract it
+      let resumeText = application.resumeText;
+      
+      if (!resumeText && application.resumeUrl) {
+        try {
+          const filepath = path.join(process.cwd(), application.resumeUrl);
+          const fileBuffer = await fs.promises.readFile(filepath);
+          const fileExtension = path.extname(filepath).toLowerCase();
+          
+          if (fileExtension === '.pdf') {
+            const pdfParse = require('pdf-parse');
+            const pdfData = await pdfParse(fileBuffer);
+            resumeText = pdfData.text;
+          } else if (fileExtension === '.docx') {
+            const mammoth = require('mammoth');
+            const result = await mammoth.extractRawText({ buffer: fileBuffer });
+            resumeText = result.value;
+          }
+
+          if (resumeText) {
+            // Save extracted text for future use
+            await storage.updateJobApplication(id, { resumeText });
+            console.log(`Auto-extracted ${resumeText.length} characters for scoring`);
+          }
+        } catch (extractError) {
+          console.error("Error auto-extracting text:", extractError);
+        }
+      }
+
+      if (!resumeText) {
         return res.status(400).json({ 
           message: "Resume text not available for scoring. Please ensure resume was properly uploaded." 
         });
@@ -3758,7 +3839,7 @@ function convertStructuredToText(data: any): string {
 
       // Score the candidate
       const scoringResult = await scoreCandidate(
-        application.resumeText,
+        resumeText,
         job.description,
         job.requirements || [],
         job.industry || undefined

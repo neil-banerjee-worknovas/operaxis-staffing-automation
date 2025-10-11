@@ -65,6 +65,7 @@ export interface IStorage {
   getJobApplications(jobId?: string): Promise<JobApplication[]>;
   getJobApplicationById(id: string): Promise<JobApplication | undefined>;
   createJobApplication(application: InsertJobApplication): Promise<JobApplication>;
+  updateJobApplication(id: string, updates: Partial<JobApplication>): Promise<JobApplication | undefined>;
   updateJobApplicationStatus(id: string, status: string): Promise<JobApplication | undefined>;
   updateJobApplicationScore(id: string, score: number, breakdown: any, insights: string): Promise<JobApplication | undefined>;
   
@@ -363,6 +364,14 @@ export class DatabaseStorage implements IStorage {
       .from(jobApplications)
       .where(eq(jobApplications.id, id))
       .limit(1);
+    return application || undefined;
+  }
+
+  async updateJobApplication(id: string, updates: Partial<JobApplication>): Promise<JobApplication | undefined> {
+    const [application] = await db.update(jobApplications)
+      .set({ ...updates, updatedAt: sql`now()` })
+      .where(eq(jobApplications.id, id))
+      .returning();
     return application || undefined;
   }
 
