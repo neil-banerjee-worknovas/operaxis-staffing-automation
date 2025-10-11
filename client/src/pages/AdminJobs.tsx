@@ -216,7 +216,7 @@ const CreateJobDialog = ({
                   <FormItem>
                     <FormLabel>Job Title</FormLabel>
                     <FormControl>
-                      <Input placeholder="Senior Software Engineer" {...field} />
+                      <Input {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -229,7 +229,7 @@ const CreateJobDialog = ({
                   <FormItem>
                     <FormLabel>Company</FormLabel>
                     <FormControl>
-                      <Input placeholder="Tech Innovations Inc." {...field} />
+                      <Input {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -242,7 +242,7 @@ const CreateJobDialog = ({
                   <FormItem>
                     <FormLabel>Location</FormLabel>
                     <FormControl>
-                      <Input placeholder="Austin, TX" {...field} />
+                      <Input {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -255,7 +255,7 @@ const CreateJobDialog = ({
                   <FormItem>
                     <FormLabel>Salary Range</FormLabel>
                     <FormControl>
-                      <Input placeholder="$80k - $120k" {...field} />
+                      <Input {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -346,10 +346,7 @@ const CreateJobDialog = ({
                 <FormItem>
                   <FormLabel>Industry (Optional)</FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder="e.g., FinTech, Healthcare, Gaming, E-commerce, SaaS, Cybersecurity" 
-                      {...field} 
-                    />
+                    <Input {...field} />
                   </FormControl>
                   <div className="text-sm text-muted-foreground">
                     Helps AI scoring understand industry-specific requirements
@@ -392,7 +389,6 @@ const CreateJobDialog = ({
                   <FormLabel>Job Description</FormLabel>
                   <FormControl>
                     <Textarea 
-                      placeholder="Describe the role, company culture, and what makes this opportunity unique..." 
                       className="min-h-[100px]"
                       {...field} 
                     />
@@ -411,9 +407,6 @@ const CreateJobDialog = ({
                     <FormLabel>Requirements (one per line)</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder="Bachelor's degree in Computer Science
-5+ years of React experience
-Strong TypeScript skills"
                         className="min-h-[120px]"
                         {...field} 
                       />
@@ -430,9 +423,6 @@ Strong TypeScript skills"
                     <FormLabel>Responsibilities (one per line)</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder="Develop and maintain React applications
-Collaborate with design team
-Code reviews and mentoring"
                         className="min-h-[120px]"
                         {...field} 
                       />
@@ -451,7 +441,7 @@ Code reviews and mentoring"
                   <FormItem>
                     <FormLabel>Technologies (comma separated)</FormLabel>
                     <FormControl>
-                      <Input placeholder="React, TypeScript, Node.js, AWS" {...field} />
+                      <Input {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -465,9 +455,6 @@ Code reviews and mentoring"
                     <FormLabel>Benefits (one per line)</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder="Health insurance
-401(k) matching
-Flexible PTO"
                         className="min-h-[80px]"
                         {...field} 
                       />
