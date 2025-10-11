@@ -314,7 +314,7 @@ const ApplicationDetailsDialog = ({ application, job }: { application: JobApplic
             </h4>
             <Button
               onClick={handleAIScore}
-              disabled={scoreApplicationMutation.isPending || !application.resumeText}
+              disabled={scoreApplicationMutation.isPending || !application.resumeUrl}
               size="sm"
               className="flex items-center gap-2"
               data-testid={`ai-score-${application.id}`}
@@ -333,9 +333,9 @@ const ApplicationDetailsDialog = ({ application, job }: { application: JobApplic
             </Button>
           </div>
 
-          {!application.resumeText && (
+          {!application.resumeUrl && (
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
-              Resume text not available. AI scoring requires resume content to be extracted.
+              No resume uploaded. AI scoring requires a resume file.
             </div>
           )}
 
