@@ -135,6 +135,7 @@ export const jobs = pgTable("jobs", {
   requirements: jsonb("requirements").$type<string[]>().default(sql`'[]'::jsonb`),
   technologies: jsonb("technologies").$type<string[]>().default(sql`'[]'::jsonb`),
   category: text("category").notNull(),
+  industry: text("industry"), // e.g., "FinTech", "Healthcare", "Gaming", "E-commerce", "SaaS"
   remote: boolean("remote").default(false),
   urgent: boolean("urgent").default(false),
   active: boolean("active").default(true),
@@ -151,6 +152,7 @@ export const jobApplications = pgTable("job_applications", {
   email: text("email").notNull(),
   phone: text("phone"),
   resumeUrl: text("resume_url"),
+  resumeText: text("resume_text"), // Extracted text from resume for AI analysis
   coverLetter: text("cover_letter"),
   linkedinUrl: text("linkedin_url"),
   portfolioUrl: text("portfolio_url"),
@@ -160,6 +162,17 @@ export const jobApplications = pgTable("job_applications", {
   availabilityDate: timestamp("availability_date"),
   status: text("status").notNull().default("submitted"), // submitted, reviewing, interviewing, rejected, hired
   notes: text("notes"),
+  // AI Scoring fields
+  aiScore: integer("ai_score"), // Overall score 0-100
+  aiScoreBreakdown: jsonb("ai_score_breakdown").$type<{
+    technicalSkills: { score: number; maxScore: number; feedback: string };
+    experienceLevel: { score: number; maxScore: number; feedback: string };
+    requirementsCoverage: { score: number; maxScore: number; feedback: string };
+    jobTypeCompatibility: { score: number; maxScore: number; feedback: string };
+    industryFit: { score: number; maxScore: number; feedback: string };
+  }>(),
+  aiInsights: text("ai_insights"), // Detailed AI analysis and recommendations
+  aiScoredAt: timestamp("ai_scored_at"), // When the AI scoring was performed
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
