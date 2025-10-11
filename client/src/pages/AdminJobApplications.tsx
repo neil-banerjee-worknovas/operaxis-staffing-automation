@@ -420,6 +420,7 @@ export default function AdminJobApplications() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [jobSearchTerm, setJobSearchTerm] = useState<string>("");
+  const [scoreSort, setScoreSort] = useState<string>("none");
 
   const { data: applications = [], isLoading: isLoadingApplications } = useQuery<JobApplication[]>({
     queryKey: ["/api/admin/job-applications"],
@@ -431,7 +432,8 @@ export default function AdminJobApplications() {
 
   const getJobById = (jobId: string) => jobs.find(job => job.id === jobId);
 
-  const filteredApplications = applications.filter(app => {
+  // Filter and sort applications
+  let filteredApplications = applications.filter(app => {
     const matchesSearch = 
       app.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       app.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -447,6 +449,32 @@ export default function AdminJobApplications() {
     
     return matchesSearch && matchesStatus && matchesJob;
   });
+
+  // Apply AI score filtering and sorting
+  if (scoreSort === "scored-only") {
+    filteredApplications = filteredApplications.filter(app => app.aiScore !== undefined && app.aiScore !== null);
+  } else if (scoreSort === "high-match") {
+    filteredApplications = filteredApplications.filter(app => app.aiScore !== undefined && app.aiScore >= 80);
+  } else if (scoreSort === "good-match") {
+    filteredApplications = filteredApplications.filter(app => app.aiScore !== undefined && app.aiScore >= 60);
+  } else if (scoreSort === "below-threshold") {
+    filteredApplications = filteredApplications.filter(app => app.aiScore !== undefined && app.aiScore < 60);
+  }
+
+  // Sort by AI score
+  if (scoreSort === "highest-first" || scoreSort === "scored-only") {
+    filteredApplications = [...filteredApplications].sort((a, b) => {
+      const scoreA = a.aiScore ?? -1;
+      const scoreB = b.aiScore ?? -1;
+      return scoreB - scoreA;
+    });
+  } else if (scoreSort === "lowest-first") {
+    filteredApplications = [...filteredApplications].sort((a, b) => {
+      const scoreA = a.aiScore ?? 999;
+      const scoreB = b.aiScore ?? 999;
+      return scoreA - scoreB;
+    });
+  }
 
 
 
