@@ -54,6 +54,7 @@ interface Job {
   location: string;
   type: string;
   category: string;
+  industry?: string;
   experience: string;
   description: string;
   requirements: string[];
@@ -74,6 +75,7 @@ const jobSchema = z.object({
   location: z.string().min(1, "Location is required"),
   type: z.string().min(1, "Job type is required"),
   category: z.string().min(1, "Category is required"),
+  industry: z.string().optional(),
   experience: z.string().min(1, "Experience level is required"),
   description: z.string().min(1, "Description is required"),
   requirements: z.string().min(1, "Requirements are required"),
@@ -121,6 +123,7 @@ const CreateJobDialog = ({
       responsibilities: editJob.responsibilities?.join('\n') || "",
       type: editJob.type,
       category: editJob.category,
+      industry: editJob.industry || "",
       experience: editJob.experience,
       remote: editJob.remote || false,
       salaryRange: editJob.salaryRange || "",
@@ -177,6 +180,7 @@ const CreateJobDialog = ({
         responsibilities: editJob.responsibilities?.join('\n') || "",
         type: editJob.type,
         category: editJob.category,
+        industry: editJob.industry || "",
         experience: editJob.experience,
         remote: editJob.remote || false,
         salaryRange: editJob.salaryRange || "",
@@ -333,6 +337,27 @@ const CreateJobDialog = ({
                 )}
               />
             </div>
+
+            {/* Industry Field */}
+            <FormField
+              control={form.control}
+              name="industry"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Industry (Optional)</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="e.g., FinTech, Healthcare, Gaming, E-commerce, SaaS, Cybersecurity" 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <div className="text-sm text-muted-foreground">
+                    Helps AI scoring understand industry-specific requirements
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* Remote Work */}
             <FormField
