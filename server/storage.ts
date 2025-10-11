@@ -63,8 +63,10 @@ export interface IStorage {
   
   // Job application methods
   getJobApplications(jobId?: string): Promise<JobApplication[]>;
+  getJobApplicationById(id: string): Promise<JobApplication | undefined>;
   createJobApplication(application: InsertJobApplication): Promise<JobApplication>;
   updateJobApplicationStatus(id: string, status: string): Promise<JobApplication | undefined>;
+  updateJobApplicationScore(id: string, score: number, breakdown: any, insights: string): Promise<JobApplication | undefined>;
   
   // Contact methods
   getContacts(): Promise<Contact[]>;
@@ -356,9 +358,31 @@ export class DatabaseStorage implements IStorage {
     return application;
   }
 
+  async getJobApplicationById(id: string): Promise<JobApplication | undefined> {
+    const [application] = await db.select()
+      .from(jobApplications)
+      .where(eq(jobApplications.id, id))
+      .limit(1);
+    return application || undefined;
+  }
+
   async updateJobApplicationStatus(id: string, status: string): Promise<JobApplication | undefined> {
     const [application] = await db.update(jobApplications)
       .set({ status, updatedAt: sql`now()` })
+      .where(eq(jobApplications.id, id))
+      .returning();
+    return application || undefined;
+  }
+
+  async updateJobApplicationScore(id: string, score: number, breakdown: any, insights: string): Promise<JobApplication | undefined> {
+    const [application] = await db.update(jobApplications)
+      .set({ 
+        aiScore: score,
+        aiScoreBreakdown: breakdown,
+        aiInsights: insights,
+        aiScoredAt: sql`now()`,
+        updatedAt: sql`now()` 
+      })
       .where(eq(jobApplications.id, id))
       .returning();
     return application || undefined;

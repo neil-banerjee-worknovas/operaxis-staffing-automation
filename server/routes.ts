@@ -3709,6 +3709,63 @@ function convertStructuredToText(data: any): string {
     }
   });
 
+  // Admin: AI Score job application
+  app.post("/api/admin/applications/:id/score", authenticateAdmin, validateCSRF, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Get the application
+      const application = await storage.getJobApplicationById(id);
+      if (!application) {
+        return res.status(404).json({ message: "Application not found" });
+      }
+
+      // Get the job details
+      const job = await storage.getJobById(application.jobId);
+      if (!job) {
+        return res.status(404).json({ message: "Job not found" });
+      }
+
+      // Check if we have resume text
+      if (!application.resumeText) {
+        return res.status(400).json({ 
+          message: "Resume text not available for scoring. Please ensure resume was properly uploaded." 
+        });
+      }
+
+      // Import the AI scoring function
+      const { scoreCandidate } = await import('./utils/aiScoring');
+
+      // Score the candidate
+      const scoringResult = await scoreCandidate(
+        application.resumeText,
+        job.description,
+        job.requirements || [],
+        job.industry || undefined
+      );
+
+      // Update the application with the score
+      const updatedApplication = await storage.updateJobApplicationScore(
+        id,
+        scoringResult.overallScore,
+        scoringResult.breakdown,
+        scoringResult.insights
+      );
+
+      if (!updatedApplication) {
+        return res.status(500).json({ message: "Failed to update application with score" });
+      }
+
+      res.json(updatedApplication);
+    } catch (error: any) {
+      console.error("Error scoring application:", error);
+      res.status(500).json({ 
+        message: "Error scoring application", 
+        error: error.message 
+      });
+    }
+  });
+
   // Admin: Business analytics dashboard
   app.get("/api/admin/analytics", authenticateAdmin, async (req: any, res) => {
     try {
