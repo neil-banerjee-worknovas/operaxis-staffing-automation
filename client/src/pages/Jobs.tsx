@@ -103,6 +103,39 @@ export default function Jobs() {
     return labels[type as keyof typeof labels] || type;
   };
 
+  const getRelativeTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+    
+    if (diffInSeconds < 60) {
+      return "just now";
+    }
+    
+    const diffInMinutes = Math.floor(diffInSeconds / 60);
+    if (diffInMinutes < 60) {
+      return diffInMinutes === 1 ? "1 minute ago" : `${diffInMinutes} minutes ago`;
+    }
+    
+    const diffInHours = Math.floor(diffInMinutes / 60);
+    if (diffInHours < 24) {
+      return diffInHours === 1 ? "1 hour ago" : `${diffInHours} hours ago`;
+    }
+    
+    const diffInDays = Math.floor(diffInHours / 24);
+    if (diffInDays < 30) {
+      return diffInDays === 1 ? "1 day ago" : `${diffInDays} days ago`;
+    }
+    
+    const diffInMonths = Math.floor(diffInDays / 30);
+    if (diffInMonths < 12) {
+      return diffInMonths === 1 ? "1 month ago" : `${diffInMonths} months ago`;
+    }
+    
+    const diffInYears = Math.floor(diffInMonths / 12);
+    return diffInYears === 1 ? "1 year ago" : `${diffInYears} years ago`;
+  };
+
   if (isLoading) {
     return (
       <motion.div
@@ -333,7 +366,7 @@ export default function Jobs() {
                                     </div>
                                     <div className="flex items-center gap-1">
                                       <Calendar className="w-4 h-4" />
-                                      <span>{job.postedDate}</span>
+                                      <span>{getRelativeTime(job.postedDate)}</span>
                                     </div>
                                   </div>
 
@@ -484,7 +517,7 @@ export default function Jobs() {
                       <Calendar className="w-4 h-4" />
                       <span>Posted</span>
                     </div>
-                    <div className="font-semibold text-brand-700">{selectedJob.postedDate}</div>
+                    <div className="font-semibold text-brand-700">{getRelativeTime(selectedJob.postedDate)}</div>
                   </div>
                 </div>
 
