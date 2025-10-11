@@ -3635,12 +3635,12 @@ function convertStructuredToText(data: any): string {
           // Extract text from PDF for AI scoring
           try {
             if (req.file.mimetype === 'application/pdf') {
-              const pdfParse = require('pdf-parse');
+              const pdfParse = (await import('pdf-parse')).default;
               const pdfData = await pdfParse(req.file.buffer);
               resumeText = pdfData.text;
               console.log(`Extracted ${resumeText.length} characters from PDF resume`);
             } else if (req.file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-              const mammoth = require('mammoth');
+              const mammoth = await import('mammoth');
               const result = await mammoth.extractRawText({ buffer: req.file.buffer });
               resumeText = result.value;
               console.log(`Extracted ${resumeText.length} characters from DOCX resume`);
@@ -3754,12 +3754,12 @@ function convertStructuredToText(data: any): string {
         const fileExtension = path.extname(filepath).toLowerCase();
         
         if (fileExtension === '.pdf') {
-          const pdfParse = require('pdf-parse');
+          const pdfParse = (await import('pdf-parse')).default;
           const pdfData = await pdfParse(fileBuffer);
           resumeText = pdfData.text;
           console.log(`Extracted ${resumeText.length} characters from PDF`);
         } else if (fileExtension === '.docx') {
-          const mammoth = require('mammoth');
+          const mammoth = await import('mammoth');
           const result = await mammoth.extractRawText({ buffer: fileBuffer });
           resumeText = result.value;
           console.log(`Extracted ${resumeText.length} characters from DOCX`);
@@ -3809,11 +3809,11 @@ function convertStructuredToText(data: any): string {
           const fileExtension = path.extname(filepath).toLowerCase();
           
           if (fileExtension === '.pdf') {
-            const pdfParse = require('pdf-parse');
+            const pdfParse = (await import('pdf-parse')).default;
             const pdfData = await pdfParse(fileBuffer);
             resumeText = pdfData.text;
           } else if (fileExtension === '.docx') {
-            const mammoth = require('mammoth');
+            const mammoth = await import('mammoth');
             const result = await mammoth.extractRawText({ buffer: fileBuffer });
             resumeText = result.value;
           }
