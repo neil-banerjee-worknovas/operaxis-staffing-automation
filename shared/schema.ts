@@ -173,6 +173,8 @@ export const jobApplications = pgTable("job_applications", {
   }>(),
   aiInsights: text("ai_insights"), // Detailed AI analysis and recommendations
   aiScoredAt: timestamp("ai_scored_at"), // When the AI scoring was performed
+  aiInputHash: text("ai_input_hash"), // SHA-256 hash of input for idempotency
+  aiPromptVersion: text("ai_prompt_version"), // Version of AI prompt used (e.g., "v1.2.0")
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -517,6 +519,8 @@ export const atsScans = pgTable("ats_scans", {
   reportUrl: text("report_url"),
   emailCaptured: boolean("email_captured").default(false),
   shareableSlug: text("shareable_slug").unique(),
+  aiInputHash: text("ai_input_hash"), // SHA-256 hash of input for idempotency
+  aiPromptVersion: text("ai_prompt_version"), // Version of AI prompt used
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -584,6 +588,8 @@ export const optimizerScans = pgTable("optimizer_scans", {
   extractionError: text("extraction_error"), // Error message if extraction fails
   extractionStartedAt: timestamp("extraction_started_at"), // When extraction began
   extractionCompletedAt: timestamp("extraction_completed_at"), // When extraction finished
+  aiInputHash: text("ai_input_hash"), // SHA-256 hash of input for idempotency
+  aiPromptVersion: text("ai_prompt_version"), // Version of AI prompt used
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -608,6 +614,8 @@ export const aiDocuments = pgTable("ai_documents", {
   }>(),
   version: integer("version").default(1),
   parentId: varchar("parent_id"),
+  aiInputHash: text("ai_input_hash"), // SHA-256 hash of input for idempotency
+  aiPromptVersion: text("ai_prompt_version"), // Version of AI prompt used
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -635,6 +643,8 @@ export const linkedinOptimizations = pgTable("linkedin_optimizations", {
     cta: string;
   }>>().default(sql`'[]'::jsonb`),
   version: integer("version").default(1),
+  aiInputHash: text("ai_input_hash"), // SHA-256 hash of input for idempotency
+  aiPromptVersion: text("ai_prompt_version"), // Version of AI prompt used
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -661,6 +671,8 @@ export const interviewSessions = pgTable("interview_sessions", {
   overallScore: integer("overall_score"), // 1-5
   feedback: text("feedback"),
   status: text("status").notNull().default("started"), // started, completed, abandoned
+  aiInputHash: text("ai_input_hash"), // SHA-256 hash of input for idempotency
+  aiPromptVersion: text("ai_prompt_version"), // Version of AI prompt used
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -694,6 +706,8 @@ export const skillAssessments = pgTable("skill_assessments", {
     reasoning: string;
     nextSteps: string[];
   }>>().default(sql`'[]'::jsonb`),
+  aiInputHash: text("ai_input_hash"), // SHA-256 hash of input for idempotency
+  aiPromptVersion: text("ai_prompt_version"), // Version of AI prompt used
   createdAt: timestamp("created_at").defaultNow(),
 });
 
