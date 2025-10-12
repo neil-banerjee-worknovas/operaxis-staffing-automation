@@ -1,0 +1,278 @@
+0) Goal & Order of Work (must-pass first)
+
+Pass these 6 to flip the verdict to “saleable MVP” (≥75/100):
+
+Backups + Restore drill
+
+Error tracking + structured logs
+
+Move resumes off local disk (S3/Supabase) + deletion flow
+
+Deterministic AI scoring (temp=0), prompt versioning, idempotency
+
+Basic Dockerization + one-command setup
+
+Stripe: billing portal + refund runbook + entitlements middleware
+
+1) Disaster Recovery (Backups/Restore) — Auto-fail killer
+
+Scripts (package.json):
+
+{
+  "scripts": {
+    "db:backup": "pg_dump $DATABASE_URL -Fc -f backups/`date +%F_%H-%M`.dump",
+    "db:restore": "pg_restore --clean --no-owner -d $DATABASE_RESTORE_URL backups/LATEST.dump"
+  }
+}
+
+
+Runbook:
+
+Nightly GitHub Action or Replit cron: npm run db:backup (keep 7 days).
+
+Monthly restore drill: create a new Neon db, set DATABASE_RESTORE_URL, run npm run db:restore, boot app against it, screenshot successful login.
+
+Evidence to attach: latest dump file name, restore URL, screenshot of app on restored DB.
+Score impact: Data+Backups jumps from 1/10 → 8/10.
+
+2) Error Tracking + Logs (Sentry + pino) — Auto-fail killer
+
+Install:
+
+npm i @sentry/node @sentry/profiling-node pino pino-http
+
+
+server/bootstrap.ts (very top):
+
+import * as Sentry from "@sentry/node";
+import { nodeProfilingIntegration } from "@sentry/profiling-node";
+Sentry.init({
+  dsn: process.env.SENTRY_DSN!,
+  integrations: [nodeProfilingIntegration()],
+  tracesSampleRate: 1.0,
+  profilesSampleRate: 0.1,
+  environment: process.env.NODE_ENV || "dev",
+  release: process.env.GIT_SHA || "local"
+});
+
+
+Express wiring:
+
+import pinoHttp from "pino-http";
+app.use(Sentry.Handlers.requestHandler());
+app.use(pinoHttp({ redact: ["req.headers.authorization","res.headers['set-cookie']"] }));
+// ...routes
+app.use(Sentry.Handlers.errorHandler());
+
+
+Health route:
+
+app.get("/health", (_req,res)=>res.json({status:"ok", time:Date.now()}));
+
+
+Evidence: Sentry dashboard with a forced error event; /health returns 200; sample structured log line.
+Score impact: Observability 0/10 → 7/10.
+
+3) Off-box Storage (S3) + Deletion
+
+Install & env:
+
+npm i @aws-sdk/client-s3 @aws-sdk/s3-request-presigner mime
+
+
+.env add: S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY
+Upload replace (multer → memory + S3 putObject):
+
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+const s3 = new S3Client({ region: process.env.S3_REGION });
+const key = `resumes/${Date.now()}-${crypto.randomUUID()}.pdf`; // or docx
+await s3.send(new PutObjectCommand({
+  Bucket: process.env.S3_BUCKET!,
+  Key: key,
+  Body: file.buffer,
+  ContentType: file.mimetype
+}));
+// store only `s3://bucket/key` in DB
+
+
+Erasure endpoint (GDPR):
+
+app.delete("/api/me/resumes/:id", auth, async (req,res)=>{
+  const appRow = await db.query.jobApplications.findFirst({ where: eq(id, req.params.id) });
+  if (!appRow || appRow.userId !== req.user.id) return res.sendStatus(404);
+  const key = appRow.resumeUrl.replace(`s3://${process.env.S3_BUCKET}/`, "");
+  await s3.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: key }));
+  await db.update(jobApplications).set({ resumeUrl:null, resume_text:null, ai_score:null, ai_score_breakdown:null }).where(eq(id, req.params.id));
+  res.sendStatus(204);
+});
+
+
+Evidence: S3 bucket policy, a deleted key in logs, DB row after purge.
+Score impact: File Storage 1/8 → 6/8.
+
+4) AI Scoring: Determinism, Versioning, Idempotency, Budget
+
+DB changes (Drizzle):
+
+// add to jobApplications
+.ai_prompt_version text notNull().default('v1'),
+.ai_score_hash text, // hash(resume_text + jobId + prompt_version)
+// add to a new table
+promptVersions(id text primary key, prompt text not null, createdAt timestamp default now())
+
+
+Pre-processor:
+
+Truncate resume to N tokens (e.g., 2,000 char hard cap or token lib).
+
+Redact email/phone before sending.
+Call params:
+
+const completion = await openai.chat.completions.create({
+  model: "gpt-4o",
+  temperature: 0,
+  response_format: { type: "json_object" },
+  messages: [...]
+});
+
+
+Idempotency:
+
+const hash = sha256(`${resumeText}:${jobId}:${promptVersion}`);
+if (existing.ai_score_hash === hash) return existing; // reuse
+
+
+Evidence: two runs same input → identical score; DB rows show ai_prompt_version populated; hash prevents duplicate compute.
+Score impact: AI Reliability 0/10 → 8/10.
+
+5) Docker + One-Command Setup
+
+Dockerfile (multi-stage minimal):
+
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+FROM deps AS build
+COPY . .
+RUN npm run build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+EXPOSE 5000
+CMD ["node", "dist/server/index.js"]
+
+
+docker-compose.yml:
+
+version: "3.8"
+services:
+  app:
+    build: .
+    ports: ["5000:5000"]
+    env_file: .env
+    healthcheck: { test: ["CMD","wget","-qO-","http://localhost:5000/health"], interval: 30s, timeout: 5s, retries: 3 }
+
+
+README quickstart (now exists) + npm run setup:
+
+{ "scripts": { "setup": "cp .env.example .env && npm run db:push" } }
+
+
+Evidence: fresh machine: docker compose up --build → app live; paste terminal log.
+Score impact: Architecture 3/12 → 9/12.
+
+6) Stripe: Entitlements + Portal + Refund Runbook
+
+Server-side gate (middleware):
+
+app.post("/api/score", auth, checkEntitlement("careerAdvisoryActive"), handler);
+
+function checkEntitlement(flag: string){
+  return async (req,res,next)=>{
+    const ent = await db.query.entitlements.findFirst({ where: eq(userId, req.user.id) });
+    if (!ent?.[flag]) return res.status(402).json({ error:"Payment required" });
+    next();
+  }
+}
+
+
+Billing portal:
+
+const portal = await stripe.billingPortal.sessions.create({
+  customer: stripeCustomerId, return_url: process.env.APP_URL + "/account"
+});
+
+
+Refund SOP: write docs/runbooks/refunds.md (when to refund, how, comms template).
+Evidence: 402 on ungated user; portal link works; refund test in Stripe test mode.
+Score impact: Payments 3/10 → 7/10.
+
+7) Security Tightening (fast wins)
+
+Rate limit + brute-force lockout:
+
+import rateLimit from "express-rate-limit";
+app.use("/api/auth/login", rateLimit({ windowMs: 15*60*1000, max: 20 }));
+// increment failedLoginAttempts; lock for 15m after 5 fails
+
+
+Password reset flow with signed token (TOTP later).
+
+Evidence: lockout demo; reset email to console/log in dev.
+Score impact: Security 4/12 → 8/12.
+
+8) Frontend/SEO/Compliance (1-day polish)
+
+robots.txt + sitemap.xml generation (list /jobs/*).
+
+Cookie banner if using GA/ads.
+
+Lighthouse run and screenshot (aim ≥80/90).
+
+One Playwright test (sign-in → pay (test) → score → see result).
+
+Evidence: files in /public, Lighthouse report, passing npx playwright test.
+Score impact: Frontend 2/8 → 5/8; Compliance 3/10 → 7/10.
+
+9) Documentation & Handoff (half-day)
+
+Add /docs:
+
+README.md (fresh laptop, 10-min run)
+
+ARCHITECTURE.md (diagram PNG + flow)
+
+RUNBOOKS/ (backups, restores, refunds, key rotation)
+
+CHANGELOG.md (conventional commits)
+
+Evidence: link to docs; screenshot of generated diagram.
+Score impact: Docs 0/10 → 6/10.
+
+What your score looks like after this sprint (realistic)
+
+Arch 9/12
+
+Data 8/10
+
+Security 8/12
+
+Files/PII 6/8
+
+AI 8/10
+
+Payments 7/10
+
+Observability 7/10
+
+Frontend 5/8
+
+Compliance 7/10
+
+Docs 6/10
+Projected total: ~71–78/100 → Saleable MVP (no auto-fails).

@@ -1,0 +1,147 @@
+0) How to use
+
+Developer answers each question and attaches evidence (link, screenshot, code path, command).
+
+You tally per section with the weights below.
+
+If any Auto-Fail trips, overall verdict = “Not sale-ready” regardless of score.
+
+1) Architecture & Code Health (12 pts)
+
+Single-command setup (README + make up or npm run setup): 0/2/4 (4 = works on new laptop) — Evidence: terminal log.
+
+Dockerized (dev & prod compose with healthchecks): 0/1/2 — Evidence: docker-compose*.yml.
+
+Env typing & config guard (schema validates env on boot): 0/1/2 — Evidence: env.ts with Zod/valibot + failing demo.
+
+Module boundaries (no cross-layer imports; lint rules enforce): 0/1/2 — Evidence: ESLint rule + screenshot.
+
+Static analysis (ESLint+TS strict, zero warnings): 0/1/2 — Evidence: CI log.
+
+Subtotal /12
+
+2) Data, Migrations & Backups (10 pts)
+
+Versioned migrations (forward/back) instead of push-schema: 0/2/3 — Evidence: migration files + rollback demo.
+
+Automated nightly DB backups + restore drill in last 30 days: 0/2/3 — Evidence: job logs + restored shadow DB URL.
+
+PII data map (tables/columns classified; retention policy): 0/1/2 — Evidence: data inventory doc.
+
+Local vs prod parity (Neon roles, schemas identical): 0/1/2 — Evidence: drizzle-kit introspect diff = empty.
+
+Subtotal /10
+
+Auto-Fail: No proven restore from backup in last 30 days.
+
+3) Security & Secrets (12 pts)
+
+HTTP-only, Secure cookies; sameSite; CSRF in place: 0/1/2 — Evidence: response headers + form flow.
+
+Password policy (bcrypt cost ≥ 10, lockout on brute force, password reset): 0/1/2 — Evidence: code paths + test.
+
+2FA (TOTP fully working, not “ready”): 0/1/2 — Evidence: QR enrollment + login demo.
+
+Secrets management (no secrets in repo; rotated in last 90 days): 0/1/2 — Evidence: rotation log.
+
+Dependency risk (no high CVEs; weekly audit): 0/1/2 — Evidence: npm audit report in CI.
+
+AuthZ (role/permission checks at route level with tests): 0/1/2 — Evidence: test file + failing demo when role missing.
+
+Subtotal /12
+
+Auto-Fail: Any secret committed to repo history; or unauthenticated write endpoint.
+
+4) File Storage & PII Handling (8 pts)
+
+Off-box storage (S3/Supabase) with signed URLs, not local disk: 0/2/3 — Evidence: storage SDK + bucket policy.
+
+Virus scan & type validation on upload (PDF/DOCX): 0/1/2 — Evidence: scan logs or pipeline.
+
+Delete pipeline (user erasure actually purges files & text): 0/1/2 — Evidence: runbook + proof of deletion.
+
+Subtotal /8
+
+5) AI Scoring Reliability (10 pts)
+
+Determinism controls (temperature=0 or top_p low; retries; JSON schema validation): 0/1/2 — Evidence: API call params + validator.
+
+Token budgeting (truncation strategy; redaction of PII): 0/1/2 — Evidence: pre-processor code + tests.
+
+Caching/idempotency (same resume/job → same score unless prompt version changes): 0/1/2 — Evidence: cache table or hash keys.
+
+Prompt versioning (stored with result; rollback possible): 0/1/2 — Evidence: schema fields + admin UI.
+
+Bias/guardrails note (known limitations surfaced to user/admin): 0/1/2 — Evidence: UI copy + docs.
+
+Subtotal /10
+
+6) Payments & Revenue (10 pts)
+
+Stripe webhooks hardened (sig verification + replay prevention/idempotency keys): 0/1/2 — Evidence: webhook code + logs.
+
+Refunds/chargebacks flow documented & testable: 0/1/2 — Evidence: runbook + sandbox demo.
+
+Plan & entitlements (server-enforced access, not just UI): 0/1/2 — Evidence: middleware.
+
+Revenue analytics (MRR, churn, activation) at least basic: 0/1/2 — Evidence: dashboard screenshot.
+
+Tax/Invoices (correct metadata, customer portal enabled): 0/1/2 — Evidence: Stripe portal config.
+
+Subtotal /10
+
+7) Observability & Ops (10 pts)
+
+Centralized logs (structured, request IDs, correlation): 0/1/2 — Evidence: log screenshot.
+
+Error tracking (Sentry/BetterStack) with release tags: 0/1/2 — Evidence: recent events.
+
+Metrics/health (liveness/readiness; uptime SLO): 0/1/2 — Evidence: endpoint + monitor.
+
+Alerts (on 5xx error rate, failed webhooks, low disk): 0/1/2 — Evidence: alert rules.
+
+Disaster runbook (RTO/RPO defined; last drill date): 0/1/2 — Evidence: doc + drill note.
+
+Subtotal /10
+
+Auto-Fail: No error tracking in production.
+
+8) Frontend Quality & UX (8 pts)
+
+Lighthouse (PWA not required): Performance ≥80, Accessibility ≥90: 0/1/2 — Evidence: report.
+
+A11y basics (labels, keyboard nav, color contrast): 0/1/2 — Evidence: axe scan.
+
+E2E happy paths (sign up → pay → score → export): 0/1/2 — Evidence: Playwright script passing.
+
+Mobile responsiveness (tested on iPhone/Android sizes): 0/1/2 — Evidence: screenshots.
+
+Subtotal /8
+
+9) Compliance, Legal & SEO (10 pts)
+
+Privacy/ToS in footer + cookie banner if tracking: 0/1/2 — Evidence: URLs + banner.
+
+Data subject rights (export/erase flows or manual SLA): 0/1/2 — Evidence: endpoints or runbook.
+
+DPA template (if B2B): 0/1/2 — Evidence: doc.
+
+robots.txt & sitemap.xml (jobs + blog if any): 0/1/2 — Evidence: URLs.
+
+OpenGraph/JSON-LD valid (JobPosting/Organization): 0/1/2 — Evidence: validator screenshot.
+
+Subtotal /10
+
+10) Documentation & Handoff (10 pts)
+
+Runbooks (deploy, rollback, rotate keys, restore DB): 0/1/2 — Evidence: docs.
+
+System diagram (request flow, data stores, queues): 0/1/2 — Evidence: PNG in repo.
+
+Onboarding guide (new dev to shipping in <2h): 0/1/2 — Evidence: fresh-machine test.
+
+Changelog & versions (tags/releases): 0/1/2 — Evidence: git tags.
+
+Issue tracker (open bugs with severity & SLA): 0/1/2 — Evidence: tracker link.
+
+Subtotal /10
