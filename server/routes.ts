@@ -5078,6 +5078,16 @@ function convertStructuredToText(data: any): string {
     }
   });
 
+  // Health check endpoint for monitoring and uptime checks
+  app.get("/api/health", (_req, res) => {
+    res.json({
+      status: "ok",
+      timestamp: Date.now(),
+      uptime: process.uptime(),
+      environment: process.env.NODE_ENV || "development"
+    });
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
