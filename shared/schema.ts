@@ -152,6 +152,9 @@ export const jobApplications = pgTable("job_applications", {
   email: text("email").notNull(),
   phone: text("phone"),
   resumeUrl: text("resume_url"),
+  resumeFileName: text("resume_file_name"), // Original filename
+  resumeMimeType: text("resume_mime_type"), // MIME type (application/pdf, etc.)
+  resumeFileData: text("resume_file_data"), // Base64 encoded file data
   resumeText: text("resume_text"), // Extracted text from resume for AI analysis
   coverLetter: text("cover_letter"),
   linkedinUrl: text("linkedin_url"),

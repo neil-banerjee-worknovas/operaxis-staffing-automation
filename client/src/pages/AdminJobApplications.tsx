@@ -254,13 +254,9 @@ const ApplicationDetailsDialog = ({ application, job }: { application: JobApplic
               variant="secondary"
               size="sm"
               onClick={() => {
-                if (!application.resumeUrl) return;
-                // Construct proper URL for both development and production
-                const baseUrl = window.location.origin;
-                const resumeUrl = application.resumeUrl.startsWith('http') 
-                  ? application.resumeUrl 
-                  : `${baseUrl}${application.resumeUrl}`;
-                window.open(resumeUrl, '_blank');
+                // Use the new download endpoint for database-stored resumes
+                const downloadUrl = `/api/admin/applications/${application.id}/resume/download`;
+                window.open(downloadUrl, '_blank');
               }}
               className="flex items-center gap-2"
             >

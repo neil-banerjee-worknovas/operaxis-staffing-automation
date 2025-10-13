@@ -688,7 +688,7 @@ const JobDetailsDialog = ({ job, onEdit, navigate }: { job: Job, onEdit: (job: J
                         variant="ghost" 
                         size="sm" 
                         className="mt-1 h-6 px-2 text-xs"
-                        onClick={() => window.open(app.resumeUrl, '_blank')}
+                        onClick={() => window.open(`/api/admin/applications/${app.id}/resume/download`, '_blank')}
                       >
                         📄 Resume
                       </Button>

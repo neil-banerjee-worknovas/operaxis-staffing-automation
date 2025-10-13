@@ -3609,6 +3609,9 @@ function convertStructuredToText(data: any): string {
       }
 
       let resumeUrl = null;
+      let resumeFileName = null;
+      let resumeMimeType = null;
+      let resumeFileData = null;
       let resumeText = null;
       
       // Handle resume file upload if provided
@@ -3616,21 +3619,13 @@ function convertStructuredToText(data: any): string {
         try {
           console.log(`Processing file upload: ${req.file.originalname}, size: ${req.file.size}, type: ${req.file.mimetype}`);
           
-          // Create uploads directory if it doesn't exist
-          const uploadsDir = path.join(process.cwd(), 'uploads', 'resumes');
-          await fs.promises.mkdir(uploadsDir, { recursive: true });
+          // Store file data in database (production-ready approach)
+          resumeFileName = req.file.originalname;
+          resumeMimeType = req.file.mimetype;
+          resumeFileData = req.file.buffer.toString('base64'); // Store as base64
+          resumeUrl = `database://resume/${Date.now()}`; // Reference for backward compatibility
           
-          // Generate unique filename
-          const filename = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}-${req.file.originalname}`;
-          const filepath = path.join(uploadsDir, filename);
-          
-          console.log(`Saving file to: ${filepath}`);
-          
-          // Save file
-          await fs.promises.writeFile(filepath, req.file.buffer);
-          resumeUrl = `/uploads/resumes/${filename}`;
-          
-          console.log(`Resume uploaded successfully: ${resumeUrl}`);
+          console.log(`Resume file data stored in database: ${resumeFileName}`);
 
           // Extract text from PDF for AI scoring
           try {
@@ -3650,14 +3645,14 @@ function convertStructuredToText(data: any): string {
             // Don't fail the upload if text extraction fails
           }
         } catch (uploadError) {
-          console.error("Error saving resume file:", uploadError);
+          console.error("Error processing resume file:", uploadError);
           console.error("Upload error details:", {
             name: uploadError.name,
             message: uploadError.message,
             stack: uploadError.stack
           });
           return res.status(500).json({ 
-            message: "Failed to save resume file: " + uploadError.message
+            message: "Failed to process resume file: " + uploadError.message
           });
         }
       }
@@ -3670,6 +3665,9 @@ function convertStructuredToText(data: any): string {
         email,
         phone,
         resumeUrl,
+        resumeFileName,
+        resumeMimeType,
+        resumeFileData,
         resumeText,
         coverLetter: coverLetter || null,
         linkedinUrl: linkedinUrl || null,
@@ -3739,46 +3737,108 @@ function convertStructuredToText(data: any): string {
         return res.status(404).json({ message: "Application not found" });
       }
 
-      if (!application.resumeUrl) {
-        return res.status(400).json({ message: "No resume file found" });
+      let resumeText = null;
+      
+      // Try database-stored file data first (new approach)
+      if (application.resumeFileData) {
+        try {
+          const fileBuffer = Buffer.from(application.resumeFileData, 'base64');
+          const mimeType = application.resumeMimeType || '';
+          
+          if (mimeType === 'application/pdf') {
+            const pdfParse = (await import('pdf-parse')).default;
+            const pdfData = await pdfParse(fileBuffer);
+            resumeText = pdfData.text;
+            console.log(`Extracted ${resumeText.length} characters from PDF (database)`);
+          } else if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+            const mammoth = await import('mammoth');
+            const result = await mammoth.extractRawText({ buffer: fileBuffer });
+            resumeText = result.value;
+            console.log(`Extracted ${resumeText.length} characters from DOCX (database)`);
+          }
+        } catch (fileError) {
+          console.error("Error extracting from database file:", fileError);
+        }
+      }
+      // Fallback to filesystem for legacy applications (old approach)
+      else if (application.resumeUrl && !application.resumeUrl.startsWith('database://')) {
+        try {
+          const filepath = path.join(process.cwd(), application.resumeUrl);
+          const fileBuffer = await fs.promises.readFile(filepath);
+          const fileExtension = path.extname(filepath).toLowerCase();
+          
+          if (fileExtension === '.pdf') {
+            const pdfParse = (await import('pdf-parse')).default;
+            const pdfData = await pdfParse(fileBuffer);
+            resumeText = pdfData.text;
+            console.log(`Extracted ${resumeText.length} characters from PDF (filesystem)`);
+          } else if (fileExtension === '.docx') {
+            const mammoth = await import('mammoth');
+            const result = await mammoth.extractRawText({ buffer: fileBuffer });
+            resumeText = result.value;
+            console.log(`Extracted ${resumeText.length} characters from DOCX (filesystem)`);
+          }
+        } catch (fileError) {
+          console.error("Error extracting from filesystem:", fileError);
+        }
       }
 
-      // Read the resume file
-      const filepath = path.join(process.cwd(), application.resumeUrl);
-      
-      try {
-        const fileBuffer = await fs.promises.readFile(filepath);
-        let resumeText = null;
-
-        // Determine file type and extract text
-        const fileExtension = path.extname(filepath).toLowerCase();
-        
-        if (fileExtension === '.pdf') {
-          const pdfParse = (await import('pdf-parse')).default;
-          const pdfData = await pdfParse(fileBuffer);
-          resumeText = pdfData.text;
-          console.log(`Extracted ${resumeText.length} characters from PDF`);
-        } else if (fileExtension === '.docx') {
-          const mammoth = await import('mammoth');
-          const result = await mammoth.extractRawText({ buffer: fileBuffer });
-          resumeText = result.value;
-          console.log(`Extracted ${resumeText.length} characters from DOCX`);
-        }
-
-        if (resumeText) {
-          // Update application with extracted text
-          await storage.updateJobApplication(id, { resumeText });
-          res.json({ message: "Text extracted successfully", textLength: resumeText.length });
-        } else {
-          res.status(400).json({ message: "Unsupported file format" });
-        }
-      } catch (fileError) {
-        console.error("Error reading/extracting file:", fileError);
-        res.status(500).json({ message: "Failed to extract text from resume file" });
+      if (resumeText) {
+        // Update application with extracted text
+        await storage.updateJobApplication(id, { resumeText });
+        res.json({ message: "Text extracted successfully", textLength: resumeText.length });
+      } else {
+        res.status(400).json({ message: "No resume file found or unsupported file format" });
       }
     } catch (error: any) {
       console.error("Error extracting text:", error);
       res.status(500).json({ message: "Error extracting text" });
+    }
+  });
+
+  // Admin: Download job application resume
+  app.get("/api/admin/applications/:id/resume/download", authenticateAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      
+      const application = await storage.getJobApplicationById(id);
+      if (!application) {
+        return res.status(404).json({ message: "Application not found" });
+      }
+
+      // Check for database-stored file data first (new approach)
+      if (application.resumeFileData) {
+        const fileBuffer = Buffer.from(application.resumeFileData, 'base64');
+        res.setHeader('Content-Type', application.resumeMimeType || 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="${application.resumeFileName || 'resume.pdf'}"`);
+        res.setHeader('Content-Length', fileBuffer.length);
+        return res.send(fileBuffer);
+      }
+      
+      // Fallback to filesystem for legacy applications (old approach)
+      if (application.resumeUrl && !application.resumeUrl.startsWith('database://')) {
+        try {
+          const filepath = path.join(process.cwd(), application.resumeUrl);
+          const fileBuffer = await fs.promises.readFile(filepath);
+          const ext = path.extname(filepath).toLowerCase();
+          const mimeType = ext === '.pdf' ? 'application/pdf' : 
+                          ext === '.docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 
+                          'application/octet-stream';
+          
+          res.setHeader('Content-Type', mimeType);
+          res.setHeader('Content-Disposition', `attachment; filename="${path.basename(filepath)}"`);
+          res.setHeader('Content-Length', fileBuffer.length);
+          return res.send(fileBuffer);
+        } catch (fsError) {
+          console.error("Error reading legacy resume file:", fsError);
+          return res.status(404).json({ message: "Resume file not found (legacy file missing from filesystem)" });
+        }
+      }
+
+      return res.status(404).json({ message: "No resume file found for this application" });
+    } catch (error: any) {
+      console.error("Error downloading application resume:", error);
+      res.status(500).json({ message: "Error downloading resume file" });
     }
   });
 
@@ -3799,32 +3859,58 @@ function convertStructuredToText(data: any): string {
         return res.status(404).json({ message: "Job not found" });
       }
 
-      // Check if we have resume text - if not, try to extract it
+      // Check if we have resume text - if not, try to extract it from file data
       let resumeText = application.resumeText;
       
-      if (!resumeText && application.resumeUrl) {
-        try {
-          const filepath = path.join(process.cwd(), application.resumeUrl);
-          const fileBuffer = await fs.promises.readFile(filepath);
-          const fileExtension = path.extname(filepath).toLowerCase();
-          
-          if (fileExtension === '.pdf') {
-            const pdfParse = (await import('pdf-parse')).default;
-            const pdfData = await pdfParse(fileBuffer);
-            resumeText = pdfData.text;
-          } else if (fileExtension === '.docx') {
-            const mammoth = await import('mammoth');
-            const result = await mammoth.extractRawText({ buffer: fileBuffer });
-            resumeText = result.value;
-          }
+      if (!resumeText) {
+        // Try database-stored file data first (new approach)
+        if (application.resumeFileData) {
+          try {
+            const fileBuffer = Buffer.from(application.resumeFileData, 'base64');
+            const mimeType = application.resumeMimeType || '';
+            
+            if (mimeType === 'application/pdf') {
+              const pdfParse = (await import('pdf-parse')).default;
+              const pdfData = await pdfParse(fileBuffer);
+              resumeText = pdfData.text;
+            } else if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+              const mammoth = await import('mammoth');
+              const result = await mammoth.extractRawText({ buffer: fileBuffer });
+              resumeText = result.value;
+            }
 
-          if (resumeText) {
-            // Save extracted text for future use
-            await storage.updateJobApplication(id, { resumeText });
-            console.log(`Auto-extracted ${resumeText.length} characters for scoring`);
+            if (resumeText) {
+              await storage.updateJobApplication(id, { resumeText });
+              console.log(`Auto-extracted ${resumeText.length} characters from database-stored file for scoring`);
+            }
+          } catch (extractError) {
+            console.error("Error auto-extracting text from database file:", extractError);
           }
-        } catch (extractError) {
-          console.error("Error auto-extracting text:", extractError);
+        }
+        // Fallback to filesystem for legacy applications (old approach)
+        else if (application.resumeUrl && !application.resumeUrl.startsWith('database://')) {
+          try {
+            const filepath = path.join(process.cwd(), application.resumeUrl);
+            const fileBuffer = await fs.promises.readFile(filepath);
+            const fileExtension = path.extname(filepath).toLowerCase();
+            
+            if (fileExtension === '.pdf') {
+              const pdfParse = (await import('pdf-parse')).default;
+              const pdfData = await pdfParse(fileBuffer);
+              resumeText = pdfData.text;
+            } else if (fileExtension === '.docx') {
+              const mammoth = await import('mammoth');
+              const result = await mammoth.extractRawText({ buffer: fileBuffer });
+              resumeText = result.value;
+            }
+
+            if (resumeText) {
+              await storage.updateJobApplication(id, { resumeText });
+              console.log(`Auto-extracted ${resumeText.length} characters from legacy filesystem for scoring`);
+            }
+          } catch (extractError) {
+            console.error("Error auto-extracting text from legacy filesystem:", extractError);
+          }
         }
       }
 
