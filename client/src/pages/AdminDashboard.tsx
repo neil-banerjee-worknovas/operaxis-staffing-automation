@@ -25,7 +25,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import logoSrc from "@public/operaxis-logo.png";
 
 interface AnalyticsData {
   overview: {
@@ -120,7 +119,7 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
         <Link href="/">
           <div className="flex items-center space-x-2">
             <img
-              src={logoSrc}
+              src="/operaxis-logo.png"
               alt="OperAxis"
               className="h-8 w-auto object-contain"
             />
