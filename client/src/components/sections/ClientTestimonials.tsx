@@ -32,7 +32,7 @@ export default function ClientTestimonials() {
       name: 'Sarah Johnson',
       title: 'VP of Engineering',
       company: 'NTT Data',
-      quote: 'WorkNovas consistently delivers top-tier talent that integrates seamlessly with our teams. Their understanding of both technical requirements and cultural fit is exceptional.',
+      quote: 'OperAxis consistently delivers top-tier talent that integrates seamlessly with our teams. Their understanding of both technical requirements and cultural fit is exceptional.',
       rating: 5
     },
     {
@@ -40,7 +40,7 @@ export default function ClientTestimonials() {
       name: 'Michael Chen',
       title: 'Director of Technology',
       company: 'Microsoft',
-      quote: 'The compliance and quality standards at WorkNovas give us complete confidence. Every placement has been thoroughly vetted and professionally managed.',
+      quote: 'The compliance and quality standards at OperAxis give us complete confidence. Every placement has been thoroughly vetted and professionally managed.',
       rating: 5
     },
     {
@@ -48,7 +48,7 @@ export default function ClientTestimonials() {
       name: 'Amanda Rodriguez',
       title: 'Chief Technology Officer',
       company: 'IBM',
-      quote: 'WorkNovas has been instrumental in scaling our AI and cloud computing teams. Their technical screening process is thorough and their candidates are consistently high-caliber.',
+      quote: 'OperAxis has been instrumental in scaling our AI and cloud computing teams. Their technical screening process is thorough and their candidates are consistently high-caliber.',
       rating: 5
     },
     {
@@ -56,7 +56,7 @@ export default function ClientTestimonials() {
       name: 'David Kim',
       title: 'Head of Infrastructure',
       company: 'Oracle',
-      quote: 'The speed and quality of WorkNovas placements have exceeded our expectations. They truly understand enterprise-level technical requirements.',
+      quote: 'The speed and quality of OperAxis placements have exceeded our expectations. They truly understand enterprise-level technical requirements.',
       rating: 5
     },
   ];

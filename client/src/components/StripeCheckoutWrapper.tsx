@@ -85,7 +85,7 @@ const CheckoutForm = ({ plan, successFee, enrollmentId, onSuccess, onFailure }: 
       onSuccess(paymentIntent.id);
       toast({
         title: "Payment Successful! 🎉",
-        description: "Welcome to WorkNovas Career Advisory Program!",
+        description: "Welcome to OperAxis Career Advisory Program!",
       });
     } else {
       toast({
@@ -227,7 +227,7 @@ export default function StripeCheckoutWrapper({ plan, successFee, onSuccess }: S
         amount: plan.amount,
         planId: plan.id,
         successFee: successFee,
-        description: `WorkNovas Career Advisory - ${plan.title}`,
+        description: `OperAxis Career Advisory - ${plan.title}`,
         metadata: {
           service: 'career-advisory',
           plan: plan.title,

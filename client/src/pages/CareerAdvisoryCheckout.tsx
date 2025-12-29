@@ -1101,8 +1101,8 @@ export default function CareerAdvisoryCheckout() {
 
                       <p className="text-sm text-muted-foreground">
                         Questions? Contact us at{" "}
-                        <a href="mailto:support@worknovas.com" className="text-primary hover:underline">
-                          support@worknovas.com
+                        <a href="mailto:support@operaxis.com" className="text-primary hover:underline">
+                          support@operaxis.com
                         </a>
                       </p>
                     </motion.div>

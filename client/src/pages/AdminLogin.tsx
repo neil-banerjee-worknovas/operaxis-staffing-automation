@@ -315,11 +315,11 @@ export default function AdminLogin() {
             <Link href="/">
               <div className="flex items-center justify-center space-x-3 mb-6">
                 <img 
-                  src="/worknovas-logo.png" 
-                  alt="WorkNovas Technologies" 
+                  src="/operaxis-logo.png" 
+                  alt="OperAxis" 
                   className="h-12 w-auto"
                 />
-                <span className="font-bold text-xl text-ink">WorkNovas Technologies</span>
+                <span className="font-bold text-xl text-ink">OperAxis</span>
               </div>
             </Link>
             <CardTitle className="text-2xl font-bold flex items-center justify-center gap-2">
@@ -554,7 +554,7 @@ export default function AdminLogin() {
                 <div className="text-center">
                   <Link href="/">
                     <Button variant="ghost" size="sm">
-                      ← Back to WorkNovas Technologies
+                      ← Back to OperAxis
                     </Button>
                   </Link>
                 </div>

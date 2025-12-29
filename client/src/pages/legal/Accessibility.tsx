@@ -34,7 +34,7 @@ export default function Accessibility(){
             <div className="max-w-3xl mx-auto">
               <div className="prose prose-lg max-w-none">
                 <p className="text-muted-foreground">
-                  We aim to comply with WCAG 2.2 AA. If you have difficulty accessing content, contact us at info@worknovas.com.
+                  We aim to comply with WCAG 2.2 AA. If you have difficulty accessing content, contact us at info@operaxis.com.
                 </p>
               </div>
             </div>

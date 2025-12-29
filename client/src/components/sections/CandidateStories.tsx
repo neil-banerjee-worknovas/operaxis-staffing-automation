@@ -21,7 +21,7 @@ export default function CandidateStories() {
       id: '1',
       name: 'Sai Krishna',
       role: 'Senior Data Engineer',
-      quote: 'WorkNovas transformed my career trajectory. From struggling to find the right opportunities to landing my dream role at a Fortune 500 company.',
+      quote: 'OperAxis transformed my career trajectory. From struggling to find the right opportunities to landing my dream role at a Fortune 500 company.',
       initial: 'S',
       rating: 5
     },
@@ -37,7 +37,7 @@ export default function CandidateStories() {
       id: '3',
       name: 'Madhubabu Reddy',
       role: 'DevOps Engineer',
-      quote: 'WorkNovas doesn\'t just find you a job, they build your career. The ongoing support and network access are invaluable.',
+      quote: 'OperAxis doesn\'t just find you a job, they build your career. The ongoing support and network access are invaluable.',
       initial: 'M',
       rating: 5
     },
@@ -73,7 +73,7 @@ export default function CandidateStories() {
             viewport={{ once: true }}
             data-testid="candidate-stories-description"
           >
-            Real stories from professionals who accelerated their careers with WorkNovas
+            Real stories from professionals who accelerated their careers with OperAxis
           </motion.p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

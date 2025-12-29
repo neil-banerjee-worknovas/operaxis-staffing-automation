@@ -31,14 +31,14 @@ export default function Footer() {
           {/* Company Info */}
           <div>
             <Link href="/">
-              <span className="font-sora font-bold text-xl cursor-pointer">WorkNovas Technologies</span>
+              <span className="font-sora font-bold text-xl cursor-pointer">OperAxis</span>
             </Link>
             <p className="text-white mb-4 mt-2">
               Streamlining technology, driving results. Your trusted partner for elite tech talent.
             </p>
             <div className="flex space-x-4">
               <a 
-                href="https://linkedin.com/company/worknovas-technologies" 
+                href="https://linkedin.com/company/operaxis" 
                 className="text-white hover:text-brand-600 transition-colors" 
                 aria-label="LinkedIn"
                 data-testid="footer-linkedin"
@@ -54,7 +54,7 @@ export default function Footer() {
                 <Twitter className="w-5 h-5" />
               </a>
               <a 
-                href="https://www.facebook.com/people/WorkNovas-Technologies/61581180674720/" 
+                href="https://www.facebook.com/people/OperAxis/61581180674720/" 
                 className="text-white hover:text-brand-600 transition-colors" 
                 aria-label="Facebook"
                 data-testid="footer-facebook"
@@ -78,7 +78,7 @@ export default function Footer() {
                 <FaReddit className="w-5 h-5" />
               </a>
               <a 
-                href="https://www.instagram.com/worknovas_tech/" 
+                href="https://www.instagram.com/operaxis/" 
                 className="text-white hover:text-brand-600 transition-colors" 
                 aria-label="Instagram"
                 data-testid="footer-instagram"
@@ -134,7 +134,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-white text-sm" data-testid="footer-copyright">
-            © 2024 WorkNovas Technologies. All rights reserved.
+            © 2024 OperAxis. All rights reserved.
           </p>
           <p className="text-white text-sm mt-4 md:mt-0" data-testid="footer-locations">
             United States of America • India • United Arab Emirates

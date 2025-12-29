@@ -78,8 +78,8 @@ export default function Contact() {
     {
       icon: Mail,
       title: "Email Us",
-      primary: "info@worknovas.com",
-      secondary: "hr@worknovas.com",
+      primary: "info@operaxis.com",
+      secondary: "hr@operaxis.com",
       description: "We typically respond within 24 hours"
     },
     {
@@ -111,21 +111,21 @@ export default function Contact() {
       type: "Headquarters",
       address: "701, Tilery Street Unit 12, Austin, TX",
       phone: "+1 (469) 248-8153",
-      email: "info@worknovas.com"
+      email: "info@operaxis.com"
     },
     {
       location: "Los Angeles, CA", 
       type: "Regional Office",
       address: "1317 Linwood Ave, Apt 10, Los Angeles, CA",
       phone: "+1 (626) 654-9571",
-      email: "hr@worknovas.com"
+      email: "hr@operaxis.com"
     },
     {
       location: "New Delhi, India",
       type: "Development Center",
       address: "WeWork Eldeco Centre, Block A, Malviya Nagar, South Delhi.",
       phone: "+91 8853-702380",
-      email: "info@worknovas.com"
+      email: "info@operaxis.com"
     }
   ];
 

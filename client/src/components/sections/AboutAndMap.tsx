@@ -79,7 +79,7 @@ export default function AboutAndMap() {
                 <div className="relative rounded-lg overflow-hidden">
                   <img 
                     src={globalNetworkMap} 
-                    alt="WorkNovas Global Network - Interactive world map showing our worldwide presence with connection lines between offices"
+                    alt="OperAxis Global Network - Interactive world map showing our worldwide presence with connection lines between offices"
                     className="w-full h-auto object-cover"
                   />
                 </div>

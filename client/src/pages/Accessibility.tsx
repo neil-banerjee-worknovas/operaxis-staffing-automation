@@ -28,7 +28,7 @@ export default function Accessibility() {
             <div className="prose prose-lg max-w-none">
               <section className="mb-8">
                 <p className="mb-6 text-lg">
-                  WorkNovas Technologies is committed to ensuring that our website and services are accessible to all users, including those with disabilities.
+                  OperAxis is committed to ensuring that our website and services are accessible to all users, including those with disabilities.
                 </p>
 
                 <h2 className="font-sora font-bold text-2xl text-navy mb-6">Accessibility Practices</h2>
@@ -58,7 +58,7 @@ export default function Accessibility() {
 
                 <div className="bg-muted p-6 rounded-lg">
                   <p className="mb-0">
-                    If you encounter accessibility barriers or require information in an alternative format, please contact us at <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a>. We will make reasonable efforts to provide access in line with your needs.
+                    If you encounter accessibility barriers or require information in an alternative format, please contact us at <a href="mailto:info@operaxis.com" className="text-primary hover:underline">info@operaxis.com</a>. We will make reasonable efforts to provide access in line with your needs.
                   </p>
                 </div>
               </section>

@@ -326,7 +326,7 @@ export default function CaseStudies() {
                 Ready to Write Your Success Story?
               </h2>
               <p className="text-xl text-muted-foreground mb-8">
-                Partner with WorkNovas Technologies to transform your technology team and achieve breakthrough results.
+                Partner with OperAxis to transform your technology team and achieve breakthrough results.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/contact">

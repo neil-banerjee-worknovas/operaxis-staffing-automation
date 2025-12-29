@@ -1,8 +1,8 @@
-# WorkNovas Technologies Technologies - Staffing Platform
+# OperAxis - AI-Powered Staffing Platform
 
 ## Overview
 
-WorkNovas Technologies Technologies is a modern staffing and recruitment platform specializing in technology talent placement. Built as a full-stack application, it serves as both a client-facing website and a business management system for a U.S.-India staffing company headquartered in Austin, TX. The platform facilitates three main user flows: employers seeking talent, candidates looking for opportunities, and career advisory services for professional development.
+OperAxis is a modern staffing and recruitment platform specializing in technology talent placement. Built as a full-stack application, it serves as both a client-facing website and a business management system for a U.S.-India staffing company headquartered in Austin, TX. The platform facilitates three main user flows: employers seeking talent, candidates looking for opportunities, and career advisory services for professional development.
 
 ## User Preferences
 

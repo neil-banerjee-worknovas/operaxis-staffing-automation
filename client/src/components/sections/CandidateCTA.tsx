@@ -24,7 +24,7 @@ export default function CandidateCTA() {
             viewport={{ once: true }}
             data-testid="candidate-cta-description"
           >
-            Join the WorkNovas community and take the next step in your professional journey.
+            Join the OperAxis community and take the next step in your professional journey.
           </motion.p>
           <motion.div 
             className="flex flex-col sm:flex-row gap-4 justify-center items-center"

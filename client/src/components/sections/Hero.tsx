@@ -8,7 +8,7 @@ export default function Hero() {
           className="text-5xl md:text-7xl font-extrabold tracking-tight"
           data-testid="hero-headline"
         >
-          WorkNovas Technologies
+          OperAxis
         </h1>
 
         {/* Tagline (smaller) */}

@@ -32,7 +32,7 @@ export default function PrivacyPolicy() {
               <section className="mb-8">
                 <h2 className="font-sora font-bold text-2xl text-navy mb-4">Introduction</h2>
                 <p className="mb-4">
-                  WorkNovas Technologies Private Limited ("WorkNovas," "we," "us," "our") respects your privacy and is committed to safeguarding your personal information. This Privacy Policy describes the types of data we collect, how we use and share it, and the measures we take to protect it. It applies when you visit our website, use our services, or interact with us in any way. This policy complies with applicable laws, including the Digital Personal Data Protection Act, 2023.
+                  OperAxis ("OperAxis," "we," "us," "our") respects your privacy and is committed to safeguarding your personal information. This Privacy Policy describes the types of data we collect, how we use and share it, and the measures we take to protect it. It applies when you visit our website, use our services, or interact with us in any way. This policy complies with applicable laws, including the Digital Personal Data Protection Act, 2023.
                 </p>
               </section>
 
@@ -90,7 +90,7 @@ export default function PrivacyPolicy() {
                   <li>Request a copy of your data in a portable format</li>
                 </ul>
                 <p className="mb-4">
-                  To exercise these rights, contact us at <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a>.
+                  To exercise these rights, contact us at <a href="mailto:info@operaxis.com" className="text-primary hover:underline">info@operaxis.com</a>.
                 </p>
               </section>
 
@@ -133,8 +133,8 @@ export default function PrivacyPolicy() {
                 <h2 className="font-sora font-bold text-2xl text-navy mb-4">Contact</h2>
                 <p className="mb-4">For any inquiries, please reach out to:</p>
                 <div className="space-y-2">
-                  <p><strong>WorkNovas Technologies</strong><br />701 Tilery Street Unit 12, Austin, TX</p>
-                  <p><strong>Email:</strong> <a href="mailto:info@worknovas.com" className="text-primary hover:underline">info@worknovas.com</a> | <a href="mailto:hr@worknovas.com" className="text-primary hover:underline">hr@worknovas.com</a></p>
+                  <p><strong>OperAxis</strong><br />701 Tilery Street Unit 12, Austin, TX</p>
+                  <p><strong>Email:</strong> <a href="mailto:info@operaxis.com" className="text-primary hover:underline">info@operaxis.com</a> | <a href="mailto:hr@operaxis.com" className="text-primary hover:underline">hr@operaxis.com</a></p>
                   <p><strong>Phone:</strong> <a href="tel:+14692488153" className="text-primary hover:underline">+1 (469) 248-8153</a> | <a href="tel:+16266549571" className="text-primary hover:underline">+1 (626) 654-9571</a></p>
                 </div>
               </section>

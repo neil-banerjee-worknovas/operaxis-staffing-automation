@@ -54,7 +54,7 @@ export default function Candidates() {
       name: "Priya Sharma",
       role: "Senior Data Engineer",
       company: "Fortune 500 Financial",
-      quote: "WorkNovas Technologies didn't just find me a job, they transformed my entire career trajectory.",
+      quote: "OperAxis didn't just find me a job, they transformed my entire career trajectory.",
       rating: 5
     },
     {
@@ -85,7 +85,7 @@ export default function Candidates() {
               Accelerate your tech career with expert guidance
             </h1>
             <p className="mt-4 max-w-2xl text-white">
-              Join thousands of professionals who've advanced their careers through WorkNovas Technologies. From resume optimization to placement support, we're your partner in success.
+              Join thousands of professionals who've advanced their careers through OperAxis. From resume optimization to placement support, we're your partner in success.
             </p>
             <div className="mt-8 flex gap-3">
               <Button variant="secondary">Start Career Advisory</Button>
@@ -99,7 +99,7 @@ export default function Candidates() {
           <div className="container mx-auto px-4 lg:px-8">
             <div className="text-center mb-16">
               <h2 className="font-sora font-bold text-4xl text-navy mb-4">
-                Why Professionals Choose WorkNovas Technologies
+                Why Professionals Choose OperAxis
               </h2>
               <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
                 Experience comprehensive career support designed for tech professionals
@@ -264,7 +264,7 @@ export default function Candidates() {
                 Ready to Transform Your Career?
               </h2>
               <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-                Join the WorkNovas Technologies community and take the next step in your professional journey.
+                Join the OperAxis community and take the next step in your professional journey.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a

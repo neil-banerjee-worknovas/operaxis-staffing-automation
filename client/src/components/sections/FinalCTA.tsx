@@ -25,7 +25,7 @@ export default function FinalCTA() {
             viewport={{ once: true }}
             data-testid="final-cta-description"
           >
-            Join hundreds of companies that trust WorkNovas to deliver exceptional technical talent and drive their digital transformation.
+            Join hundreds of companies that trust OperAxis to deliver exceptional technical talent and drive their digital transformation.
           </motion.p>
           <motion.div 
             className="flex flex-col sm:flex-row gap-4 justify-center items-center"

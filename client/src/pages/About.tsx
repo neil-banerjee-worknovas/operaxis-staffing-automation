@@ -64,7 +64,7 @@ export default function About() {
     {
       name: "Vijay Kumar",
       title: "Account Manager",
-      bio: "Staffing solutions expert with 5+ years at WorkNovas, building client partnerships and driving successful tech consulting & placements.",
+      bio: "Staffing solutions expert with 5+ years at OperAxis, building client partnerships and driving successful tech consulting & placements.",
       location: "Austin, TX",
       image: vijayKumarImg
     },
@@ -129,7 +129,7 @@ export default function About() {
         {/* Hero Section */}
         <section className="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-600 text-white">
           <div className="mx-auto max-w-7xl px-4 py-24">
-            <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs">About WorkNovas Technologies</p>
+            <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs">About OperAxis Technologies</p>
             <h1 className="mt-4 text-4xl md:text-6xl font-bold text-white" data-testid="about-title">
               Transforming careers, building futures
             </h1>

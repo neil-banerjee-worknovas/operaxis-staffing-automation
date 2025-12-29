@@ -25,7 +25,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import logoSrc from "@assets/worknovas-logo_1758639732999.png";
+import logoSrc from "@public/operaxis-logo.png";
 
 interface AnalyticsData {
   overview: {
@@ -121,7 +121,7 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
           <div className="flex items-center space-x-2">
             <img
               src={logoSrc}
-              alt="WorkNovas Technologies"
+              alt="OperAxis"
               className="h-8 w-auto object-contain"
             />
             <span className="font-bold text-lg text-ink">Admin Console</span>

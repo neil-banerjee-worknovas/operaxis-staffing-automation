@@ -1,7 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import clsx from "clsx";
-import logoSrc from "@assets/worknovas-logo_1758639732999.png";
 
 export default function Header() {
   const [location] = useLocation();
@@ -25,10 +24,10 @@ export default function Header() {
     )}>
       <div className="mx-auto max-w-7xl px-4 lg:px-6 h-[80px] grid grid-cols-[auto_1fr_auto] items-center">
         {/* Logo (3x size like Microsoft) */}
-        <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="WorkNovas Technologies Home">
+        <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="OperAxis Home">
           <img
-            src={logoSrc}
-            alt="WorkNovas Technologies"
+            src="/operaxis-logo.png"
+            alt="OperAxis"
             width="120"
             height="80"
             className="h-[72px] md:h-[80px] w-auto object-contain"
