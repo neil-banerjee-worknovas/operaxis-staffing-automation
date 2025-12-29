@@ -105,9 +105,26 @@
 }
 
 @layer components {
-  /* Enhanced WorkNovas UI Components */
+  /* Global Logo Sizing - Enterprise Standard */
+  .logo-responsive {
+    @apply h-10 md:h-9 lg:h-10 w-auto object-contain;
+  }
+  
+  .logo-sm {
+    @apply h-8 w-auto object-contain;
+  }
+  
+  .logo-md {
+    @apply h-9 w-auto object-contain;
+  }
+  
+  .logo-lg {
+    @apply h-10 w-auto object-contain;
+  }
+
+  /* Enhanced OperAxis UI Components */
   .btn-primary {
-    @apply bg-wn-blue text-white hover:opacity-90 active:opacity-80 focus:ring-2 focus:ring-wn-blue/40 rounded-xl px-5 py-3 font-medium transition-all duration-200 shadow-lg hover:shadow-xl;
+    @apply bg-primary text-white hover:opacity-90 active:opacity-80 focus:ring-2 focus:ring-primary/40 rounded-xl px-5 py-3 font-medium transition-all duration-200 shadow-lg hover:shadow-xl;
   }
 }
 
