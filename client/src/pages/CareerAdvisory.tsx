@@ -210,13 +210,13 @@ export default function CareerAdvisory(){
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/career-advisory/checkout">
-                  <Button variant="secondary" size="lg" className="border-white text-[#0D47A1] hover:bg-white/10">
+                  <Button variant="secondary" size="lg" className="border-white text-primary hover:bg-white/10">
                     Start Enrollment Today
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>
                 <Link href="/contact">
-                  <Button variant="secondary" size="lg" className="border-white text-[#0D47A1] hover:bg-white/10">
+                  <Button variant="secondary" size="lg" className="border-white text-primary hover:bg-white/10">
                     Schedule Consultation
                   </Button>
                 </Link>

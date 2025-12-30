@@ -30,9 +30,9 @@ export default function ProgressTracker({ steps }: ProgressTrackerProps) {
               animate={{
                 scale: step.current ? 1.1 : 1,
                 backgroundColor: step.completed
-                  ? "#0D47A1"
+                  ? "hsl(215, 87%, 35%)"
                   : step.current
-                  ? "#0D47A1"
+                  ? "hsl(215, 87%, 35%)"
                   : "#FFFFFF",
               }}
               transition={{ duration: 0.3 }}

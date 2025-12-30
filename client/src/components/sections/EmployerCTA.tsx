@@ -35,7 +35,7 @@ export default function EmployerCTA() {
           >
             <a
               href="/employers"
-              className="rounded-full bg-[#0D47A1] px-8 py-4 text-lg font-bold text-white shadow-lg hover:bg-[#0D47A1]/90 transition-colors duration-200 inline-flex items-center gap-2"
+              className="rounded-full bg-primary px-8 py-4 text-lg font-bold text-white shadow-lg hover:bg-primary/90 transition-colors duration-200 inline-flex items-center gap-2"
               data-testid="button-get-started-employer"
             >
               Get Started Today
@@ -43,7 +43,7 @@ export default function EmployerCTA() {
             </a>
             <a
               href="/case-studies"
-              className="rounded-full border-2 border-[#0D47A1] bg-transparent px-8 py-4 text-lg font-bold text-[#0D47A1] shadow-lg hover:bg-[#0D47A1]/10 transition-colors duration-200"
+              className="rounded-full border-2 border-primary bg-transparent px-8 py-4 text-lg font-bold text-primary shadow-lg hover:bg-primary/10 transition-colors duration-200"
               data-testid="button-view-success-stories"
             >
               View Success Stories

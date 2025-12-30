@@ -30,38 +30,38 @@ export default function Header() {
             alt="OperAxis"
             width="120"
             height="80"
-            className="h-[72px] md:h-[80px] w-auto object-contain"
+            className="logo-responsive"
           />
         </Link>
 
         {/* Nav (centered) */}
         <nav className="justify-self-center hidden lg:flex items-center gap-8 text-[15px] font-medium">
-          <Link href="/employers" className="relative text-slate-700 transition-all duration-300 hover:text-[#0D47A1] hover:scale-105 hover:-translate-y-0.5 group">
+          <Link href="/employers" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
             <span className="relative z-10">For Employers</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#0D47A1] transition-all duration-300 group-hover:w-full"></span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
           </Link>
-          <Link href="/candidates" className="relative text-slate-700 transition-all duration-300 hover:text-[#0D47A1] hover:scale-105 hover:-translate-y-0.5 group">
+          <Link href="/candidates" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
             <span className="relative z-10">For Candidates</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#0D47A1] transition-all duration-300 group-hover:w-full"></span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
           </Link>
-          <Link href="/services" className="relative text-slate-700 transition-all duration-300 hover:text-[#0D47A1] hover:scale-105 hover:-translate-y-0.5 group">
+          <Link href="/services" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
             <span className="relative z-10">Services</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#0D47A1] transition-all duration-300 group-hover:w-full"></span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
           </Link>
-          <Link href="/career-catalyst-ai" className="text-[#0D47A1] hover:text-[#0D47A1]/80">
+          <Link href="/career-catalyst-ai" className="text-primary hover:text-primary/80">
             CareerCatalyst AI
           </Link>
-          <Link href="/jobs" className="relative text-slate-700 transition-all duration-300 hover:text-[#0D47A1] hover:scale-105 hover:-translate-y-0.5 group">
+          <Link href="/jobs" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
             <span className="relative z-10">Jobs</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#0D47A1] transition-all duration-300 group-hover:w-full"></span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
           </Link>
-          <Link href="/about" className="relative text-slate-700 transition-all duration-300 hover:text-[#0D47A1] hover:scale-105 hover:-translate-y-0.5 group">
+          <Link href="/about" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
             <span className="relative z-10">About</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#0D47A1] transition-all duration-300 group-hover:w-full"></span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
           </Link>
-          <Link href="/contact" className="relative text-slate-700 transition-all duration-300 hover:text-[#0D47A1] hover:scale-105 hover:-translate-y-0.5 group">
+          <Link href="/contact" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
             <span className="relative z-10">Contact</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#0D47A1] transition-all duration-300 group-hover:w-full"></span>
+            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
           </Link>
         </nav>
 
@@ -75,7 +75,7 @@ export default function Header() {
           </Link>
           <Link
             href="/career-advisory"
-            className="inline-flex items-center rounded-full bg-[#0D47A1] px-5 py-2 text-sm font-semibold text-white hover:opacity-95"
+            className="inline-flex items-center rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white hover:opacity-95"
           >
             Career Advisory
           </Link>
@@ -96,25 +96,25 @@ export default function Header() {
       {mobileOpen && (
         <div className="lg:hidden border-t border-slate-200 bg-white pb-4">
           <nav className="px-4 py-3 flex flex-col gap-2 text-slate-700">
-            <Link href="/employers" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-[#0D47A1] hover:bg-blue-50 transition-all duration-300">
+            <Link href="/employers" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
               For Employers
             </Link>
-            <Link href="/candidates" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-[#0D47A1] hover:bg-blue-50 transition-all duration-300">
+            <Link href="/candidates" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
               For Candidates
             </Link>
-            <Link href="/services" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-[#0D47A1] hover:bg-blue-50 transition-all duration-300">
+            <Link href="/services" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
               Services
             </Link>
-            <Link href="/career-catalyst-ai" onClick={() => setMobileOpen(false)} className="text-[#0D47A1] py-2 px-3">
+            <Link href="/career-catalyst-ai" onClick={() => setMobileOpen(false)} className="text-primary py-2 px-3">
               CareerCatalyst AI
             </Link>
-            <Link href="/jobs" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-[#0D47A1] hover:bg-blue-50 transition-all duration-300">
+            <Link href="/jobs" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
               Jobs
             </Link>
-            <Link href="/about" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-[#0D47A1] hover:bg-blue-50 transition-all duration-300">
+            <Link href="/about" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
               About
             </Link>
-            <Link href="/contact" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-[#0D47A1] hover:bg-blue-50 transition-all duration-300">
+            <Link href="/contact" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
               Contact
             </Link>
           </nav>

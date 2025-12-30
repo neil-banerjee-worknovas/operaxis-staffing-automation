@@ -269,7 +269,7 @@ export default function Candidates() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a
                   href="/career-advisory"
-                  className="rounded-full bg-[#0D47A1] px-8 py-4 text-lg font-bold text-white hover:bg-[#0D47A1]/90 transition-colors duration-200 inline-flex items-center justify-center gap-2"
+                  className="rounded-full bg-primary px-8 py-4 text-lg font-bold text-white hover:bg-primary/90 transition-colors duration-200 inline-flex items-center justify-center gap-2"
                 >
                   Get Started Today
                   <ArrowRight className="w-5 h-5" />
