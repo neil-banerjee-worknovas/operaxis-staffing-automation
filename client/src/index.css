@@ -105,9 +105,47 @@
 }
 
 @layer components {
-  /* Global Logo Sizing - Enterprise Standard */
+  /* Opera-Style Navbar System */
+  .navbar {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+  }
+
+  @media (max-width: 768px) {
+    .navbar {
+      height: 64px;
+    }
+  }
+
+  /* Authoritative Brand Logo - Confident, Dominant Presence */
+  .brand-logo {
+    height: 52px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    .brand-logo {
+      height: 40px;
+    }
+  }
+
+  /* Logo Wrapper - Neutral, No Conflicting Alignment */
+  .logo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Legacy Logo Sizing - Maps to brand-logo */
   .logo-responsive {
-    @apply h-10 md:h-9 lg:h-10 w-auto object-contain;
+    @apply brand-logo;
   }
   
   .logo-sm {

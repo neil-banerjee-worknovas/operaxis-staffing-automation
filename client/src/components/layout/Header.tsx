@@ -22,15 +22,15 @@ export default function Header() {
       "sticky top-0 z-50 bg-white border-b border-slate-200 transition-shadow duration-300",
       isScrolled && "shadow-lg"
     )}>
-      <div className="mx-auto max-w-7xl px-4 lg:px-6 h-[80px] grid grid-cols-[auto_1fr_auto] items-center">
-        {/* Logo (3x size like Microsoft) */}
-        <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="OperAxis Home">
+      <div className="navbar mx-auto max-w-7xl px-4 lg:px-6 grid grid-cols-[auto_1fr_auto] items-center">
+        {/* Logo - Opera-Style Bold Presence */}
+        <Link href="/" className="logo-wrapper" aria-label="OperAxis Home">
           <img
             src="/operaxis-logo.png"
             alt="OperAxis"
             width="120"
             height="80"
-            className="logo-responsive"
+            className="brand-logo"
           />
         </Link>
 

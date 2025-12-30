@@ -317,7 +317,7 @@ export default function AdminLogin() {
                 <img 
                   src="/operaxis-logo.png" 
                   alt="OperAxis" 
-                  className="logo-sm"
+                  className="brand-logo"
                 />
                 <span className="font-bold text-xl text-ink">OperAxis</span>
               </div>

@@ -121,7 +121,7 @@ const AdminSidebar = ({ onClose }: { onClose?: () => void }) => {
             <img
               src="/operaxis-logo.png"
               alt="OperAxis"
-              className="logo-sm"
+              className="brand-logo"
             />
             <span className="font-bold text-lg text-ink">Admin Console</span>
           </div>
