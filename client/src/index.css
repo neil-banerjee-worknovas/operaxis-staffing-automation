@@ -105,9 +105,9 @@
 }
 
 @layer components {
-  /* Opera-Style Navbar System */
+  /* Opera-Style Navbar System - Mega Logo Presence */
   .navbar {
-    height: 76px;
+    height: 220px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -116,13 +116,13 @@
 
   @media (max-width: 768px) {
     .navbar {
-      height: 64px;
+      height: 180px;
     }
   }
 
-  /* Authoritative Brand Logo - Confident, Dominant Presence */
+  /* Authoritative Brand Logo - 4x Bold Dominant Presence */
   .brand-logo {
-    height: 52px;
+    height: 208px;
     width: auto;
     display: block;
     object-fit: contain;
@@ -131,7 +131,7 @@
 
   @media (max-width: 768px) {
     .brand-logo {
-      height: 40px;
+      height: 160px;
     }
   }
 
