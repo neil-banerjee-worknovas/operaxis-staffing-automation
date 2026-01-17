@@ -13,3 +13,4 @@ vite.config.ts.*
 uploads/
 test-results/
 playwright-report/
+.vercel
