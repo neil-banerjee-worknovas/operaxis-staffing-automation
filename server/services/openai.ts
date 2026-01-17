@@ -7,7 +7,9 @@ OpenAI Service Configuration:
 - Request output in JSON format in prompts
 */
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const openai = process.env.OPENAI_API_KEY
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
 
 interface EnhancedResumeResult {
   enhancedText: string;
@@ -26,6 +28,10 @@ export async function enhanceResumeWithChatGPT(
   currentScore: number,
   weaknesses: any
 ): Promise<EnhancedResumeResult> {
+  if (!openai) {
+    throw new Error("OpenAI API key not configured. AI features are disabled.");
+  }
+
   try {
     const prompt = `You are an expert resume writer and career coach. Your task is to enhance the provided resume to achieve a score of 90+ out of 100 using the Resume Worded scoring framework:
 
