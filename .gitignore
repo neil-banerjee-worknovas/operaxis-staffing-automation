@@ -4,3 +4,12 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+.env
+.env.local
+.env.production
+.local/
+.config/
+*.zip
+uploads/
+test-results/
+playwright-report/
