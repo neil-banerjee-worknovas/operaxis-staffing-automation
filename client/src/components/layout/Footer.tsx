@@ -31,7 +31,11 @@ export default function Footer() {
           {/* Company Info */}
           <div>
             <Link href="/">
-              <span className="font-sora font-bold text-xl cursor-pointer">OperAxis</span>
+              <img
+                src="/operaxis-logo.png"
+                alt="OperAxis"
+                className="h-24 w-auto brightness-0 invert cursor-pointer"
+              />
             </Link>
             <p className="text-white mb-4 mt-2">
               Streamlining technology, driving results. Your trusted partner for elite tech talent.
