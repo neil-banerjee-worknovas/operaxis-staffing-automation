@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import clsx from "clsx";
+import { ChevronDown, Sparkles } from "lucide-react";
 
 export default function Header() {
   const [location] = useLocation();
@@ -17,109 +18,299 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const isActive = (path: string) => location === path;
+
   return (
     <header className={clsx(
-      "sticky top-0 z-50 bg-white border-b border-slate-200 transition-shadow duration-300",
-      isScrolled && "shadow-lg"
+      "sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b transition-all duration-300",
+      isScrolled
+        ? "border-slate-200/60 shadow-sm"
+        : "border-transparent"
     )}>
-      <div className="navbar mx-auto max-w-7xl px-4 lg:px-6 grid grid-cols-[auto_1fr_auto] items-center">
-        {/* Logo - Opera-Style Bold Presence */}
-        <Link href="/" className="logo-wrapper" aria-label="OperAxis Home">
-          <img
-            src="/operaxis-logo.png"
-            alt="OperAxis"
-            width="120"
-            height="80"
-            className="brand-logo"
-          />
-        </Link>
+      <div className="mx-auto max-w-7xl">
+        <div className="flex items-center justify-between h-20 px-6 lg:px-8">
+          {/* Logo */}
+          <Link href="/" className="flex-shrink-0 transition-transform hover:scale-105 duration-300" aria-label="OperAxis Home">
+            <img
+              src="/operaxis-logo.png"
+              alt="OperAxis"
+              width="24"
+              height="16"
+              className="h-auto w-24"
+            />
+          </Link>
 
-        {/* Nav (centered) */}
-        <nav className="justify-self-center hidden lg:flex items-center gap-8 text-[15px] font-medium">
-          <Link href="/employers" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
-            <span className="relative z-10">For Employers</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-          <Link href="/candidates" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
-            <span className="relative z-10">For Candidates</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-          <Link href="/services" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
-            <span className="relative z-10">Services</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-          <Link href="/career-catalyst-ai" className="text-primary hover:text-primary/80">
-            CareerCatalyst AI
-          </Link>
-          <Link href="/jobs" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
-            <span className="relative z-10">Jobs</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-          <Link href="/about" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
-            <span className="relative z-10">About</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-          <Link href="/contact" className="relative text-slate-700 transition-all duration-300 hover:text-primary hover:scale-105 hover:-translate-y-0.5 group">
-            <span className="relative z-10">Contact</span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-        </nav>
-
-        {/* CTAs (right) */}
-        <div className="justify-self-end flex items-center gap-3">
-          <Link
-            href="/contact"
-            className="hidden sm:inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:border-slate-400"
-          >
-            Book Strategy Call
-          </Link>
-          <Link
-            href="/career-advisory"
-            className="inline-flex items-center rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white hover:opacity-95"
-          >
-            Career Advisory
-          </Link>
-          {/* Mobile toggle */}
-          <button
-            className="inline-flex lg:hidden items-center justify-center rounded-md p-2 text-slate-700 hover:bg-slate-100"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle menu"
-          >
-            <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white pb-4">
-          <nav className="px-4 py-3 flex flex-col gap-2 text-slate-700">
-            <Link href="/employers" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-1">
+            <Link
+              href="/employers"
+              className={clsx(
+                "relative px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg group",
+                isActive('/employers')
+                  ? "text-primary bg-primary/5"
+                  : "text-slate-700 hover:text-primary hover:bg-slate-50"
+              )}
+            >
               For Employers
+              <span className={clsx(
+                "absolute bottom-0 left-4 right-4 h-0.5 bg-primary transition-all duration-300",
+                isActive('/employers') ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              )} />
             </Link>
-            <Link href="/candidates" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
+
+            <Link
+              href="/candidates"
+              className={clsx(
+                "relative px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg group",
+                isActive('/candidates')
+                  ? "text-primary bg-primary/5"
+                  : "text-slate-700 hover:text-primary hover:bg-slate-50"
+              )}
+            >
               For Candidates
+              <span className={clsx(
+                "absolute bottom-0 left-4 right-4 h-0.5 bg-primary transition-all duration-300",
+                isActive('/candidates') ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              )} />
             </Link>
-            <Link href="/services" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
+
+            <Link
+              href="/services"
+              className={clsx(
+                "relative px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg group",
+                isActive('/services')
+                  ? "text-primary bg-primary/5"
+                  : "text-slate-700 hover:text-primary hover:bg-slate-50"
+              )}
+            >
               Services
+              <span className={clsx(
+                "absolute bottom-0 left-4 right-4 h-0.5 bg-primary transition-all duration-300",
+                isActive('/services') ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              )} />
             </Link>
-            <Link href="/career-catalyst-ai" onClick={() => setMobileOpen(false)} className="text-primary py-2 px-3">
+
+            <Link
+              href="/career-catalyst-ai"
+              className={clsx(
+                "relative px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg group inline-flex items-center gap-1.5",
+                isActive('/career-catalyst-ai')
+                  ? "text-primary bg-gradient-to-r from-primary/10 to-purple-500/10"
+                  : "text-primary hover:bg-gradient-to-r hover:from-primary/5 hover:to-purple-500/5"
+              )}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
               CareerCatalyst AI
+              <span className={clsx(
+                "absolute bottom-0 left-4 right-4 h-0.5 bg-gradient-to-r from-primary to-purple-500 transition-all duration-300",
+                isActive('/career-catalyst-ai') ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              )} />
             </Link>
-            <Link href="/jobs" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
+
+            <Link
+              href="/jobs"
+              className={clsx(
+                "relative px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg group",
+                isActive('/jobs')
+                  ? "text-primary bg-primary/5"
+                  : "text-slate-700 hover:text-primary hover:bg-slate-50"
+              )}
+            >
               Jobs
+              <span className={clsx(
+                "absolute bottom-0 left-4 right-4 h-0.5 bg-primary transition-all duration-300",
+                isActive('/jobs') ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              )} />
             </Link>
-            <Link href="/about" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
+
+            <Link
+              href="/about"
+              className={clsx(
+                "relative px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg group",
+                isActive('/about')
+                  ? "text-primary bg-primary/5"
+                  : "text-slate-700 hover:text-primary hover:bg-slate-50"
+              )}
+            >
               About
+              <span className={clsx(
+                "absolute bottom-0 left-4 right-4 h-0.5 bg-primary transition-all duration-300",
+                isActive('/about') ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              )} />
             </Link>
-            <Link href="/contact" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-300">
+
+            <Link
+              href="/contact"
+              className={clsx(
+                "relative px-4 py-2 text-sm font-medium transition-all duration-200 rounded-lg group",
+                isActive('/contact')
+                  ? "text-primary bg-primary/5"
+                  : "text-slate-700 hover:text-primary hover:bg-slate-50"
+              )}
+            >
               Contact
+              <span className={clsx(
+                "absolute bottom-0 left-4 right-4 h-0.5 bg-primary transition-all duration-300",
+                isActive('/contact') ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              )} />
             </Link>
           </nav>
+
+          {/* CTA Buttons */}
+          <div className="flex items-center gap-3">
+            <Link
+              href="/contact"
+              className="hidden md:inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-slate-300 hover:bg-slate-50 transition-all duration-200 shadow-sm hover:shadow"
+            >
+              Book Strategy Call
+            </Link>
+
+            <Link
+              href="/career-advisory"
+              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary to-primary/90 rounded-lg hover:from-primary/90 hover:to-primary hover:shadow-lg hover:shadow-primary/25 transition-all duration-200"
+            >
+              <Sparkles className="w-4 h-4" />
+              Career Advisory
+            </Link>
+
+            {/* Mobile Menu Button */}
+            <button
+              className="inline-flex lg:hidden items-center justify-center w-10 h-10 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
-      )}
+
+        {/* Mobile Navigation */}
+        {mobileOpen && (
+          <div className="lg:hidden border-t border-slate-200/60 bg-white">
+            <nav className="px-4 py-6 flex flex-col gap-1">
+              <Link
+                href="/employers"
+                onClick={() => setMobileOpen(false)}
+                className={clsx(
+                  "px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200",
+                  isActive('/employers')
+                    ? "text-primary bg-primary/5"
+                    : "text-slate-700 hover:text-primary hover:bg-slate-50"
+                )}
+              >
+                For Employers
+              </Link>
+
+              <Link
+                href="/candidates"
+                onClick={() => setMobileOpen(false)}
+                className={clsx(
+                  "px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200",
+                  isActive('/candidates')
+                    ? "text-primary bg-primary/5"
+                    : "text-slate-700 hover:text-primary hover:bg-slate-50"
+                )}
+              >
+                For Candidates
+              </Link>
+
+              <Link
+                href="/services"
+                onClick={() => setMobileOpen(false)}
+                className={clsx(
+                  "px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200",
+                  isActive('/services')
+                    ? "text-primary bg-primary/5"
+                    : "text-slate-700 hover:text-primary hover:bg-slate-50"
+                )}
+              >
+                Services
+              </Link>
+
+              <Link
+                href="/career-catalyst-ai"
+                onClick={() => setMobileOpen(false)}
+                className={clsx(
+                  "px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 inline-flex items-center gap-2",
+                  isActive('/career-catalyst-ai')
+                    ? "text-primary bg-gradient-to-r from-primary/10 to-purple-500/10"
+                    : "text-primary hover:bg-gradient-to-r hover:from-primary/5 hover:to-purple-500/5"
+                )}
+              >
+                <Sparkles className="w-4 h-4" />
+                CareerCatalyst AI
+              </Link>
+
+              <Link
+                href="/jobs"
+                onClick={() => setMobileOpen(false)}
+                className={clsx(
+                  "px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200",
+                  isActive('/jobs')
+                    ? "text-primary bg-primary/5"
+                    : "text-slate-700 hover:text-primary hover:bg-slate-50"
+                )}
+              >
+                Jobs
+              </Link>
+
+              <Link
+                href="/about"
+                onClick={() => setMobileOpen(false)}
+                className={clsx(
+                  "px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200",
+                  isActive('/about')
+                    ? "text-primary bg-primary/5"
+                    : "text-slate-700 hover:text-primary hover:bg-slate-50"
+                )}
+              >
+                About
+              </Link>
+
+              <Link
+                href="/contact"
+                onClick={() => setMobileOpen(false)}
+                className={clsx(
+                  "px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200",
+                  isActive('/contact')
+                    ? "text-primary bg-primary/5"
+                    : "text-slate-700 hover:text-primary hover:bg-slate-50"
+                )}
+              >
+                Contact
+              </Link>
+
+              {/* Mobile CTA Buttons */}
+              <div className="mt-4 pt-4 border-t border-slate-200/60 flex flex-col gap-3">
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
+                >
+                  Book Strategy Call
+                </Link>
+
+                <Link
+                  href="/career-advisory"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary to-primary/90 rounded-lg hover:from-primary/90 hover:to-primary transition-all duration-200"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Career Advisory
+                </Link>
+              </div>
+            </nav>
+          </div>
+        )}
+      </div>
     </header>
   );
 }
