@@ -34,7 +34,9 @@ export default function Footer() {
               <img
                 src="/operaxis-logo.png"
                 alt="OperAxis"
-                className="h-24 w-auto brightness-0 invert cursor-pointer"
+                width="48"
+                height="32"
+                className="h-auto w-48 brightness-0 invert cursor-pointer"
               />
             </Link>
             <p className="text-white mb-4 mt-2">

@@ -34,9 +34,9 @@ export default function Header() {
             <img
               src="/operaxis-logo.png"
               alt="OperAxis"
-              width="24"
-              height="16"
-              className="h-auto w-24"
+              width="48"
+              height="32"
+              className="h-auto w-48"
             />
           </Link>
 
@@ -159,15 +159,8 @@ export default function Header() {
           {/* CTA Buttons */}
           <div className="flex items-center gap-3">
             <Link
-              href="/contact"
-              className="hidden md:inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-slate-300 hover:bg-slate-50 transition-all duration-200 shadow-sm hover:shadow"
-            >
-              Book Strategy Call
-            </Link>
-
-            <Link
               href="/career-advisory"
-              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary to-primary/90 rounded-lg hover:from-primary/90 hover:to-primary hover:shadow-lg hover:shadow-primary/25 transition-all duration-200"
+              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/25 transition-all duration-200"
             >
               <Sparkles className="w-4 h-4" />
               Career Advisory
@@ -289,19 +282,11 @@ export default function Header() {
               </Link>
 
               {/* Mobile CTA Buttons */}
-              <div className="mt-4 pt-4 border-t border-slate-200/60 flex flex-col gap-3">
-                <Link
-                  href="/contact"
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
-                >
-                  Book Strategy Call
-                </Link>
-
+              <div className="mt-4 pt-4 border-t border-slate-200/60">
                 <Link
                   href="/career-advisory"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary to-primary/90 rounded-lg hover:from-primary/90 hover:to-primary transition-all duration-200"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary/90 transition-all duration-200 w-full"
                 >
                   <Sparkles className="w-4 h-4" />
                   Career Advisory
