@@ -574,21 +574,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // CSRF Token endpoint
   app.get("/api/csrf-token", (req: any, res: any) => {
-    // Check if CSRF token already exists in cookie
-    let token = req.cookies?.csrf_token;
-    
-    // Generate new token if none exists
-    if (!token) {
-      token = generateCSRFToken();
-      res.cookie('csrf_token', token, {
-        httpOnly: false,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    try {
+      // Check if CSRF token already exists in cookie
+      let token = req.cookies?.csrf_token;
+
+      // Generate new token if none exists
+      if (!token) {
+        token = generateCSRFToken();
+        res.cookie('csrf_token', token, {
+          httpOnly: false,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: process.env.NODE_ENV === 'production' ? 'lax' : 'strict',
+          maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        });
+      }
+
+      res.json({ token });
+    } catch (error) {
+      console.error('CSRF token generation error:', error);
+      res.status(500).json({
+        message: 'Failed to generate CSRF token',
+        error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
-    
-    res.json({ token });
   });
 
   // Admin Authentication Routes (login doesn't need CSRF validation)
@@ -5198,6 +5206,15 @@ function convertStructuredToText(data: any): string {
       environment: process.env.NODE_ENV || "development"
     });
   });
+
+  // Only create HTTP server in non-serverless environments
+  // Serverless functions (Vercel) don't need this
+  const isServerless = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME;
+
+  if (isServerless) {
+    // Return a dummy server object for serverless environments
+    return null as any;
+  }
 
   const httpServer = createServer(app);
   return httpServer;

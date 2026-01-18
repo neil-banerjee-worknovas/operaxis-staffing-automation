@@ -11,6 +11,7 @@ import cors from "cors";
 import path from "path";
 import pinoHttp from "pino-http";
 import { registerRoutes } from "../server/routes";
+import { initializeProductionDatabase } from "../server/initProduction";
 
 const app = express();
 
@@ -52,23 +53,38 @@ app.use(express.static(path.join(process.cwd(), 'dist/public')));
 let routesRegistered = false;
 
 export default async function handler(req: any, res: any) {
-  // Register routes only once
-  if (!routesRegistered) {
-    await registerRoutes(app);
+  try {
+    // Register routes only once
+    if (!routesRegistered) {
+      console.log("[Serverless] Initializing routes and database...");
 
-    // Sentry error handler
-    Sentry.setupExpressErrorHandler(app);
+      // Initialize production database first
+      await initializeProductionDatabase();
+      console.log("[Serverless] Database initialized");
 
-    // Custom error handler
-    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-      const status = err.status || err.statusCode || 500;
-      const message = err.message || "Internal Server Error";
-      res.status(status).json({ message });
-    });
+      // Then register routes
+      await registerRoutes(app);
+      console.log("[Serverless] Routes registered");
 
-    routesRegistered = true;
+      // Sentry error handler
+      Sentry.setupExpressErrorHandler(app);
+
+      // Custom error handler
+      app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+        console.error("[Serverless] Error handler:", err);
+        const status = err.status || err.statusCode || 500;
+        const message = err.message || "Internal Server Error";
+        res.status(status).json({ message });
+      });
+
+      routesRegistered = true;
+      console.log("[Serverless] Initialization complete");
+    }
+
+    // Handle the request with Express
+    return app(req, res);
+  } catch (error) {
+    console.error("[Serverless] Handler error:", error);
+    throw error;
   }
-
-  // Handle the request with Express
-  return app(req, res);
 }
