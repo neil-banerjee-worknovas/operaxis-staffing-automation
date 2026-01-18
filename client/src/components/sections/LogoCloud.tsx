@@ -13,35 +13,35 @@ export default function LogoCloud() {
   });
 
   const fallbackLogos = [
-    { id: '1', name: 'FDA', logo: '/logos/fda.png' },
-    { id: '2', name: 'Centene', logo: '/logos/centene.png' },
-    { id: '3', name: 'AT&T', logo: '/logos/att.png' },
-    { id: '4', name: 'United Airlines', logo: '/logos/united.png' },
-    { id: '5', name: 'JB Hunt', logo: '/logos/jbhunt.png' },
-    { id: '6', name: 'Mizuho', logo: '/logos/mizuho.png' },
-    { id: '7', name: 'IBM', logo: '/logos/ibm.png' },
-    { id: '8', name: 'Microsoft', logo: '/logos/microsoft.png' },
-    { id: '9', name: 'Oracle', logo: '/logos/oracle-new.png' },
-    { id: '10', name: 'Dell', logo: '/logos/dell.png' },
-    { id: '11', name: 'Henkel', logo: '/logos/henkel-new.png' },
-    { id: '12', name: 'NTT Data', logo: '/logos/nttdata.png' },
-    { id: '13', name: 'Infovision', logo: '/logos/infovision.png' },
-    { id: '14', name: 'Infogain', logo: '/logos/infogain.png' },
-    { id: '15', name: 'Alignment Healthcare', logo: '/logos/alignment-healthcare.png' },
-    { id: '16', name: 'Be The Match', logo: '/logos/bethematch.png' },
-    { id: '17', name: 'GDH', logo: '/logos/gdh.png' },
-    { id: '18', name: 'ESP IT', logo: '/logos/esp-it.png' },
-    { id: '19', name: 'Southwest Airlines', logo: '/logos/southwest.svg' },
-    { id: '20', name: 'Delta Airlines', logo: '/logos/delta.png' },
-    { id: '21', name: 'US Bank', logo: '/logos/usbank.svg' },
-    { id: '22', name: 'Yokohama Financial Group', logo: '/logos/yokohama.svg' },
-    { id: '23', name: 'Hiscox', logo: '/logos/hiscox.png' },
-    { id: '24', name: 'AbbVie', logo: '/logos/abbvie.png' },
-    { id: '25', name: 'Pfizer', logo: '/logos/pfizer.png' },
-    { id: '26', name: 'AstraZeneca', logo: '/logos/astrazeneca.png' },
-    { id: '27', name: 'Amgen', logo: '/logos/amgen.png' },
-    { id: '28', name: 'CVS Health', logo: '/logos/cvs-health.png' },
-    { id: '29', name: 'Johnson & Johnson', logo: '/logos/johnson-and-johnson.png' },
+    { id: '1', name: 'Microsoft', logo: '/logos/microsoft.png' },
+    { id: '2', name: 'Oracle', logo: '/logos/oracle-new.png' },
+    { id: '3', name: 'Pfizer', logo: '/logos/pfizer.png' },
+    { id: '4', name: 'IBM', logo: '/logos/ibm.png' },
+    { id: '5', name: 'Johnson & Johnson', logo: '/logos/johnson-and-johnson.png' },
+    { id: '6', name: 'Dell', logo: '/logos/dell.png' },
+    { id: '7', name: 'AT&T', logo: '/logos/att.png' },
+    { id: '8', name: 'AbbVie', logo: '/logos/abbvie.png' },
+    { id: '9', name: 'United Airlines', logo: '/logos/united.png' },
+    { id: '10', name: 'CVS Health', logo: '/logos/cvs-health.png' },
+    { id: '11', name: 'Mizuho', logo: '/logos/mizuho.png' },
+    { id: '12', name: 'AstraZeneca', logo: '/logos/astrazeneca.png' },
+    { id: '13', name: 'FDA', logo: '/logos/fda.png' },
+    { id: '14', name: 'Amgen', logo: '/logos/amgen.png' },
+    { id: '15', name: 'Southwest Airlines', logo: '/logos/southwest.svg' },
+    { id: '16', name: 'Henkel', logo: '/logos/henkel-new.png' },
+    { id: '17', name: 'Centene', logo: '/logos/centene.png' },
+    { id: '18', name: 'Delta Airlines', logo: '/logos/delta.png' },
+    { id: '19', name: 'NTT Data', logo: '/logos/nttdata.png' },
+    { id: '20', name: 'US Bank', logo: '/logos/usbank.svg' },
+    { id: '21', name: 'JB Hunt', logo: '/logos/jbhunt.png' },
+    { id: '22', name: 'Infovision', logo: '/logos/infovision.png' },
+    { id: '23', name: 'Yokohama Financial Group', logo: '/logos/yokohama.svg' },
+    { id: '24', name: 'Infogain', logo: '/logos/infogain.png' },
+    { id: '25', name: 'Hiscox', logo: '/logos/hiscox.png' },
+    { id: '26', name: 'Alignment Healthcare', logo: '/logos/alignment-healthcare.png' },
+    { id: '27', name: 'GDH', logo: '/logos/gdh.png' },
+    { id: '28', name: 'Be The Match', logo: '/logos/bethematch.png' },
+    { id: '29', name: 'ESP IT', logo: '/logos/esp-it.png' },
   ];
 
   const displayLogos = logos.length > 0 ? logos : fallbackLogos;
@@ -62,10 +62,10 @@ export default function LogoCloud() {
         
         {/* Sliding Logo Container */}
         <div className="relative">
-          <motion.div 
+          <motion.div
             className="flex items-center gap-12"
             animate={{
-              x: [0, -(176 * displayLogos.length)] // Move exactly one full set width for seamless loop
+              x: [0, -(208 * displayLogos.length)] // Move exactly one full set width for seamless loop (w-40 = 160px + 48px gap)
             }}
             transition={{
               x: {
@@ -78,18 +78,18 @@ export default function LogoCloud() {
           >
             {/* First set of logos */}
             {displayLogos.map((logo) => (
-              <div 
+              <div
                 key={`first-${logo.id}`}
-                className="h-16 w-32 flex items-center justify-center flex-shrink-0"
+                className="h-16 w-40 flex items-center justify-center flex-shrink-0"
                 data-testid={`client-logo-${logo.id}`}
               >
                 {logo.logo ? (
-                  <img 
-                    src={logo.logo} 
+                  <img
+                    src={logo.logo}
                     alt={`${logo.name} logo`}
-                    width="128"
-                    height="48"
-                    className="max-h-12 max-w-full object-contain"
+                    width="160"
+                    height="64"
+                    className="max-h-14 max-w-full object-contain grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
                   />
                 ) : (
                   <span className="text-sm font-semibold text-ink whitespace-nowrap">
@@ -101,17 +101,17 @@ export default function LogoCloud() {
             
             {/* Duplicate set for seamless loop */}
             {displayLogos.map((logo) => (
-              <div 
+              <div
                 key={`second-${logo.id}`}
-                className="h-16 w-32 flex items-center justify-center flex-shrink-0"
+                className="h-16 w-40 flex items-center justify-center flex-shrink-0"
               >
                 {logo.logo ? (
-                  <img 
-                    src={logo.logo} 
+                  <img
+                    src={logo.logo}
                     alt={`${logo.name} logo`}
-                    width="128"
-                    height="48"
-                    className="max-h-12 max-w-full object-contain"
+                    width="160"
+                    height="64"
+                    className="max-h-14 max-w-full object-contain grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
                   />
                 ) : (
                   <span className="text-sm font-semibold text-ink whitespace-nowrap">
