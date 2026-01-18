@@ -3375,13 +3375,19 @@ function convertStructuredToText(data: any): string {
     try {
       const { category, type, experience, remote } = req.query;
       const filters: any = {};
-      
+
       if (category) filters.category = category as string;
       if (type) filters.type = type as string;
       if (experience) filters.experience = experience as string;
       if (remote !== undefined) filters.remote = remote === 'true';
-      
-      const jobs = await storage.getJobs(Object.keys(filters).length > 0 ? filters : undefined);
+
+      // Use cache for job listings
+      const { getCachedJobs } = await import('./cache');
+      const jobs = await getCachedJobs(
+        Object.keys(filters).length > 0 ? filters : {},
+        () => storage.getJobs(Object.keys(filters).length > 0 ? filters : undefined)
+      );
+
       res.json(jobs);
     } catch (error: any) {
       console.error("Error fetching jobs:", error);
@@ -3393,12 +3399,15 @@ function convertStructuredToText(data: any): string {
   app.get("/api/jobs/:id", async (req, res) => {
     try {
       const { id } = req.params;
-      const job = await storage.getJobById(id);
-      
+
+      // Use cache for single job
+      const { getCachedJob } = await import('./cache');
+      const job = await getCachedJob(id, () => storage.getJobById(id));
+
       if (!job) {
         return res.status(404).json({ message: "Job not found" });
       }
-      
+
       res.json(job);
     } catch (error: any) {
       console.error("Error fetching job:", error);
@@ -3550,6 +3559,11 @@ function convertStructuredToText(data: any): string {
     try {
       const jobData = req.body;
       const job = await storage.createJob(jobData);
+
+      // Invalidate jobs cache
+      const { invalidateJobsCache } = await import('./cache');
+      await invalidateJobsCache();
+
       res.json(job);
     } catch (error: any) {
       console.error("Error creating job:", error);
@@ -3562,12 +3576,16 @@ function convertStructuredToText(data: any): string {
     try {
       const { id } = req.params;
       const updates = req.body;
-      
+
       const job = await storage.updateJob(id, updates);
       if (!job) {
         return res.status(404).json({ message: "Job not found" });
       }
-      
+
+      // Invalidate cache for this specific job and all job listings
+      const { invalidateJobCache } = await import('./cache');
+      await invalidateJobCache(id);
+
       res.json(job);
     } catch (error: any) {
       console.error("Error updating job:", error);
@@ -4823,16 +4841,20 @@ function convertStructuredToText(data: any): string {
   app.get("/api/v1/mobile/jobs", optionalMobileAuth, async (req, res) => {
     try {
       const { category, type, experience, remote, page = '1', limit = '20' } = req.query;
-      
+
       const pageNum = Math.max(1, parseInt(page as string));
       const limitNum = Math.min(50, Math.max(1, parseInt(limit as string)));
 
-      const jobs = await storage.getJobs({
+      const filters = {
         category: category as string,
         type: type as string,
         experience: experience as string,
         remote: remote === 'true'
-      });
+      };
+
+      // Use cache for mobile job listings
+      const { getCachedJobs } = await import('./cache');
+      const jobs = await getCachedJobs(filters, () => storage.getJobs(filters));
 
       // Manual pagination
       const start = (pageNum - 1) * limitNum;
@@ -4873,7 +4895,10 @@ function convertStructuredToText(data: any): string {
   app.get("/api/v1/mobile/jobs/:id", optionalMobileAuth, async (req, res) => {
     try {
       const { id } = req.params;
-      const job = await storage.getJobById(id);
+
+      // Use cache for mobile single job
+      const { getCachedJob } = await import('./cache');
+      const job = await getCachedJob(id, () => storage.getJobById(id));
 
       if (!job) {
         return res.status(404).json({
