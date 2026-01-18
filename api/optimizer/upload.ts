@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 // Import the bundled Express app
-const handler = require('./index.cjs');
+const handler = require('../index.cjs');
 
 // Disable Vercel's body parser to let Express/multer handle file uploads
 export const config = {
@@ -10,8 +10,7 @@ export const config = {
   },
 };
 
-export default async function catchAllHandler(req: VercelRequest, res: VercelResponse) {
-  // Forward all /api/* requests to the Express app
-  // This handles routes like /api/optimizer/*, /api/contact, /api/job-applications, etc.
+export default async function uploadHandler(req: VercelRequest, res: VercelResponse) {
+  // Forward to Express app
   return handler(req, res);
 }
