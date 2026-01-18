@@ -66,6 +66,16 @@ export function AdminAuthProvider({ children }: AdminAuthProviderProps) {
 
   useEffect(() => {
     const initAuth = async () => {
+      // Only check auth if we're on an admin route
+      const isAdminRoute = window.location.pathname.startsWith('/admin');
+
+      if (!isAdminRoute) {
+        // Not on an admin route, skip auth check
+        setIsLoading(false);
+        setIsAuthenticated(false);
+        return;
+      }
+
       setIsLoading(true);
       await checkAuth();
       setIsLoading(false);

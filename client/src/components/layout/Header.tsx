@@ -99,7 +99,6 @@ export default function Header() {
                   : "text-primary hover:bg-gradient-to-r hover:from-primary/5 hover:to-purple-500/5"
               )}
             >
-              <Sparkles className="w-3.5 h-3.5" />
               CareerCatalyst AI
               <span className={clsx(
                 "absolute bottom-0 left-4 right-4 h-0.5 bg-gradient-to-r from-primary to-purple-500 transition-all duration-300",
@@ -237,7 +236,6 @@ export default function Header() {
                     : "text-primary hover:bg-gradient-to-r hover:from-primary/5 hover:to-purple-500/5"
                 )}
               >
-                <Sparkles className="w-4 h-4" />
                 CareerCatalyst AI
               </Link>
 
