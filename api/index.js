@@ -13,14 +13,14 @@ if (process.env.SENTRY_DSN) {
   });
 }
 
-import express, { type Request, Response, NextFunction } from "express";
+import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { registerRoutes } from "../server/routes";
 import { initializeProductionDatabase } from "../server/initProduction";
 
-let app: express.Express | null = null;
-let initializationPromise: Promise<void> | null = null;
+let app = null;
+let initializationPromise = null;
 
 async function initializeApp() {
   if (app) {
@@ -29,7 +29,7 @@ async function initializeApp() {
 
   if (initializationPromise) {
     await initializationPromise;
-    return app!;
+    return app;
   }
 
   initializationPromise = (async () => {
@@ -62,7 +62,7 @@ async function initializeApp() {
     Sentry.setupExpressErrorHandler(newApp);
 
     // Custom error handler
-    newApp.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+    newApp.use((err, _req, res, _next) => {
       console.error("[Serverless] Error:", err);
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
@@ -74,14 +74,14 @@ async function initializeApp() {
   })();
 
   await initializationPromise;
-  return app!;
+  return app;
 }
 
-export default async function handler(req: any, res: any) {
+export default async function handler(req, res) {
   try {
     const expressApp = await initializeApp();
     expressApp(req, res);
-  } catch (error: any) {
+  } catch (error) {
     console.error("[Serverless] Handler error:", error);
     res.status(500).json({
       message: "Server initialization failed",
