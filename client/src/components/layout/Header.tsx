@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import clsx from "clsx";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 export default function Header() {
   const [location] = useLocation();
@@ -162,7 +162,6 @@ export default function Header() {
               href="/career-advisory"
               className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/25 transition-all duration-200"
             >
-              <Sparkles className="w-4 h-4" />
               Career Advisory
             </Link>
 
@@ -288,7 +287,6 @@ export default function Header() {
                   onClick={() => setMobileOpen(false)}
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary/90 transition-all duration-200 w-full"
                 >
-                  <Sparkles className="w-4 h-4" />
                   Career Advisory
                 </Link>
               </div>

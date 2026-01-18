@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Linkedin, Twitter, Facebook, Youtube, Instagram } from "lucide-react";
+import { Linkedin, Twitter, Facebook, Instagram } from "lucide-react";
 import { FaReddit } from "react-icons/fa";
 
 export default function Footer() {
@@ -59,23 +59,15 @@ export default function Footer() {
               >
                 <Twitter className="w-5 h-5" />
               </a>
-              <a 
-                href="https://www.facebook.com/people/OperAxis/61581180674720/" 
-                className="text-white hover:text-brand-600 transition-colors" 
+              <a
+                href="https://www.facebook.com/people/OperAxis/61581180674720/"
+                className="text-white hover:text-brand-600 transition-colors"
                 aria-label="Facebook"
                 data-testid="footer-facebook"
               >
                 <Facebook className="w-5 h-5" />
               </a>
-              <a 
-                href="https://www.youtube.com/channel/UCqHuj98D37ChbD5C1rfbY8w" 
-                className="text-white hover:text-brand-600 transition-colors" 
-                aria-label="YouTube"
-                data-testid="footer-youtube"
-              >
-                <Youtube className="w-5 h-5" />
-              </a>
-              <a 
+              <a
                 href="https://www.reddit.com/r/CareerCatalystAI/" 
                 className="text-white hover:text-brand-600 transition-colors" 
                 aria-label="Reddit"
@@ -140,10 +132,10 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-white text-sm" data-testid="footer-copyright">
-            © 2024 OperAxis. All rights reserved.
+            © 2026 OperAxis. All rights reserved.
           </p>
           <p className="text-white text-sm mt-4 md:mt-0" data-testid="footer-locations">
-            United States of America • India • United Arab Emirates
+            United States of America • India
           </p>
         </div>
       </div>
