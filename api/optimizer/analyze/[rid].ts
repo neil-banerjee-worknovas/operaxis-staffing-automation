@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 // Import the bundled Express app
-const handler = require('../../index.cjs');
+const handler = require('../../_handler.cjs');
 
 // Disable Vercel's body parser to let Express handle request bodies
 export const config = {
