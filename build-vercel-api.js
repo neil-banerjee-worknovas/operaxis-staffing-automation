@@ -6,7 +6,7 @@ build({
   platform: 'node',
   target: 'node18',
   format: 'cjs',  // Changed to CommonJS
-  outfile: 'api/index.cjs',  // Changed extension
+  outfile: 'api/_lib/bundle.cjs',  // Output to _lib subdirectory
   external: [
     '@neondatabase/serverless',
     'ws',

@@ -1,2 +1,2 @@
 // ESM wrapper to load CommonJS bundle
-module.exports = require('./index.cjs');
+module.exports = require('./_lib/bundle.cjs');
