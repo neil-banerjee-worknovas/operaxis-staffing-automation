@@ -1,7 +1,7 @@
 import { build } from 'esbuild';
 
 build({
-  entryPoints: ['api/vercel-entry.ts'],
+  entryPoints: ['server/vercel-entry.ts'],
   bundle: true,
   platform: 'node',
   target: 'node18',

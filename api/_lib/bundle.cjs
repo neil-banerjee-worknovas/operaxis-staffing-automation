@@ -347451,7 +347451,7 @@ var init_mobileAuth = __esm({
   }
 });
 
-// api/vercel-entry.ts
+// server/vercel-entry.ts
 var vercel_entry_exports = {};
 __export(vercel_entry_exports, {
   default: () => handler
@@ -356982,7 +356982,7 @@ data: {"completed": true}
   return httpServer;
 }
 
-// api/vercel-entry.ts
+// server/vercel-entry.ts
 import_serverless4.neonConfig.webSocketConstructor = void 0;
 var app = null;
 var pool2 = null;
