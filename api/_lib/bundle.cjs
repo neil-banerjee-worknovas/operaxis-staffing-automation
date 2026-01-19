@@ -45460,395 +45460,6 @@ var init_schema2 = __esm({
   }
 });
 
-// node_modules/node-gyp-build/node-gyp-build.js
-var require_node_gyp_build = __commonJS({
-  "node_modules/node-gyp-build/node-gyp-build.js"(exports2, module2) {
-    var fs3 = require("fs");
-    var path3 = require("path");
-    var os = require("os");
-    var runtimeRequire = typeof __webpack_require__ === "function" ? __non_webpack_require__ : require;
-    var vars = process.config && process.config.variables || {};
-    var prebuildsOnly = !!process.env.PREBUILDS_ONLY;
-    var abi = process.versions.modules;
-    var runtime = isElectron() ? "electron" : isNwjs() ? "node-webkit" : "node";
-    var arch = process.env.npm_config_arch || os.arch();
-    var platform = process.env.npm_config_platform || os.platform();
-    var libc = process.env.LIBC || (isAlpine(platform) ? "musl" : "glibc");
-    var armv = process.env.ARM_VERSION || (arch === "arm64" ? "8" : vars.arm_version) || "";
-    var uv = (process.versions.uv || "").split(".")[0];
-    module2.exports = load;
-    function load(dir) {
-      return runtimeRequire(load.resolve(dir));
-    }
-    load.resolve = load.path = function(dir) {
-      dir = path3.resolve(dir || ".");
-      try {
-        var name = runtimeRequire(path3.join(dir, "package.json")).name.toUpperCase().replace(/-/g, "_");
-        if (process.env[name + "_PREBUILD"]) dir = process.env[name + "_PREBUILD"];
-      } catch (err) {
-      }
-      if (!prebuildsOnly) {
-        var release = getFirst(path3.join(dir, "build/Release"), matchBuild);
-        if (release) return release;
-        var debug = getFirst(path3.join(dir, "build/Debug"), matchBuild);
-        if (debug) return debug;
-      }
-      var prebuild = resolve(dir);
-      if (prebuild) return prebuild;
-      var nearby = resolve(path3.dirname(process.execPath));
-      if (nearby) return nearby;
-      var target = [
-        "platform=" + platform,
-        "arch=" + arch,
-        "runtime=" + runtime,
-        "abi=" + abi,
-        "uv=" + uv,
-        armv ? "armv=" + armv : "",
-        "libc=" + libc,
-        "node=" + process.versions.node,
-        process.versions.electron ? "electron=" + process.versions.electron : "",
-        typeof __webpack_require__ === "function" ? "webpack=true" : ""
-        // eslint-disable-line
-      ].filter(Boolean).join(" ");
-      throw new Error("No native build was found for " + target + "\n    loaded from: " + dir + "\n");
-      function resolve(dir2) {
-        var tuples = readdirSync(path3.join(dir2, "prebuilds")).map(parseTuple);
-        var tuple = tuples.filter(matchTuple(platform, arch)).sort(compareTuples)[0];
-        if (!tuple) return;
-        var prebuilds = path3.join(dir2, "prebuilds", tuple.name);
-        var parsed = readdirSync(prebuilds).map(parseTags);
-        var candidates = parsed.filter(matchTags(runtime, abi));
-        var winner = candidates.sort(compareTags(runtime))[0];
-        if (winner) return path3.join(prebuilds, winner.file);
-      }
-    };
-    function readdirSync(dir) {
-      try {
-        return fs3.readdirSync(dir);
-      } catch (err) {
-        return [];
-      }
-    }
-    function getFirst(dir, filter2) {
-      var files = readdirSync(dir).filter(filter2);
-      return files[0] && path3.join(dir, files[0]);
-    }
-    function matchBuild(name) {
-      return /\.node$/.test(name);
-    }
-    function parseTuple(name) {
-      var arr = name.split("-");
-      if (arr.length !== 2) return;
-      var platform2 = arr[0];
-      var architectures = arr[1].split("+");
-      if (!platform2) return;
-      if (!architectures.length) return;
-      if (!architectures.every(Boolean)) return;
-      return { name, platform: platform2, architectures };
-    }
-    function matchTuple(platform2, arch2) {
-      return function(tuple) {
-        if (tuple == null) return false;
-        if (tuple.platform !== platform2) return false;
-        return tuple.architectures.includes(arch2);
-      };
-    }
-    function compareTuples(a, b) {
-      return a.architectures.length - b.architectures.length;
-    }
-    function parseTags(file) {
-      var arr = file.split(".");
-      var extension = arr.pop();
-      var tags = { file, specificity: 0 };
-      if (extension !== "node") return;
-      for (var i = 0; i < arr.length; i++) {
-        var tag = arr[i];
-        if (tag === "node" || tag === "electron" || tag === "node-webkit") {
-          tags.runtime = tag;
-        } else if (tag === "napi") {
-          tags.napi = true;
-        } else if (tag.slice(0, 3) === "abi") {
-          tags.abi = tag.slice(3);
-        } else if (tag.slice(0, 2) === "uv") {
-          tags.uv = tag.slice(2);
-        } else if (tag.slice(0, 4) === "armv") {
-          tags.armv = tag.slice(4);
-        } else if (tag === "glibc" || tag === "musl") {
-          tags.libc = tag;
-        } else {
-          continue;
-        }
-        tags.specificity++;
-      }
-      return tags;
-    }
-    function matchTags(runtime2, abi2) {
-      return function(tags) {
-        if (tags == null) return false;
-        if (tags.runtime && tags.runtime !== runtime2 && !runtimeAgnostic(tags)) return false;
-        if (tags.abi && tags.abi !== abi2 && !tags.napi) return false;
-        if (tags.uv && tags.uv !== uv) return false;
-        if (tags.armv && tags.armv !== armv) return false;
-        if (tags.libc && tags.libc !== libc) return false;
-        return true;
-      };
-    }
-    function runtimeAgnostic(tags) {
-      return tags.runtime === "node" && tags.napi;
-    }
-    function compareTags(runtime2) {
-      return function(a, b) {
-        if (a.runtime !== b.runtime) {
-          return a.runtime === runtime2 ? -1 : 1;
-        } else if (a.abi !== b.abi) {
-          return a.abi ? -1 : 1;
-        } else if (a.specificity !== b.specificity) {
-          return a.specificity > b.specificity ? -1 : 1;
-        } else {
-          return 0;
-        }
-      };
-    }
-    function isNwjs() {
-      return !!(process.versions && process.versions.nw);
-    }
-    function isElectron() {
-      if (process.versions && process.versions.electron) return true;
-      if (process.env.ELECTRON_RUN_AS_NODE) return true;
-      return typeof window !== "undefined" && window.process && window.process.type === "renderer";
-    }
-    function isAlpine(platform2) {
-      return platform2 === "linux" && fs3.existsSync("/etc/alpine-release");
-    }
-    load.parseTags = parseTags;
-    load.matchTags = matchTags;
-    load.compareTags = compareTags;
-    load.parseTuple = parseTuple;
-    load.matchTuple = matchTuple;
-    load.compareTuples = compareTuples;
-  }
-});
-
-// node_modules/node-gyp-build/index.js
-var require_node_gyp_build2 = __commonJS({
-  "node_modules/node-gyp-build/index.js"(exports2, module2) {
-    var runtimeRequire = typeof __webpack_require__ === "function" ? __non_webpack_require__ : require;
-    if (typeof runtimeRequire.addon === "function") {
-      module2.exports = runtimeRequire.addon.bind(runtimeRequire);
-    } else {
-      module2.exports = require_node_gyp_build();
-    }
-  }
-});
-
-// node_modules/bcrypt/promises.js
-var require_promises = __commonJS({
-  "node_modules/bcrypt/promises.js"(exports2, module2) {
-    var Promise2 = global.Promise;
-    function promise(fn, context, args) {
-      if (!Array.isArray(args)) {
-        args = Array.prototype.slice.call(args);
-      }
-      if (typeof fn !== "function") {
-        return Promise2.reject(new Error("fn must be a function"));
-      }
-      return new Promise2((resolve, reject3) => {
-        args.push((err, data) => {
-          if (err) {
-            reject3(err);
-          } else {
-            resolve(data);
-          }
-        });
-        fn.apply(context, args);
-      });
-    }
-    function reject2(err) {
-      return Promise2.reject(err);
-    }
-    function use(promise2) {
-      Promise2 = promise2;
-    }
-    module2.exports = {
-      promise,
-      reject: reject2,
-      use
-    };
-  }
-});
-
-// node_modules/bcrypt/bcrypt.js
-var require_bcrypt = __commonJS({
-  "node_modules/bcrypt/bcrypt.js"(exports2, module2) {
-    var path3 = require("path");
-    var bindings = require_node_gyp_build2()(path3.resolve(__dirname));
-    var crypto6 = require("crypto");
-    var promises = require_promises();
-    function genSaltSync(rounds, minor) {
-      if (!rounds) {
-        rounds = 10;
-      } else if (typeof rounds !== "number") {
-        throw new Error("rounds must be a number");
-      }
-      if (!minor) {
-        minor = "b";
-      } else if (minor !== "b" && minor !== "a") {
-        throw new Error('minor must be either "a" or "b"');
-      }
-      return bindings.gen_salt_sync(minor, rounds, crypto6.randomBytes(16));
-    }
-    function genSalt(rounds, minor, cb2) {
-      let error;
-      if (typeof arguments[0] === "function") {
-        cb2 = arguments[0];
-        rounds = 10;
-        minor = "b";
-      } else if (typeof arguments[1] === "function") {
-        cb2 = arguments[1];
-        minor = "b";
-      }
-      if (!cb2) {
-        return promises.promise(genSalt, this, [rounds, minor]);
-      }
-      if (!rounds) {
-        rounds = 10;
-      } else if (typeof rounds !== "number") {
-        error = new Error("rounds must be a number");
-        return process.nextTick(function() {
-          cb2(error);
-        });
-      }
-      if (!minor) {
-        minor = "b";
-      } else if (minor !== "b" && minor !== "a") {
-        error = new Error('minor must be either "a" or "b"');
-        return process.nextTick(function() {
-          cb2(error);
-        });
-      }
-      crypto6.randomBytes(16, function(error2, randomBytes) {
-        if (error2) {
-          cb2(error2);
-          return;
-        }
-        bindings.gen_salt(minor, rounds, randomBytes, cb2);
-      });
-    }
-    function hashSync(data, salt) {
-      if (data == null || salt == null) {
-        throw new Error("data and salt arguments required");
-      }
-      if (!(typeof data === "string" || data instanceof Buffer) || typeof salt !== "string" && typeof salt !== "number") {
-        throw new Error("data must be a string or Buffer and salt must either be a salt string or a number of rounds");
-      }
-      if (typeof salt === "number") {
-        salt = module2.exports.genSaltSync(salt);
-      }
-      return bindings.encrypt_sync(data, salt);
-    }
-    function hash(data, salt, cb2) {
-      let error;
-      if (typeof data === "function") {
-        error = new Error("data must be a string or Buffer and salt must either be a salt string or a number of rounds");
-        return process.nextTick(function() {
-          data(error);
-        });
-      }
-      if (typeof salt === "function") {
-        error = new Error("data must be a string or Buffer and salt must either be a salt string or a number of rounds");
-        return process.nextTick(function() {
-          salt(error);
-        });
-      }
-      if (cb2 && typeof cb2 !== "function") {
-        return promises.reject(new Error("cb must be a function or null to return a Promise"));
-      }
-      if (!cb2) {
-        return promises.promise(hash, this, [data, salt]);
-      }
-      if (data == null || salt == null) {
-        error = new Error("data and salt arguments required");
-        return process.nextTick(function() {
-          cb2(error);
-        });
-      }
-      if (!(typeof data === "string" || data instanceof Buffer) || typeof salt !== "string" && typeof salt !== "number") {
-        error = new Error("data must be a string or Buffer and salt must either be a salt string or a number of rounds");
-        return process.nextTick(function() {
-          cb2(error);
-        });
-      }
-      if (typeof salt === "number") {
-        return module2.exports.genSalt(salt, function(err, salt2) {
-          return bindings.encrypt(data, salt2, cb2);
-        });
-      }
-      return bindings.encrypt(data, salt, cb2);
-    }
-    function compareSync(data, hash2) {
-      if (data == null || hash2 == null) {
-        throw new Error("data and hash arguments required");
-      }
-      if (!(typeof data === "string" || data instanceof Buffer) || typeof hash2 !== "string") {
-        throw new Error("data must be a string or Buffer and hash must be a string");
-      }
-      return bindings.compare_sync(data, hash2);
-    }
-    function compare(data, hash2, cb2) {
-      let error;
-      if (typeof data === "function") {
-        error = new Error("data and hash arguments required");
-        return process.nextTick(function() {
-          data(error);
-        });
-      }
-      if (typeof hash2 === "function") {
-        error = new Error("data and hash arguments required");
-        return process.nextTick(function() {
-          hash2(error);
-        });
-      }
-      if (cb2 && typeof cb2 !== "function") {
-        return promises.reject(new Error("cb must be a function or null to return a Promise"));
-      }
-      if (!cb2) {
-        return promises.promise(compare, this, [data, hash2]);
-      }
-      if (data == null || hash2 == null) {
-        error = new Error("data and hash arguments required");
-        return process.nextTick(function() {
-          cb2(error);
-        });
-      }
-      if (!(typeof data === "string" || data instanceof Buffer) || typeof hash2 !== "string") {
-        error = new Error("data and hash must be strings");
-        return process.nextTick(function() {
-          cb2(error);
-        });
-      }
-      return bindings.compare(data, hash2, cb2);
-    }
-    function getRounds(hash2) {
-      if (hash2 == null) {
-        throw new Error("hash argument required");
-      }
-      if (typeof hash2 !== "string") {
-        throw new Error("hash must be a string");
-      }
-      return bindings.get_rounds(hash2);
-    }
-    module2.exports = {
-      genSaltSync,
-      genSalt,
-      hashSync,
-      hash,
-      compareSync,
-      compare,
-      getRounds
-    };
-  }
-});
-
 // node_modules/@otplib/plugin-crypto/index.js
 var require_plugin_crypto = __commonJS({
   "node_modules/@otplib/plugin-crypto/index.js"(exports2) {
@@ -314647,7 +314258,7 @@ var require_promise = __commonJS({
 });
 
 // node_modules/mammoth/lib/promises.js
-var require_promises2 = __commonJS({
+var require_promises = __commonJS({
   "node_modules/mammoth/lib/promises.js"(exports2) {
     var _3 = (init_index_all(), __toCommonJS(index_all_exports));
     var bluebird = require_promise()();
@@ -329220,7 +328831,7 @@ var require_xmldom = __commonJS({
 // node_modules/mammoth/lib/xml/reader.js
 var require_reader = __commonJS({
   "node_modules/mammoth/lib/xml/reader.js"(exports2) {
-    var promises = require_promises2();
+    var promises = require_promises();
     var _3 = (init_index_all(), __toCommonJS(index_all_exports));
     var xmldom = require_xmldom();
     var nodes = require_nodes();
@@ -331832,7 +331443,7 @@ var require_xml = __commonJS({
 var require_office_xml_reader = __commonJS({
   "node_modules/mammoth/lib/docx/office-xml-reader.js"(exports2) {
     var _3 = (init_index_all(), __toCommonJS(index_all_exports));
-    var promises = require_promises2();
+    var promises = require_promises();
     var xml = require_xml();
     exports2.read = read;
     exports2.readXmlFromZipFile = readXmlFromZipFile;
@@ -334136,7 +333747,7 @@ var require_files = __commonJS({
     var dirname = require("path").dirname;
     var resolvePath = require("path").resolve;
     var isAbsolutePath = require_path_is_absolute();
-    var promises = require_promises2();
+    var promises = require_promises();
     exports2.Files = Files5;
     exports2.uriToPath = uriToPath;
     function Files5(options) {
@@ -334202,7 +333813,7 @@ var require_docx_reader = __commonJS({
   "node_modules/mammoth/lib/docx/docx-reader.js"(exports2) {
     exports2.read = read;
     exports2._findPartPaths = findPartPaths;
-    var promises = require_promises2();
+    var promises = require_promises();
     var documents = require_documents();
     var Result = require_results().Result;
     var zipfile = require_zipfile();
@@ -334410,7 +334021,7 @@ var require_docx_reader = __commonJS({
 var require_style_map = __commonJS({
   "node_modules/mammoth/lib/docx/style-map.js"(exports2) {
     var _3 = (init_index_all(), __toCommonJS(index_all_exports));
-    var promises = require_promises2();
+    var promises = require_promises();
     var xml = require_xml();
     exports2.writeStyleMap = writeStyleMap;
     exports2.readStyleMap = readStyleMap;
@@ -334709,7 +334320,7 @@ var require_html_paths = __commonJS({
 var require_images = __commonJS({
   "node_modules/mammoth/lib/images.js"(exports2) {
     var _3 = (init_index_all(), __toCommonJS(index_all_exports));
-    var promises = require_promises2();
+    var promises = require_promises();
     var Html = require_html();
     exports2.imgElement = imgElement;
     function imgElement(func) {
@@ -335027,7 +334638,7 @@ var require_writers = __commonJS({
 var require_document_to_html = __commonJS({
   "node_modules/mammoth/lib/document-to-html.js"(exports2) {
     var _3 = (init_index_all(), __toCommonJS(index_all_exports));
-    var promises = require_promises2();
+    var promises = require_promises();
     var documents = require_documents();
     var htmlPaths = require_html_paths();
     var results = require_results();
@@ -336885,7 +336496,7 @@ var require_options_reader = __commonJS({
 var require_unzip = __commonJS({
   "node_modules/mammoth/lib/unzip.js"(exports2) {
     var fs3 = require("fs");
-    var promises = require_promises2();
+    var promises = require_promises();
     var zipfile = require_zipfile();
     exports2.openZip = openZip;
     var readFile = promises.promisify(fs3.readFile);
@@ -352944,7 +352555,7 @@ var stripe_esm_node_default = Stripe;
 
 // server/routes.ts
 var import_crypto3 = __toESM(require("crypto"), 1);
-var import_bcrypt = __toESM(require_bcrypt(), 1);
+var import_bcrypt = __toESM(require("bcrypt"), 1);
 var import_otplib = __toESM(require_otplib(), 1);
 var import_qrcode = __toESM(require_lib3(), 1);
 var import_fs2 = __toESM(require("fs"), 1);
@@ -353232,12 +352843,17 @@ function formatResumeAsText(resume) {
 }
 
 // server/routes.ts
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error("Missing required Stripe secret: STRIPE_SECRET_KEY");
+var stripe = null;
+function getStripe() {
+  if (stripe) return stripe;
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw new Error("Missing required Stripe secret: STRIPE_SECRET_KEY");
+  }
+  stripe = new stripe_esm_node_default(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: "2025-08-27.basil"
+  });
+  return stripe;
 }
-var stripe = new stripe_esm_node_default(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-08-27.basil"
-});
 var openai5 = null;
 var isProcessingQueue = false;
 async function processExtractionQueue() {
@@ -353574,7 +353190,7 @@ async function adminLogin(req, res) {
         message: `Account locked. Try again in ${lockTimeRemaining} minutes.`
       });
     }
-    const bcrypt2 = await Promise.resolve().then(() => __toESM(require_bcrypt(), 1));
+    const bcrypt2 = await import("bcrypt");
     const isValidPassword = await bcrypt2.compare(password, adminUser.password);
     if (!isValidPassword) {
       const newAttempts = (adminUser.failedLoginAttempts ?? 0) + 1;
@@ -355378,7 +354994,7 @@ data: {"completed": true}
       if (!optimizerScan) {
         return res.status(404).json({ message: "Resume not found" });
       }
-      const paymentIntent = await stripe.paymentIntents.create({
+      const paymentIntent = await getStripe().paymentIntents.create({
         amount: 997,
         // $9.97 for enhanced resume download
         currency: "usd",
@@ -355408,7 +355024,7 @@ data: {"completed": true}
       if (!paymentIntentId) {
         return res.status(400).json({ message: "Payment intent ID is required" });
       }
-      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      const paymentIntent = await getStripe().paymentIntents.retrieve(paymentIntentId);
       if (paymentIntent.status === "succeeded" && paymentIntent.metadata.rid === rid) {
         const verified = await storage.markPaymentVerified(rid, paymentIntentId);
         if (verified) {
@@ -355557,7 +355173,7 @@ data: {"completed": true}
         return res.status(400).json({ message: "Valid plan ID is required" });
       }
       const amount = planPrices[planId];
-      const paymentIntent = await stripe.paymentIntents.create({
+      const paymentIntent = await getStripe().paymentIntents.create({
         amount: amount * 100,
         // Convert to cents
         currency: "usd",
@@ -355732,7 +355348,7 @@ data: {"completed": true}
         });
       }
       try {
-        const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+        const paymentIntent = await getStripe().paymentIntents.retrieve(paymentIntentId);
         if (paymentIntent.status !== "succeeded") {
           return res.status(400).json({
             message: "Payment not confirmed",
@@ -355949,7 +355565,7 @@ data: {"completed": true}
     const sig = req.headers["stripe-signature"];
     let event;
     try {
-      event = stripe.webhooks.constructEvent(
+      event = getStripe().webhooks.constructEvent(
         req.body,
         sig,
         process.env.STRIPE_WEBHOOK_SECRET || ""

@@ -17,13 +17,21 @@ import multer from 'multer';
 import { enhanceResumeComprehensive } from './services/openai';
 // Removed html-pdf-node - implementing simple text-based PDF approach
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
-}
+// Lazy initialization of Stripe for serverless compatibility
+let stripe: Stripe | null = null;
+function getStripe(): Stripe {
+  if (stripe) return stripe;
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-08-27.basil",
-});
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+  }
+
+  stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: "2025-08-27.basil",
+  });
+
+  return stripe;
+}
 
 // Initialize OpenAI (lazy for optimizer route)
 let openai: OpenAI | null = null;
@@ -2726,7 +2734,7 @@ function convertStructuredToText(data: any): string {
         return res.status(404).json({ message: "Resume not found" });
       }
 
-      const paymentIntent = await stripe.paymentIntents.create({
+      const paymentIntent = await getStripe().paymentIntents.create({
         amount: 997, // $9.97 for enhanced resume download
         currency: "usd",
         metadata: {
@@ -2760,7 +2768,7 @@ function convertStructuredToText(data: any): string {
         return res.status(400).json({ message: "Payment intent ID is required" });
       }
 
-      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      const paymentIntent = await getStripe().paymentIntents.retrieve(paymentIntentId);
       
       if (paymentIntent.status === 'succeeded' && paymentIntent.metadata.rid === rid) {
         // Mark payment as verified in database
@@ -2957,7 +2965,7 @@ function convertStructuredToText(data: any): string {
       
       const amount = planPrices[planId as keyof typeof planPrices];
       
-      const paymentIntent = await stripe.paymentIntents.create({
+      const paymentIntent = await getStripe().paymentIntents.create({
         amount: amount * 100, // Convert to cents
         currency: "usd",
         metadata: {
@@ -3175,7 +3183,7 @@ function convertStructuredToText(data: any): string {
 
       // CRITICAL: Verify payment with Stripe before creating enrollment
       try {
-        const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+        const paymentIntent = await getStripe().paymentIntents.retrieve(paymentIntentId);
         
         // Verify payment status
         if (paymentIntent.status !== "succeeded") {
@@ -3450,7 +3458,7 @@ function convertStructuredToText(data: any): string {
 
     try {
       // In production, you should verify the webhook signature
-      event = stripe.webhooks.constructEvent(
+      event = getStripe().webhooks.constructEvent(
         req.body, 
         sig, 
         process.env.STRIPE_WEBHOOK_SECRET || ""

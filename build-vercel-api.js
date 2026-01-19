@@ -13,7 +13,9 @@ build({
     'puppeteer',
     'sharp',
     'pdf2pic',
-    'bufferutil'
+    'bufferutil',
+    'bcrypt',
+    'canvas'
   ],
   logLevel: 'info',
   minify: false,
