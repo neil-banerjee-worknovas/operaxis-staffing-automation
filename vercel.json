@@ -4,7 +4,7 @@
   "outputDirectory": "dist/public",
   "framework": "vite",
   "functions": {
-    "api/index.js": {
+    "api/index.cjs": {
       "maxDuration": 60,
       "memory": 3008
     }
@@ -12,7 +12,7 @@
   "routes": [
     {
       "src": "/api/(.*)",
-      "dest": "/api/index.js"
+      "dest": "/api/index.cjs"
     }
   ]
 }

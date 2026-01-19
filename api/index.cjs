@@ -1,17 +1,12 @@
 // Bundled Express app for Vercel Serverless Functions
 
+"use strict";
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
-  get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
-}) : x)(function(x) {
-  if (typeof require !== "undefined") return require.apply(this, arguments);
-  throw Error('Dynamic require of "' + x + '" is not supported');
-});
 var __glob = (map2) => (path3) => {
   var fn = map2[path3];
   if (fn) return fn();
@@ -20,7 +15,7 @@ var __glob = (map2) => (path3) => {
 var __esm = (fn, res) => function __init() {
   return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
 };
-var __commonJS = (cb2, mod) => function __require2() {
+var __commonJS = (cb2, mod) => function __require() {
   return mod || (0, cb2[__getOwnPropNames(cb2)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 var __export = (target, all) => {
@@ -48,7 +43,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // node_modules/depd/index.js
 var require_depd = __commonJS({
   "node_modules/depd/index.js"(exports2, module2) {
-    var relative = __require("path").relative;
+    var relative = require("path").relative;
     module2.exports = depd;
     var basePath = process.cwd();
     function containsNamespace(str2, namespace) {
@@ -742,7 +737,7 @@ var require_inherits_browser = __commonJS({
 var require_inherits = __commonJS({
   "node_modules/inherits/inherits.js"(exports2, module2) {
     try {
-      util2 = __require("util");
+      util2 = require("util");
       if (typeof util2.inherits !== "function") throw "";
       module2.exports = util2.inherits;
     } catch (e) {
@@ -1225,8 +1220,8 @@ var require_browser = __commonJS({
 // node_modules/body-parser/node_modules/debug/src/node.js
 var require_node = __commonJS({
   "node_modules/body-parser/node_modules/debug/src/node.js"(exports2, module2) {
-    var tty = __require("tty");
-    var util2 = __require("util");
+    var tty = require("tty");
+    var util2 = require("util");
     exports2 = module2.exports = require_debug();
     exports2.init = init;
     exports2.log = log;
@@ -1305,13 +1300,13 @@ var require_node = __commonJS({
           }
           break;
         case "FILE":
-          var fs3 = __require("fs");
+          var fs3 = require("fs");
           stream2 = new fs3.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
         case "TCP":
-          var net = __require("net");
+          var net = require("net");
           stream2 = new net.Socket({
             fd: fd2,
             readable: false,
@@ -1357,10 +1352,10 @@ var require_src = __commonJS({
 var require_destroy = __commonJS({
   "node_modules/destroy/index.js"(exports2, module2) {
     "use strict";
-    var EventEmitter2 = __require("events").EventEmitter;
-    var ReadStream = __require("fs").ReadStream;
-    var Stream2 = __require("stream");
-    var Zlib = __require("zlib");
+    var EventEmitter2 = require("events").EventEmitter;
+    var ReadStream = require("fs").ReadStream;
+    var Stream2 = require("stream");
+    var Zlib = require("zlib");
     module2.exports = destroy;
     function destroy(stream, suppress) {
       if (isFsReadStream(stream)) {
@@ -1444,7 +1439,7 @@ var require_destroy = __commonJS({
 var require_safer = __commonJS({
   "node_modules/safer-buffer/safer.js"(exports2, module2) {
     "use strict";
-    var buffer = __require("buffer");
+    var buffer = require("buffer");
     var Buffer2 = buffer.Buffer;
     var safer = {};
     var key;
@@ -1586,7 +1581,7 @@ var require_internal = __commonJS({
     }
     InternalCodec.prototype.encoder = InternalEncoder;
     InternalCodec.prototype.decoder = InternalDecoder;
-    var StringDecoder = __require("string_decoder").StringDecoder;
+    var StringDecoder = require("string_decoder").StringDecoder;
     if (!StringDecoder.prototype.end)
       StringDecoder.prototype.end = function() {
       };
@@ -4506,8 +4501,8 @@ var require_encodings = __commonJS({
 var require_streams = __commonJS({
   "node_modules/iconv-lite/lib/streams.js"(exports2, module2) {
     "use strict";
-    var Buffer2 = __require("buffer").Buffer;
-    var Transform = __require("stream").Transform;
+    var Buffer2 = require("buffer").Buffer;
+    var Transform = require("stream").Transform;
     module2.exports = function(iconv) {
       iconv.encodeStream = function encodeStream(encoding, options) {
         return new IconvLiteEncoderStream(iconv.getEncoder(encoding, options), options);
@@ -4607,7 +4602,7 @@ var require_streams = __commonJS({
 var require_extend_node = __commonJS({
   "node_modules/iconv-lite/lib/extend-node.js"(exports2, module2) {
     "use strict";
-    var Buffer2 = __require("buffer").Buffer;
+    var Buffer2 = require("buffer").Buffer;
     module2.exports = function(iconv) {
       var original = void 0;
       iconv.supportsNodeEncodingsExtension = !(Buffer2.from || new Buffer2(0) instanceof Uint8Array);
@@ -4634,7 +4629,7 @@ var require_extend_node = __commonJS({
         Buffer2.isNativeEncoding = function(enc) {
           return enc && nodeNativeEncodings[enc.toLowerCase()];
         };
-        var SlowBuffer = __require("buffer").SlowBuffer;
+        var SlowBuffer = require("buffer").SlowBuffer;
         original.SlowBufferToString = SlowBuffer.prototype.toString;
         SlowBuffer.prototype.toString = function(encoding, start, end) {
           encoding = String(encoding || "utf8").toLowerCase();
@@ -4732,7 +4727,7 @@ var require_extend_node = __commonJS({
           return length;
         };
         if (iconv.supportsStreams) {
-          var Readable = __require("stream").Readable;
+          var Readable = require("stream").Readable;
           original.ReadableSetEncoding = Readable.prototype.setEncoding;
           Readable.prototype.setEncoding = function setEncoding(enc, options) {
             this._readableState.decoder = iconv.getDecoder(enc, options);
@@ -4747,7 +4742,7 @@ var require_extend_node = __commonJS({
         if (!original)
           throw new Error("require('iconv-lite').undoExtendNodeEncodings(): Nothing to undo; extendNodeEncodings() is not called.");
         delete Buffer2.isNativeEncoding;
-        var SlowBuffer = __require("buffer").SlowBuffer;
+        var SlowBuffer = require("buffer").SlowBuffer;
         SlowBuffer.prototype.toString = original.SlowBufferToString;
         SlowBuffer.prototype.write = original.SlowBufferWrite;
         Buffer2.isEncoding = original.BufferIsEncoding;
@@ -4755,7 +4750,7 @@ var require_extend_node = __commonJS({
         Buffer2.prototype.toString = original.BufferToString;
         Buffer2.prototype.write = original.BufferWrite;
         if (iconv.supportsStreams) {
-          var Readable = __require("stream").Readable;
+          var Readable = require("stream").Readable;
           Readable.prototype.setEncoding = original.ReadableSetEncoding;
           delete Readable.prototype.collect;
         }
@@ -5077,7 +5072,7 @@ var require_raw_body = __commonJS({
     }
     function tryRequireAsyncHooks() {
       try {
-        return __require("async_hooks");
+        return require("async_hooks");
       } catch (e) {
         return {};
       }
@@ -5237,7 +5232,7 @@ var require_on_finished = __commonJS({
     }
     function tryRequireAsyncHooks() {
       try {
-        return __require("async_hooks");
+        return require("async_hooks");
       } catch (e) {
         return {};
       }
@@ -5265,7 +5260,7 @@ var require_read = __commonJS({
     var iconv = require_lib();
     var onFinished = require_on_finished();
     var unpipe = require_unpipe();
-    var zlib = __require("zlib");
+    var zlib = require("zlib");
     module2.exports = read;
     function read(req, res, next, parse, debug, options) {
       var length;
@@ -14043,7 +14038,7 @@ var require_mime_types = __commonJS({
   "node_modules/type-is/node_modules/mime-types/index.js"(exports2) {
     "use strict";
     var db2 = require_mime_db();
-    var extname = __require("path").extname;
+    var extname = require("path").extname;
     var EXTRACT_TYPE_REGEXP = /^\s*([^;\s]*)(?:;|\s|$)/;
     var TEXT_TYPE_REGEXP = /^text\//i;
     exports2.charset = charset;
@@ -15470,7 +15465,7 @@ var require_callBound = __commonJS({
 // node_modules/object-inspect/util.inspect.js
 var require_util_inspect = __commonJS({
   "node_modules/object-inspect/util.inspect.js"(exports2, module2) {
-    module2.exports = __require("util").inspect;
+    module2.exports = require("util").inspect;
   }
 });
 
@@ -16997,7 +16992,7 @@ var require_urlencoded = __commonJS({
           mod = require_lib2();
           break;
         case "querystring":
-          mod = __require("querystring");
+          mod = require("querystring");
           break;
       }
       parsers[name] = mod;
@@ -17433,8 +17428,8 @@ var require_browser2 = __commonJS({
 // node_modules/finalhandler/node_modules/debug/src/node.js
 var require_node2 = __commonJS({
   "node_modules/finalhandler/node_modules/debug/src/node.js"(exports2, module2) {
-    var tty = __require("tty");
-    var util2 = __require("util");
+    var tty = require("tty");
+    var util2 = require("util");
     exports2 = module2.exports = require_debug2();
     exports2.init = init;
     exports2.log = log;
@@ -17513,13 +17508,13 @@ var require_node2 = __commonJS({
           }
           break;
         case "FILE":
-          var fs3 = __require("fs");
+          var fs3 = require("fs");
           stream2 = new fs3.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
         case "TCP":
-          var net = __require("net");
+          var net = require("net");
           stream2 = new net.Socket({
             fd: fd2,
             readable: false,
@@ -17626,7 +17621,7 @@ var require_escape_html = __commonJS({
 var require_parseurl = __commonJS({
   "node_modules/parseurl/index.js"(exports2, module2) {
     "use strict";
-    var url = __require("url");
+    var url = require("url");
     var parse = url.parse;
     var Url = url.Url;
     module2.exports = parseurl;
@@ -18152,8 +18147,8 @@ var require_browser3 = __commonJS({
 // node_modules/express/node_modules/debug/src/node.js
 var require_node3 = __commonJS({
   "node_modules/express/node_modules/debug/src/node.js"(exports2, module2) {
-    var tty = __require("tty");
-    var util2 = __require("util");
+    var tty = require("tty");
+    var util2 = require("util");
     exports2 = module2.exports = require_debug3();
     exports2.init = init;
     exports2.log = log;
@@ -18232,13 +18227,13 @@ var require_node3 = __commonJS({
           }
           break;
         case "FILE":
-          var fs3 = __require("fs");
+          var fs3 = require("fs");
           stream2 = new fs3.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
         case "TCP":
-          var net = __require("net");
+          var net = require("net");
           stream2 = new net.Socket({
             fd: fd2,
             readable: false,
@@ -18522,7 +18517,7 @@ var require_layer = __commonJS({
 var require_methods = __commonJS({
   "node_modules/methods/index.js"(exports2, module2) {
     "use strict";
-    var http2 = __require("http");
+    var http2 = require("http");
     module2.exports = getCurrentNodeMethods() || getBasicNodeMethods();
     function getCurrentNodeMethods() {
       return http2.METHODS && http2.METHODS.map(function lowerCaseMethod(method) {
@@ -19124,8 +19119,8 @@ var require_view = __commonJS({
   "node_modules/express/lib/view.js"(exports2, module2) {
     "use strict";
     var debug = require_src3()("express:view");
-    var path3 = __require("path");
-    var fs3 = __require("fs");
+    var path3 = require("path");
+    var fs3 = require("fs");
     var dirname = path3.dirname;
     var basename = path3.basename;
     var extname = path3.extname;
@@ -19149,7 +19144,7 @@ var require_view = __commonJS({
       if (!opts.engines[this.ext]) {
         var mod = this.ext.slice(1);
         debug('require "%s"', mod);
-        var fn = __require(mod).__express;
+        var fn = require(mod).__express;
         if (typeof fn !== "function") {
           throw new Error('Module "' + mod + '" does not provide a view engine.');
         }
@@ -19202,7 +19197,7 @@ var require_view = __commonJS({
 // node_modules/safe-buffer/index.js
 var require_safe_buffer = __commonJS({
   "node_modules/safe-buffer/index.js"(exports2, module2) {
-    var buffer = __require("buffer");
+    var buffer = require("buffer");
     var Buffer2 = buffer.Buffer;
     function copyProps(src, dst) {
       for (var key in src) {
@@ -19263,7 +19258,7 @@ var require_content_disposition = __commonJS({
     "use strict";
     module2.exports = contentDisposition;
     module2.exports.parse = parse;
-    var basename = __require("path").basename;
+    var basename = require("path").basename;
     var Buffer2 = require_safe_buffer().Buffer;
     var ENCODE_URL_ATTR_CHAR_REGEXP = /[\x00-\x20"'()*,/:;<=>?@[\\\]{}\x7f]/g;
     var HEX_ESCAPE_REGEXP = /%[0-9A-Fa-f]{2}/;
@@ -19716,8 +19711,8 @@ var require_browser4 = __commonJS({
 // node_modules/send/node_modules/debug/src/node.js
 var require_node4 = __commonJS({
   "node_modules/send/node_modules/debug/src/node.js"(exports2, module2) {
-    var tty = __require("tty");
-    var util2 = __require("util");
+    var tty = require("tty");
+    var util2 = require("util");
     exports2 = module2.exports = require_debug4();
     exports2.init = init;
     exports2.log = log;
@@ -19796,13 +19791,13 @@ var require_node4 = __commonJS({
           }
           break;
         case "FILE":
-          var fs3 = __require("fs");
+          var fs3 = require("fs");
           stream2 = new fs3.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
         case "TCP":
-          var net = __require("net");
+          var net = require("net");
           stream2 = new net.Socket({
             fd: fd2,
             readable: false,
@@ -19863,8 +19858,8 @@ var require_etag = __commonJS({
   "node_modules/etag/index.js"(exports2, module2) {
     "use strict";
     module2.exports = etag;
-    var crypto6 = __require("crypto");
-    var Stats = __require("fs").Stats;
+    var crypto6 = require("crypto");
+    var Stats = require("fs").Stats;
     var toString2 = Object.prototype.toString;
     function entitytag(entity) {
       if (entity.length === 0) {
@@ -19983,8 +19978,8 @@ var require_types = __commonJS({
 // node_modules/mime/mime.js
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports2, module2) {
-    var path3 = __require("path");
-    var fs3 = __require("fs");
+    var path3 = require("path");
+    var fs3 = require("fs");
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
       this.extensions = /* @__PURE__ */ Object.create(null);
@@ -20243,15 +20238,15 @@ var require_send = __commonJS({
     var escapeHtml = require_escape_html();
     var etag = require_etag();
     var fresh = require_fresh();
-    var fs3 = __require("fs");
+    var fs3 = require("fs");
     var mime = require_mime();
     var ms = require_ms5();
     var onFinished = require_on_finished();
     var parseRange = require_range_parser();
-    var path3 = __require("path");
+    var path3 = require("path");
     var statuses = require_statuses();
-    var Stream2 = __require("stream");
-    var util2 = __require("util");
+    var Stream2 = require("stream");
+    var util2 = require("util");
     var extname = path3.extname;
     var join2 = path3.join;
     var normalize = path3.normalize;
@@ -21617,7 +21612,7 @@ var require_utils2 = __commonJS({
     var etag = require_etag();
     var proxyaddr = require_proxy_addr();
     var qs2 = require_lib2();
-    var querystring = __require("querystring");
+    var querystring = require("querystring");
     exports2.etag = createETagGenerator({ weak: false });
     exports2.wetag = createETagGenerator({ weak: true });
     exports2.isAbsolute = function(path3) {
@@ -21752,14 +21747,14 @@ var require_application = __commonJS({
     var query = require_query();
     var debug = require_src3()("express:application");
     var View2 = require_view();
-    var http2 = __require("http");
+    var http2 = require("http");
     var compileETag = require_utils2().compileETag;
     var compileQueryParser = require_utils2().compileQueryParser;
     var compileTrust = require_utils2().compileTrust;
     var deprecate = require_depd()("express");
     var flatten3 = require_array_flatten();
     var merge2 = require_utils_merge();
-    var resolve = __require("path").resolve;
+    var resolve = require("path").resolve;
     var setPrototypeOf = require_setprototypeof();
     var hasOwnProperty2 = Object.prototype.hasOwnProperty;
     var slice2 = Array.prototype.slice;
@@ -31051,7 +31046,7 @@ var require_mime_types2 = __commonJS({
   "node_modules/accepts/node_modules/mime-types/index.js"(exports2) {
     "use strict";
     var db2 = require_mime_db2();
-    var extname = __require("path").extname;
+    var extname = require("path").extname;
     var EXTRACT_TYPE_REGEXP = /^\s*([^;\s]*)(?:;|\s|$)/;
     var TEXT_TYPE_REGEXP = /^text\//i;
     exports2.charset = charset;
@@ -31223,9 +31218,9 @@ var require_request = __commonJS({
     "use strict";
     var accepts = require_accepts();
     var deprecate = require_depd()("express");
-    var isIP = __require("net").isIP;
+    var isIP = require("net").isIP;
     var typeis = require_type_is();
-    var http2 = __require("http");
+    var http2 = require("http");
     var fresh = require_fresh();
     var parseRange = require_range_parser();
     var parse = require_parseurl();
@@ -31384,7 +31379,7 @@ var require_request = __commonJS({
 // node_modules/cookie-signature/index.js
 var require_cookie_signature = __commonJS({
   "node_modules/cookie-signature/index.js"(exports2) {
-    var crypto6 = __require("crypto");
+    var crypto6 = require("crypto");
     exports2.sign = function(val, secret) {
       if ("string" != typeof val) throw new TypeError("Cookie value must be provided as a string.");
       if ("string" != typeof secret) throw new TypeError("Secret string must be provided.");
@@ -31650,10 +31645,10 @@ var require_response = __commonJS({
     var deprecate = require_depd()("express");
     var encodeUrl = require_encodeurl();
     var escapeHtml = require_escape_html();
-    var http2 = __require("http");
+    var http2 = require("http");
     var isAbsolute = require_utils2().isAbsolute;
     var onFinished = require_on_finished();
-    var path3 = __require("path");
+    var path3 = require("path");
     var statuses = require_statuses();
     var merge2 = require_utils_merge();
     var sign = require_cookie_signature().sign;
@@ -32189,9 +32184,9 @@ var require_serve_static = __commonJS({
     var encodeUrl = require_encodeurl();
     var escapeHtml = require_escape_html();
     var parseUrl = require_parseurl();
-    var resolve = __require("path").resolve;
+    var resolve = require("path").resolve;
     var send = require_send();
-    var url = __require("url");
+    var url = require("url");
     module2.exports = serveStatic;
     module2.exports.mime = send.mime;
     function serveStatic(root2, options) {
@@ -32292,7 +32287,7 @@ var require_express = __commonJS({
   "node_modules/express/lib/express.js"(exports2, module2) {
     "use strict";
     var bodyParser = require_body_parser();
-    var EventEmitter2 = __require("events").EventEmitter;
+    var EventEmitter2 = require("events").EventEmitter;
     var mixin2 = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
@@ -40018,13 +40013,10 @@ var init_pg_core = __esm({
 });
 
 // node_modules/drizzle-orm/neon-serverless/session.js
-import {
-  Pool,
-  types
-} from "@neondatabase/serverless";
-var NeonPreparedQuery, NeonSession, NeonTransaction;
+var import_serverless, NeonPreparedQuery, NeonSession, NeonTransaction;
 var init_session2 = __esm({
   "node_modules/drizzle-orm/neon-serverless/session.js"() {
+    import_serverless = require("@neondatabase/serverless");
     init_entity();
     init_logger();
     init_pg_core();
@@ -40046,19 +40038,19 @@ var init_session2 = __esm({
           types: {
             // @ts-ignore
             getTypeParser: (typeId, format) => {
-              if (typeId === types.builtins.TIMESTAMPTZ) {
+              if (typeId === import_serverless.types.builtins.TIMESTAMPTZ) {
                 return (val) => val;
               }
-              if (typeId === types.builtins.TIMESTAMP) {
+              if (typeId === import_serverless.types.builtins.TIMESTAMP) {
                 return (val) => val;
               }
-              if (typeId === types.builtins.DATE) {
+              if (typeId === import_serverless.types.builtins.DATE) {
                 return (val) => val;
               }
-              if (typeId === types.builtins.INTERVAL) {
+              if (typeId === import_serverless.types.builtins.INTERVAL) {
                 return (val) => val;
               }
-              return types.getTypeParser(typeId, format);
+              return import_serverless.types.getTypeParser(typeId, format);
             }
           }
         };
@@ -40069,19 +40061,19 @@ var init_session2 = __esm({
           types: {
             // @ts-ignore
             getTypeParser: (typeId, format) => {
-              if (typeId === types.builtins.TIMESTAMPTZ) {
+              if (typeId === import_serverless.types.builtins.TIMESTAMPTZ) {
                 return (val) => val;
               }
-              if (typeId === types.builtins.TIMESTAMP) {
+              if (typeId === import_serverless.types.builtins.TIMESTAMP) {
                 return (val) => val;
               }
-              if (typeId === types.builtins.DATE) {
+              if (typeId === import_serverless.types.builtins.DATE) {
                 return (val) => val;
               }
-              if (typeId === types.builtins.INTERVAL) {
+              if (typeId === import_serverless.types.builtins.INTERVAL) {
                 return (val) => val;
               }
-              return types.getTypeParser(typeId, format);
+              return import_serverless.types.getTypeParser(typeId, format);
             }
           }
         };
@@ -40155,7 +40147,7 @@ var init_session2 = __esm({
         );
       }
       async transaction(transaction, config = {}) {
-        const session = this.client instanceof Pool ? new _NeonSession(await this.client.connect(), this.dialect, this.schema, this.options) : this;
+        const session = this.client instanceof import_serverless.Pool ? new _NeonSession(await this.client.connect(), this.dialect, this.schema, this.options) : this;
         const tx = new NeonTransaction(this.dialect, session, this.schema);
         await tx.execute(sql`begin ${tx.getTransactionConfigSQL(config)}`);
         try {
@@ -40166,7 +40158,7 @@ var init_session2 = __esm({
           await tx.execute(sql`rollback`);
           throw error;
         } finally {
-          if (this.client instanceof Pool) {
+          if (this.client instanceof import_serverless.Pool) {
             session.client.release();
           }
         }
@@ -40192,7 +40184,6 @@ var init_session2 = __esm({
 });
 
 // node_modules/drizzle-orm/neon-serverless/driver.js
-import { neonConfig, Pool as Pool2 } from "@neondatabase/serverless";
 function construct(client, config = {}) {
   const dialect = new PgDialect({ casing: config.casing });
   let logger;
@@ -40221,7 +40212,7 @@ function construct(client, config = {}) {
 }
 function drizzle(...params) {
   if (typeof params[0] === "string") {
-    const instance = new Pool2({
+    const instance = new import_serverless2.Pool({
       connectionString: params[0]
     });
     return construct(instance, params[1]);
@@ -40229,20 +40220,21 @@ function drizzle(...params) {
   if (isConfig(params[0])) {
     const { connection, client, ws: ws2, ...drizzleConfig } = params[0];
     if (ws2) {
-      neonConfig.webSocketConstructor = ws2;
+      import_serverless2.neonConfig.webSocketConstructor = ws2;
     }
     if (client)
       return construct(client, drizzleConfig);
-    const instance = typeof connection === "string" ? new Pool2({
+    const instance = typeof connection === "string" ? new import_serverless2.Pool({
       connectionString: connection
-    }) : new Pool2(connection);
+    }) : new import_serverless2.Pool(connection);
     return construct(instance, drizzleConfig);
   }
   return construct(params[0], params[1]);
 }
-var NeonDriver, NeonDatabase;
+var import_serverless2, NeonDriver, NeonDatabase;
 var init_driver = __esm({
   "node_modules/drizzle-orm/neon-serverless/driver.js"() {
+    import_serverless2 = require("@neondatabase/serverless");
     init_entity();
     init_logger();
     init_db();
@@ -45471,10 +45463,10 @@ var init_schema2 = __esm({
 // node_modules/node-gyp-build/node-gyp-build.js
 var require_node_gyp_build = __commonJS({
   "node_modules/node-gyp-build/node-gyp-build.js"(exports2, module2) {
-    var fs3 = __require("fs");
-    var path3 = __require("path");
-    var os = __require("os");
-    var runtimeRequire = typeof __webpack_require__ === "function" ? __non_webpack_require__ : __require;
+    var fs3 = require("fs");
+    var path3 = require("path");
+    var os = require("os");
+    var runtimeRequire = typeof __webpack_require__ === "function" ? __non_webpack_require__ : require;
     var vars = process.config && process.config.variables || {};
     var prebuildsOnly = !!process.env.PREBUILDS_ONLY;
     var abi = process.versions.modules;
@@ -45640,7 +45632,7 @@ var require_node_gyp_build = __commonJS({
 // node_modules/node-gyp-build/index.js
 var require_node_gyp_build2 = __commonJS({
   "node_modules/node-gyp-build/index.js"(exports2, module2) {
-    var runtimeRequire = typeof __webpack_require__ === "function" ? __non_webpack_require__ : __require;
+    var runtimeRequire = typeof __webpack_require__ === "function" ? __non_webpack_require__ : require;
     if (typeof runtimeRequire.addon === "function") {
       module2.exports = runtimeRequire.addon.bind(runtimeRequire);
     } else {
@@ -45688,9 +45680,9 @@ var require_promises = __commonJS({
 // node_modules/bcrypt/bcrypt.js
 var require_bcrypt = __commonJS({
   "node_modules/bcrypt/bcrypt.js"(exports2, module2) {
-    var path3 = __require("path");
+    var path3 = require("path");
     var bindings = require_node_gyp_build2()(path3.resolve(__dirname));
-    var crypto6 = __require("crypto");
+    var crypto6 = require("crypto");
     var promises = require_promises();
     function genSaltSync(rounds, minor) {
       if (!rounds) {
@@ -45865,7 +45857,7 @@ var require_plugin_crypto = __commonJS({
     function _interopDefault(ex) {
       return ex && typeof ex === "object" && "default" in ex ? ex["default"] : ex;
     }
-    var crypto6 = _interopDefault(__require("crypto"));
+    var crypto6 = _interopDefault(require("crypto"));
     var createDigest = (algorithm, hmacKey, counter) => {
       const hmac = crypto6.createHmac(algorithm, Buffer.from(hmacKey, "hex"));
       const digest = hmac.update(Buffer.from(counter, "hex")).digest();
@@ -48426,8 +48418,8 @@ var require_qrcode = __commonJS({
 var require_chunkstream = __commonJS({
   "node_modules/pngjs/lib/chunkstream.js"(exports2, module2) {
     "use strict";
-    var util2 = __require("util");
-    var Stream2 = __require("stream");
+    var util2 = require("util");
+    var Stream2 = require("stream");
     var ChunkStream = module2.exports = function() {
       Stream2.call(this);
       this._buffers = [];
@@ -48808,7 +48800,7 @@ var require_filter_parse = __commonJS({
 var require_filter_parse_async = __commonJS({
   "node_modules/pngjs/lib/filter-parse-async.js"(exports2, module2) {
     "use strict";
-    var util2 = __require("util");
+    var util2 = require("util");
     var ChunkStream = require_chunkstream();
     var Filter = require_filter_parse();
     var FilterAsync = module2.exports = function(bitmapInfo) {
@@ -49459,8 +49451,8 @@ var require_format_normaliser = __commonJS({
 var require_parser_async = __commonJS({
   "node_modules/pngjs/lib/parser-async.js"(exports2, module2) {
     "use strict";
-    var util2 = __require("util");
-    var zlib = __require("zlib");
+    var util2 = require("util");
+    var zlib = require("zlib");
     var ChunkStream = require_chunkstream();
     var FilterAsync = require_filter_parse_async();
     var Parser = require_parser();
@@ -49881,7 +49873,7 @@ var require_packer = __commonJS({
     var CrcStream = require_crc();
     var bitPacker = require_bitpacker();
     var filter2 = require_filter_pack();
-    var zlib = __require("zlib");
+    var zlib = require("zlib");
     var Packer = module2.exports = function(options) {
       this._options = options;
       options.deflateChunkSize = options.deflateChunkSize || 32 * 1024;
@@ -49977,8 +49969,8 @@ var require_packer = __commonJS({
 var require_packer_async = __commonJS({
   "node_modules/pngjs/lib/packer-async.js"(exports2, module2) {
     "use strict";
-    var util2 = __require("util");
-    var Stream2 = __require("stream");
+    var util2 = require("util");
+    var Stream2 = require("stream");
     var constants = require_constants();
     var Packer = require_packer();
     var PackerAsync = module2.exports = function(opt) {
@@ -50019,10 +50011,10 @@ var require_packer_async = __commonJS({
 var require_sync_inflate = __commonJS({
   "node_modules/pngjs/lib/sync-inflate.js"(exports2, module2) {
     "use strict";
-    var assert = __require("assert").ok;
-    var zlib = __require("zlib");
-    var util2 = __require("util");
-    var kMaxLength = __require("buffer").kMaxLength;
+    var assert = require("assert").ok;
+    var zlib = require("zlib");
+    var util2 = require("util");
+    var kMaxLength = require("buffer").kMaxLength;
     function Inflate(opts) {
       if (!(this instanceof Inflate)) {
         return new Inflate(opts);
@@ -50219,7 +50211,7 @@ var require_parser_sync = __commonJS({
   "node_modules/pngjs/lib/parser-sync.js"(exports2, module2) {
     "use strict";
     var hasSyncZlib = true;
-    var zlib = __require("zlib");
+    var zlib = require("zlib");
     var inflateSync = require_sync_inflate();
     if (!zlib.deflateSync) {
       hasSyncZlib = false;
@@ -50310,7 +50302,7 @@ var require_packer_sync = __commonJS({
   "node_modules/pngjs/lib/packer-sync.js"(exports2, module2) {
     "use strict";
     var hasSyncZlib = true;
-    var zlib = __require("zlib");
+    var zlib = require("zlib");
     if (!zlib.deflateSync) {
       hasSyncZlib = false;
     }
@@ -50369,8 +50361,8 @@ var require_png_sync = __commonJS({
 var require_png = __commonJS({
   "node_modules/pngjs/lib/png.js"(exports2) {
     "use strict";
-    var util2 = __require("util");
-    var Stream2 = __require("stream");
+    var util2 = require("util");
+    var Stream2 = require("stream");
     var Parser = require_parser_async();
     var Packer = require_packer_async();
     var PNGSync = require_png_sync();
@@ -50585,7 +50577,7 @@ var require_utils4 = __commonJS({
 // node_modules/qrcode/lib/renderer/png.js
 var require_png2 = __commonJS({
   "node_modules/qrcode/lib/renderer/png.js"(exports2) {
-    var fs3 = __require("fs");
+    var fs3 = require("fs");
     var PNG = require_png().PNG;
     var Utils = require_utils4();
     exports2.render = function render(qrData, options) {
@@ -50704,7 +50696,7 @@ var require_utf8 = __commonJS({
         cb2 = options;
         options = void 0;
       }
-      const fs3 = __require("fs");
+      const fs3 = require("fs");
       const utf8 = exports2.render(qrData, options);
       fs3.writeFile(path3, utf8, cb2);
     };
@@ -50880,7 +50872,7 @@ var require_svg = __commonJS({
         cb2 = options;
         options = void 0;
       }
-      const fs3 = __require("fs");
+      const fs3 = require("fs");
       const svgTag = exports2.render(qrData, options);
       const xmlStr = '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">' + svgTag;
       fs3.writeFile(path3, xmlStr, cb2);
@@ -51139,20 +51131,20 @@ var require_lib3 = __commonJS({
 });
 
 // server/db.ts
-import { Pool as Pool3, neonConfig as neonConfig2 } from "@neondatabase/serverless";
-import ws from "ws";
-var DATABASE_URL, pool, db;
+var import_serverless3, import_ws, DATABASE_URL, pool, db;
 var init_db2 = __esm({
   "server/db.ts"() {
     "use strict";
+    import_serverless3 = require("@neondatabase/serverless");
     init_neon_serverless();
+    import_ws = __toESM(require("ws"), 1);
     init_schema2();
-    neonConfig2.webSocketConstructor = ws;
+    import_serverless3.neonConfig.webSocketConstructor = import_ws.default;
     DATABASE_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL;
     if (!DATABASE_URL) {
       console.warn("\u26A0\uFE0F  DATABASE_URL not set. Database features will be disabled.");
     }
-    pool = DATABASE_URL ? new Pool3({ connectionString: DATABASE_URL }) : null;
+    pool = DATABASE_URL ? new import_serverless3.Pool({ connectionString: DATABASE_URL }) : null;
     db = pool ? drizzle({ client: pool, schema: schema_exports }) : null;
   }
 });
@@ -61232,7 +61224,7 @@ var require_sbmh = __commonJS({
 var require_multipart = __commonJS({
   "node_modules/busboy/lib/types/multipart.js"(exports2, module2) {
     "use strict";
-    var { Readable, Writable } = __require("stream");
+    var { Readable, Writable } = require("stream");
     var StreamSearch = require_sbmh();
     var {
       basename,
@@ -62279,7 +62271,7 @@ var require_multipart = __commonJS({
 var require_urlencoded2 = __commonJS({
   "node_modules/busboy/lib/types/urlencoded.js"(exports2, module2) {
     "use strict";
-    var { Writable } = __require("stream");
+    var { Writable } = require("stream");
     var { getDecoder } = require_utils5();
     var URLEncoded = class extends Writable {
       constructor(cfg) {
@@ -63024,7 +63016,7 @@ var require_append_field = __commonJS({
 // node_modules/multer/lib/counter.js
 var require_counter = __commonJS({
   "node_modules/multer/lib/counter.js"(exports2, module2) {
-    var EventEmitter2 = __require("events").EventEmitter;
+    var EventEmitter2 = require("events").EventEmitter;
     function Counter() {
       EventEmitter2.call(this);
       this.value = 0;
@@ -63050,7 +63042,7 @@ var require_counter = __commonJS({
 // node_modules/multer/lib/multer-error.js
 var require_multer_error = __commonJS({
   "node_modules/multer/lib/multer-error.js"(exports2, module2) {
-    var util2 = __require("util");
+    var util2 = require("util");
     var errorMessages = {
       LIMIT_PART_COUNT: "Too many parts",
       LIMIT_FILE_SIZE: "File too large",
@@ -63417,8 +63409,8 @@ var require_make_middleware = __commonJS({
 // node_modules/mkdirp/index.js
 var require_mkdirp = __commonJS({
   "node_modules/mkdirp/index.js"(exports2, module2) {
-    var path3 = __require("path");
-    var fs3 = __require("fs");
+    var path3 = require("path");
+    var fs3 = require("fs");
     var _0777 = parseInt("0777", 8);
     module2.exports = mkdirP.mkdirp = mkdirP.mkdirP = mkdirP;
     function mkdirP(p, opts, f, made) {
@@ -63505,10 +63497,10 @@ var require_mkdirp = __commonJS({
 // node_modules/multer/storage/disk.js
 var require_disk = __commonJS({
   "node_modules/multer/storage/disk.js"(exports2, module2) {
-    var fs3 = __require("fs");
-    var os = __require("os");
-    var path3 = __require("path");
-    var crypto6 = __require("crypto");
+    var fs3 = require("fs");
+    var os = require("os");
+    var path3 = require("path");
+    var crypto6 = require("crypto");
     var mkdirp = require_mkdirp();
     function getFilename(req, file, cb2) {
       crypto6.randomBytes(16, function(err, raw) {
@@ -63566,7 +63558,7 @@ var require_disk = __commonJS({
 // node_modules/concat-stream/node_modules/readable-stream/lib/internal/streams/stream.js
 var require_stream = __commonJS({
   "node_modules/concat-stream/node_modules/readable-stream/lib/internal/streams/stream.js"(exports2, module2) {
-    module2.exports = __require("stream");
+    module2.exports = require("stream");
   }
 });
 
@@ -63638,9 +63630,9 @@ var require_buffer_list = __commonJS({
       }
       return (hint === "string" ? String : Number)(input);
     }
-    var _require = __require("buffer");
+    var _require = require("buffer");
     var Buffer2 = _require.Buffer;
-    var _require2 = __require("util");
+    var _require2 = require("util");
     var inspect = _require2.inspect;
     var custom2 = inspect && inspect.custom || "inspect";
     function copyBuffer(src, target, offset) {
@@ -64029,7 +64021,7 @@ var require_state = __commonJS({
 // node_modules/util-deprecate/node.js
 var require_node5 = __commonJS({
   "node_modules/util-deprecate/node.js"(exports2, module2) {
-    module2.exports = __require("util").deprecate;
+    module2.exports = require("util").deprecate;
   }
 });
 
@@ -64052,7 +64044,7 @@ var require_stream_writable = __commonJS({
       deprecate: require_node5()
     };
     var Stream2 = require_stream();
-    var Buffer2 = __require("buffer").Buffer;
+    var Buffer2 = require("buffer").Buffer;
     var OurUint8Array = (typeof global !== "undefined" ? global : typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : {}).Uint8Array || function() {
     };
     function _uint8ArrayToBuffer(chunk2) {
@@ -64600,7 +64592,7 @@ var require_stream_duplex = __commonJS({
 // node_modules/string_decoder/node_modules/safe-buffer/index.js
 var require_safe_buffer2 = __commonJS({
   "node_modules/string_decoder/node_modules/safe-buffer/index.js"(exports2, module2) {
-    var buffer = __require("buffer");
+    var buffer = require("buffer");
     var Buffer2 = buffer.Buffer;
     function copyProps(src, dst) {
       for (var key in src) {
@@ -65292,12 +65284,12 @@ var require_stream_readable = __commonJS({
     module2.exports = Readable;
     var Duplex;
     Readable.ReadableState = ReadableState;
-    var EE = __require("events").EventEmitter;
+    var EE = require("events").EventEmitter;
     var EElistenerCount = function EElistenerCount2(emitter, type) {
       return emitter.listeners(type).length;
     };
     var Stream2 = require_stream();
-    var Buffer2 = __require("buffer").Buffer;
+    var Buffer2 = require("buffer").Buffer;
     var OurUint8Array = (typeof global !== "undefined" ? global : typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : {}).Uint8Array || function() {
     };
     function _uint8ArrayToBuffer(chunk2) {
@@ -65306,7 +65298,7 @@ var require_stream_readable = __commonJS({
     function _isUint8Array(obj2) {
       return Buffer2.isBuffer(obj2) || obj2 instanceof OurUint8Array;
     }
-    var debugUtil = __require("util");
+    var debugUtil = require("util");
     var debug;
     if (debugUtil && debugUtil.debuglog) {
       debug = debugUtil.debuglog("stream");
@@ -66224,7 +66216,7 @@ var require_pipeline = __commonJS({
 // node_modules/concat-stream/node_modules/readable-stream/readable.js
 var require_readable = __commonJS({
   "node_modules/concat-stream/node_modules/readable-stream/readable.js"(exports2, module2) {
-    var Stream2 = __require("stream");
+    var Stream2 = require("stream");
     if (process.env.READABLE_STREAM === "disable" && Stream2) {
       module2.exports = Stream2.Readable;
       Object.assign(module2.exports, Stream2);
@@ -114552,11 +114544,11 @@ var require_pdf = __commonJS({
             {
               if (typeof window === "undefined") {
                 isWorkerDisabled = true;
-                if (typeof __require.ensure === "undefined") {
-                  __require.ensure = require_node_ensure();
+                if (typeof require.ensure === "undefined") {
+                  require.ensure = require_node_ensure();
                 }
                 useRequireEnsure = true;
-              } else if (typeof __require !== "undefined" && typeof __require.ensure === "function") {
+              } else if (typeof require !== "undefined" && typeof require.ensure === "function") {
                 useRequireEnsure = true;
               }
               if (typeof requirejs !== "undefined" && requirejs.toUrl) {
@@ -114564,7 +114556,7 @@ var require_pdf = __commonJS({
               }
               var dynamicLoaderSupported = typeof requirejs !== "undefined" && requirejs.load;
               fakeWorkerFilesLoader = useRequireEnsure ? function(callback) {
-                __require.ensure([], function() {
+                require.ensure([], function() {
                   var worker;
                   worker = require_pdf_worker();
                   callback(worker.WorkerMessageHandler);
@@ -117990,7 +117982,7 @@ var require_pdf = __commonJS({
                     } else {
                       input = new Buffer(literals);
                     }
-                    var output = __require("zlib").deflateSync(input, { level: 9 });
+                    var output = require("zlib").deflateSync(input, { level: 9 });
                     return output instanceof Uint8Array ? output : new Uint8Array(output);
                   } catch (e) {
                     (0, _util.warn)("Not compressing PNG because zlib.deflateSync is unavailable: " + e);
@@ -128192,10 +128184,10 @@ var require_pdf = __commonJS({
                 throw new TypeError("Cannot call a class as a function");
               }
             }
-            var fs3 = __require("fs");
-            var http2 = __require("http");
-            var https2 = __require("https");
-            var url = __require("url");
+            var fs3 = require("fs");
+            var http2 = require("http");
+            var https2 = require("https");
+            var url = require("url");
             var PDFNodeStream = (function() {
               function PDFNodeStream2(options) {
                 _classCallCheck(this, PDFNodeStream2);
@@ -176873,11 +176865,11 @@ var require_pdf2 = __commonJS({
             {
               if (typeof window === "undefined") {
                 isWorkerDisabled = true;
-                if (typeof __require.ensure === "undefined") {
-                  __require.ensure = require_node_ensure();
+                if (typeof require.ensure === "undefined") {
+                  require.ensure = require_node_ensure();
                 }
                 useRequireEnsure = true;
-              } else if (typeof __require !== "undefined" && typeof __require.ensure === "function") {
+              } else if (typeof require !== "undefined" && typeof require.ensure === "function") {
                 useRequireEnsure = true;
               }
               if (typeof requirejs !== "undefined" && requirejs.toUrl) {
@@ -176885,7 +176877,7 @@ var require_pdf2 = __commonJS({
               }
               var dynamicLoaderSupported = typeof requirejs !== "undefined" && requirejs.load;
               fakeWorkerFilesLoader = useRequireEnsure ? function(callback) {
-                __require.ensure([], function() {
+                require.ensure([], function() {
                   var worker;
                   worker = require_pdf_worker2();
                   callback(worker.WorkerMessageHandler);
@@ -180309,7 +180301,7 @@ var require_pdf2 = __commonJS({
                     } else {
                       input = new Buffer(literals);
                     }
-                    var output = __require("zlib").deflateSync(input, { level: 9 });
+                    var output = require("zlib").deflateSync(input, { level: 9 });
                     return output instanceof Uint8Array ? output : new Uint8Array(output);
                   } catch (e) {
                     (0, _util.warn)("Not compressing PNG because zlib.deflateSync is unavailable: " + e);
@@ -190028,10 +190020,10 @@ var require_pdf2 = __commonJS({
                 throw new TypeError("Cannot call a class as a function");
               }
             }
-            var fs3 = __require("fs");
-            var http2 = __require("http");
-            var https2 = __require("https");
-            var url = __require("url");
+            var fs3 = require("fs");
+            var http2 = require("http");
+            var https2 = require("https");
+            var url = require("url");
             var PDFNodeStream = (function() {
               function PDFNodeStream2(options) {
                 _classCallCheck(this, PDFNodeStream2);
@@ -233820,11 +233812,11 @@ var require_pdf3 = __commonJS({
             {
               if (typeof window === "undefined") {
                 isWorkerDisabled = true;
-                if (typeof __require.ensure === "undefined") {
-                  __require.ensure = require_node_ensure();
+                if (typeof require.ensure === "undefined") {
+                  require.ensure = require_node_ensure();
                 }
                 useRequireEnsure = true;
-              } else if (typeof __require !== "undefined" && typeof __require.ensure === "function") {
+              } else if (typeof require !== "undefined" && typeof require.ensure === "function") {
                 useRequireEnsure = true;
               }
               if (typeof requirejs !== "undefined" && requirejs.toUrl) {
@@ -233832,7 +233824,7 @@ var require_pdf3 = __commonJS({
               }
               var dynamicLoaderSupported = typeof requirejs !== "undefined" && requirejs.load;
               fakeWorkerFilesLoader = useRequireEnsure ? function(callback) {
-                __require.ensure([], function() {
+                require.ensure([], function() {
                   var worker;
                   worker = require_pdf_worker3();
                   callback(worker.WorkerMessageHandler);
@@ -236063,7 +236055,7 @@ var require_pdf3 = __commonJS({
                     } else {
                       input = new Buffer(literals);
                     }
-                    var output = __require("zlib").deflateSync(input, { level: 9 });
+                    var output = require("zlib").deflateSync(input, { level: 9 });
                     return output instanceof Uint8Array ? output : new Uint8Array(output);
                   } catch (e) {
                     (0, _util.warn)("Not compressing PNG because zlib.deflateSync is unavailable: " + e);
@@ -296558,11 +296550,11 @@ var require_pdf4 = __commonJS({
             {
               if (typeof window === "undefined") {
                 isWorkerDisabled = true;
-                if (typeof __require.ensure === "undefined") {
-                  __require.ensure = require_node_ensure();
+                if (typeof require.ensure === "undefined") {
+                  require.ensure = require_node_ensure();
                 }
                 useRequireEnsure = true;
-              } else if (typeof __require !== "undefined" && typeof __require.ensure === "function") {
+              } else if (typeof require !== "undefined" && typeof require.ensure === "function") {
                 useRequireEnsure = true;
               }
               if (typeof requirejs !== "undefined" && requirejs.toUrl) {
@@ -296570,7 +296562,7 @@ var require_pdf4 = __commonJS({
               }
               var dynamicLoaderSupported = typeof requirejs !== "undefined" && requirejs.load;
               fakeWorkerFilesLoader = useRequireEnsure ? function(callback) {
-                __require.ensure([], function() {
+                require.ensure([], function() {
                   var worker;
                   worker = require_pdf_worker4();
                   callback(worker.WorkerMessageHandler);
@@ -304044,7 +304036,7 @@ var require_pdf4 = __commonJS({
                     } else {
                       input = new Buffer(literals);
                     }
-                    var output = __require("zlib").deflateSync(input, { level: 9 });
+                    var output = require("zlib").deflateSync(input, { level: 9 });
                     return output instanceof Uint8Array ? output : new Uint8Array(output);
                   } catch (e) {
                     (0, _util.warn)("Not compressing PNG because zlib.deflateSync is unavailable: " + e);
@@ -305038,10 +305030,10 @@ var require_pdf4 = __commonJS({
                 throw new TypeError("Cannot call a class as a function");
               }
             }
-            var fs3 = __require("fs");
-            var http2 = __require("http");
-            var https2 = __require("https");
-            var url = __require("url");
+            var fs3 = require("fs");
+            var http2 = require("http");
+            var https2 = require("https");
+            var url = require("url");
             var fileUriRegex = /^file:\/\/\/[a-zA-Z]:\//;
             function parseUrl(sourceUrl) {
               var parsedUrl = url.parse(sourceUrl);
@@ -306522,7 +306514,7 @@ ${pageText}`;
 // node_modules/pdf-parse/index.js
 var require_pdf_parse2 = __commonJS({
   "node_modules/pdf-parse/index.js"(exports2, module2) {
-    var Fs = __require("fs");
+    var Fs = require("fs");
     var Pdf = require_pdf_parse();
     module2.exports = Pdf;
     var isDebugMode = !module2.parent;
@@ -315154,14 +315146,14 @@ var require_isarray = __commonJS({
 // node_modules/readable-stream/lib/internal/streams/stream.js
 var require_stream2 = __commonJS({
   "node_modules/readable-stream/lib/internal/streams/stream.js"(exports2, module2) {
-    module2.exports = __require("stream");
+    module2.exports = require("stream");
   }
 });
 
 // node_modules/readable-stream/node_modules/safe-buffer/index.js
 var require_safe_buffer3 = __commonJS({
   "node_modules/readable-stream/node_modules/safe-buffer/index.js"(exports2, module2) {
-    var buffer = __require("buffer");
+    var buffer = require("buffer");
     var Buffer2 = buffer.Buffer;
     function copyProps(src, dst) {
       for (var key in src) {
@@ -315278,7 +315270,7 @@ var require_util2 = __commonJS({
       typeof arg === "undefined";
     }
     exports2.isPrimitive = isPrimitive2;
-    exports2.isBuffer = __require("buffer").Buffer.isBuffer;
+    exports2.isBuffer = require("buffer").Buffer.isBuffer;
     function objectToString(o) {
       return Object.prototype.toString.call(o);
     }
@@ -315295,7 +315287,7 @@ var require_BufferList = __commonJS({
       }
     }
     var Buffer2 = require_safe_buffer3().Buffer;
-    var util2 = __require("util");
+    var util2 = require("util");
     function copyBuffer(src, target, offset) {
       src.copy(target, offset);
     }
@@ -315958,7 +315950,7 @@ var require_stream_readable2 = __commonJS({
     var isArray2 = require_isarray();
     var Duplex;
     Readable.ReadableState = ReadableState;
-    var EE = __require("events").EventEmitter;
+    var EE = require("events").EventEmitter;
     var EElistenerCount = function(emitter, type) {
       return emitter.listeners(type).length;
     };
@@ -315974,7 +315966,7 @@ var require_stream_readable2 = __commonJS({
     }
     var util2 = Object.create(require_util2());
     util2.inherits = require_inherits();
-    var debugUtil = __require("util");
+    var debugUtil = require("util");
     var debug = void 0;
     if (debugUtil && debugUtil.debuglog) {
       debug = debugUtil.debuglog("stream");
@@ -316757,7 +316749,7 @@ var require_stream_passthrough2 = __commonJS({
 // node_modules/readable-stream/readable.js
 var require_readable2 = __commonJS({
   "node_modules/readable-stream/readable.js"(exports2, module2) {
-    var Stream2 = __require("stream");
+    var Stream2 = require("stream");
     if (process.env.READABLE_STREAM === "disable" && Stream2) {
       module2.exports = Stream2;
       exports2 = module2.exports = Stream2.Readable;
@@ -334138,11 +334130,11 @@ var require_path_is_absolute = __commonJS({
 // node_modules/mammoth/lib/docx/files.js
 var require_files = __commonJS({
   "node_modules/mammoth/lib/docx/files.js"(exports2) {
-    var fs3 = __require("fs");
-    var url = __require("url");
-    var os = __require("os");
-    var dirname = __require("path").dirname;
-    var resolvePath = __require("path").resolve;
+    var fs3 = require("fs");
+    var url = require("url");
+    var os = require("os");
+    var dirname = require("path").dirname;
+    var resolvePath = require("path").resolve;
     var isAbsolutePath = require_path_is_absolute();
     var promises = require_promises2();
     exports2.Files = Files5;
@@ -336892,7 +336884,7 @@ var require_options_reader = __commonJS({
 // node_modules/mammoth/lib/unzip.js
 var require_unzip = __commonJS({
   "node_modules/mammoth/lib/unzip.js"(exports2) {
-    var fs3 = __require("fs");
+    var fs3 = require("fs");
     var promises = require_promises2();
     var zipfile = require_zipfile();
     exports2.openZip = openZip;
@@ -337325,7 +337317,6 @@ __export(enterprisePdfGenerator_exports, {
   passesQualityGate: () => passesQualityGate,
   validateATSCompatibility: () => validateATSCompatibility
 });
-import puppeteer from "puppeteer";
 function parseResumeToWorkNovasTemplate(resumeText) {
   const lines = resumeText.split("\n").map((line2) => line2.trim()).filter((line2) => line2.length > 0);
   const template2 = {
@@ -337492,7 +337483,7 @@ async function generateEnterprisePDF(resumeText, options) {
       </body>
       </html>
     `;
-    const browser = await puppeteer.launch({
+    const browser = await import_puppeteer.default.launch({
       headless: true,
       args: [
         "--no-sandbox",
@@ -337632,9 +337623,11 @@ function validateATSCompatibility(pdfBuffer) {
     suggestions
   };
 }
+var import_puppeteer;
 var init_enterprisePdfGenerator = __esm({
   "server/services/enterprisePdfGenerator.ts"() {
     "use strict";
+    import_puppeteer = __toESM(require("puppeteer"), 1);
     init_worknovasTemplate();
   }
 });
@@ -337959,11 +337952,6 @@ __export(docxTemplateEngine_exports, {
   DocxTemplateEngine: () => DocxTemplateEngine,
   parseResumeTextToStructuredData: () => parseResumeTextToStructuredData
 });
-import { spawn } from "child_process";
-import { promises as fs } from "fs";
-import { join } from "path";
-import { tmpdir } from "os";
-import { randomUUID as randomUUID2 } from "crypto";
 function parseResumeTextToStructuredData(resumeText, score) {
   const lines = resumeText.split("\n").map((line2) => line2.trim()).filter((line2) => line2.length > 0);
   const resumeData = {
@@ -338086,10 +338074,15 @@ function parseResumeTextToStructuredData(resumeText, score) {
   }
   return resumeData;
 }
-var DOCX_INJECTION_SCRIPT, DOCX_TO_PDF_SCRIPT, DocxTemplateEngine;
+var import_child_process2, import_fs, import_path29, import_os, import_crypto, DOCX_INJECTION_SCRIPT, DOCX_TO_PDF_SCRIPT, DocxTemplateEngine;
 var init_docxTemplateEngine = __esm({
   "server/services/docxTemplateEngine.ts"() {
     "use strict";
+    import_child_process2 = require("child_process");
+    import_fs = require("fs");
+    import_path29 = require("path");
+    import_os = require("os");
+    import_crypto = require("crypto");
     DOCX_INJECTION_SCRIPT = `
 import sys
 import json
@@ -338329,19 +338322,19 @@ if __name__ == "__main__":
       tempDir;
       templatePath;
       constructor() {
-        this.tempDir = tmpdir();
-        this.templatePath = join(process.cwd(), "attached_assets", "WorkNovas_AI_CareerOptimizer_Template_1758692029220.docx");
+        this.tempDir = (0, import_os.tmpdir)();
+        this.templatePath = (0, import_path29.join)(process.cwd(), "attached_assets", "WorkNovas_AI_CareerOptimizer_Template_1758692029220.docx");
       }
       // Generate enhanced resume using DOCX template
       async generateEnhancedResumePDF(resumeData) {
-        const tempId = randomUUID2();
-        const tempDocxPath = join(this.tempDir, `worknovas_resume_${tempId}.docx`);
-        const tempPdfPath = join(this.tempDir, `worknovas_resume_${tempId}.pdf`);
-        const injectionScriptPath = join(this.tempDir, `inject_${tempId}.py`);
-        const conversionScriptPath = join(this.tempDir, `convert_${tempId}.py`);
+        const tempId = (0, import_crypto.randomUUID)();
+        const tempDocxPath = (0, import_path29.join)(this.tempDir, `worknovas_resume_${tempId}.docx`);
+        const tempPdfPath = (0, import_path29.join)(this.tempDir, `worknovas_resume_${tempId}.pdf`);
+        const injectionScriptPath = (0, import_path29.join)(this.tempDir, `inject_${tempId}.py`);
+        const conversionScriptPath = (0, import_path29.join)(this.tempDir, `convert_${tempId}.py`);
         try {
-          await fs.writeFile(injectionScriptPath, DOCX_INJECTION_SCRIPT);
-          await fs.writeFile(conversionScriptPath, DOCX_TO_PDF_SCRIPT);
+          await import_fs.promises.writeFile(injectionScriptPath, DOCX_INJECTION_SCRIPT);
+          await import_fs.promises.writeFile(conversionScriptPath, DOCX_TO_PDF_SCRIPT);
           const injectionResult = await this.runPythonScript(
             injectionScriptPath,
             [this.templatePath, tempDocxPath, JSON.stringify(resumeData)]
@@ -338356,7 +338349,7 @@ if __name__ == "__main__":
           if (!conversionResult.success) {
             throw new Error(`PDF conversion failed: ${conversionResult.error}`);
           }
-          const pdfBuffer = await fs.readFile(tempPdfPath);
+          const pdfBuffer = await import_fs.promises.readFile(tempPdfPath);
           await this.cleanup([tempDocxPath, tempPdfPath, injectionScriptPath, conversionScriptPath]);
           return pdfBuffer;
         } catch (error) {
@@ -338372,7 +338365,7 @@ if __name__ == "__main__":
       // Run Python script with arguments
       async runPythonScript(scriptPath, args) {
         return new Promise((resolve) => {
-          const python = spawn("python3", [scriptPath, ...args]);
+          const python = (0, import_child_process2.spawn)("python3", [scriptPath, ...args]);
           let stdout = "";
           let stderr = "";
           python.stdout.on("data", (data) => {
@@ -338394,7 +338387,7 @@ if __name__ == "__main__":
       async cleanup(filePaths) {
         for (const filePath of filePaths) {
           try {
-            await fs.unlink(filePath);
+            await import_fs.promises.unlink(filePath);
           } catch (error) {
           }
         }
@@ -339044,11 +339037,11 @@ var require_caseStudies = __commonJS({
 });
 
 // node_modules/uncrypto/dist/crypto.node.mjs
-import nodeCrypto from "node:crypto";
-var subtle;
+var import_node_crypto, subtle;
 var init_crypto_node = __esm({
   "node_modules/uncrypto/dist/crypto.node.mjs"() {
-    subtle = nodeCrypto.webcrypto?.subtle || {};
+    import_node_crypto = __toESM(require("node:crypto"), 1);
+    subtle = import_node_crypto.default.webcrypto?.subtle || {};
   }
 });
 
@@ -343997,8 +343990,8 @@ var init_aiScoring = __esm({
 var require_data_stream = __commonJS({
   "node_modules/jws/lib/data-stream.js"(exports2, module2) {
     var Buffer2 = require_safe_buffer().Buffer;
-    var Stream2 = __require("stream");
-    var util2 = __require("util");
+    var Stream2 = require("stream");
+    var util2 = require("util");
     function DataStream(data) {
       this.buffer = null;
       this.writable = true;
@@ -344209,8 +344202,8 @@ var require_ecdsa_sig_formatter = __commonJS({
 var require_buffer_equal_constant_time = __commonJS({
   "node_modules/buffer-equal-constant-time/index.js"(exports2, module2) {
     "use strict";
-    var Buffer2 = __require("buffer").Buffer;
-    var SlowBuffer = __require("buffer").SlowBuffer;
+    var Buffer2 = require("buffer").Buffer;
+    var SlowBuffer = require("buffer").SlowBuffer;
     module2.exports = bufferEq;
     function bufferEq(a, b) {
       if (!Buffer2.isBuffer(a) || !Buffer2.isBuffer(b)) {
@@ -344243,9 +344236,9 @@ var require_buffer_equal_constant_time = __commonJS({
 var require_jwa = __commonJS({
   "node_modules/jwa/index.js"(exports2, module2) {
     var Buffer2 = require_safe_buffer().Buffer;
-    var crypto6 = __require("crypto");
+    var crypto6 = require("crypto");
     var formatEcdsa = require_ecdsa_sig_formatter();
-    var util2 = __require("util");
+    var util2 = require("util");
     var MSG_INVALID_ALGORITHM = '"%s" is not a valid algorithm.\n  Supported algorithms are:\n  "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512" and "none".';
     var MSG_INVALID_SECRET = "secret must be a string or buffer";
     var MSG_INVALID_VERIFIER_KEY = "key must be a string or a buffer";
@@ -344466,7 +344459,7 @@ var require_jwa = __commonJS({
 // node_modules/jws/lib/tostring.js
 var require_tostring = __commonJS({
   "node_modules/jws/lib/tostring.js"(exports2, module2) {
-    var Buffer2 = __require("buffer").Buffer;
+    var Buffer2 = require("buffer").Buffer;
     module2.exports = function toString2(obj2) {
       if (typeof obj2 === "string")
         return obj2;
@@ -344483,9 +344476,9 @@ var require_sign_stream = __commonJS({
     var Buffer2 = require_safe_buffer().Buffer;
     var DataStream = require_data_stream();
     var jwa = require_jwa();
-    var Stream2 = __require("stream");
+    var Stream2 = require("stream");
     var toString2 = require_tostring();
-    var util2 = __require("util");
+    var util2 = require("util");
     function base64url(string, encoding) {
       return Buffer2.from(string, encoding).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
     }
@@ -344553,9 +344546,9 @@ var require_verify_stream = __commonJS({
     var Buffer2 = require_safe_buffer().Buffer;
     var DataStream = require_data_stream();
     var jwa = require_jwa();
-    var Stream2 = __require("stream");
+    var Stream2 = require("stream");
     var toString2 = require_tostring();
-    var util2 = __require("util");
+    var util2 = require("util");
     var JWS_REGEX = /^[a-zA-Z0-9\-_]+?\.[a-zA-Z0-9\-_]+?\.([a-zA-Z0-9\-_]+)?$/;
     function isObject4(thing) {
       return Object.prototype.toString.call(thing) === "[object Object]";
@@ -346787,7 +346780,7 @@ var require_verify = __commonJS({
     var validateAsymmetricKey = require_validateAsymmetricKey();
     var PS_SUPPORTED = require_psSupported();
     var jws = require_jws();
-    var { KeyObject, createSecretKey, createPublicKey } = __require("crypto");
+    var { KeyObject, createSecretKey, createPublicKey } = require("crypto");
     var PUB_KEY_ALGS = ["RS256", "RS384", "RS512"];
     var EC_KEY_ALGS = ["ES256", "ES384", "ES512"];
     var RSA_KEY_ALGS = ["RS256", "RS384", "RS512"];
@@ -347427,7 +347420,7 @@ var require_sign2 = __commonJS({
     var isPlainObject = require_lodash5();
     var isString = require_lodash6();
     var once = require_lodash7();
-    var { KeyObject, createSecretKey, createPrivateKey } = __require("crypto");
+    var { KeyObject, createSecretKey, createPrivateKey } = require("crypto");
     var SUPPORTED_ALGS = ["RS256", "RS384", "RS512", "ES256", "ES384", "ES512", "HS256", "HS384", "HS512", "none"];
     if (PS_SUPPORTED) {
       SUPPORTED_ALGS.splice(3, 0, "PS256", "PS384", "PS512");
@@ -347663,7 +347656,6 @@ __export(jwt_exports, {
   verifyAccessToken: () => verifyAccessToken,
   verifyRefreshToken: () => verifyRefreshToken
 });
-import crypto4 from "crypto";
 function generateAccessToken(userId, email, role) {
   const payload = {
     userId,
@@ -347722,13 +347714,14 @@ function getTokenExpiration(token) {
     return null;
   }
 }
-var import_jsonwebtoken, ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET, ACCESS_TOKEN_EXPIRY, REFRESH_TOKEN_EXPIRY;
+var import_jsonwebtoken, import_crypto2, ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET, ACCESS_TOKEN_EXPIRY, REFRESH_TOKEN_EXPIRY;
 var init_jwt = __esm({
   "server/utils/jwt.ts"() {
     "use strict";
     import_jsonwebtoken = __toESM(require_jsonwebtoken(), 1);
-    ACCESS_TOKEN_SECRET = process.env.JWT_ACCESS_SECRET || crypto4.randomBytes(64).toString("hex");
-    REFRESH_TOKEN_SECRET = process.env.JWT_REFRESH_SECRET || crypto4.randomBytes(64).toString("hex");
+    import_crypto2 = __toESM(require("crypto"), 1);
+    ACCESS_TOKEN_SECRET = process.env.JWT_ACCESS_SECRET || import_crypto2.default.randomBytes(64).toString("hex");
+    REFRESH_TOKEN_SECRET = process.env.JWT_REFRESH_SECRET || import_crypto2.default.randomBytes(64).toString("hex");
     ACCESS_TOKEN_EXPIRY = "15m";
     REFRESH_TOKEN_EXPIRY = "30d";
   }
@@ -347848,20 +347841,25 @@ var init_mobileAuth = __esm({
 });
 
 // api/vercel-entry.ts
+var vercel_entry_exports = {};
+__export(vercel_entry_exports, {
+  default: () => handler
+});
+module.exports = __toCommonJS(vercel_entry_exports);
 var import_express = __toESM(require_express2(), 1);
+var import_serverless4 = require("@neondatabase/serverless");
 init_neon_serverless();
 init_schema2();
-import { Pool as Pool4, neonConfig as neonConfig3 } from "@neondatabase/serverless";
 
 // server/routes.ts
-import { createServer } from "http";
+var import_http = require("http");
 
 // node_modules/stripe/esm/platform/NodePlatformFunctions.js
-import * as crypto3 from "crypto";
-import { EventEmitter } from "events";
+var crypto3 = __toESM(require("crypto"), 1);
+var import_events = require("events");
 
 // node_modules/stripe/esm/crypto/NodeCryptoProvider.js
-import * as crypto2 from "crypto";
+var crypto2 = __toESM(require("crypto"), 1);
 
 // node_modules/stripe/esm/crypto/CryptoProvider.js
 var CryptoProvider = class {
@@ -347918,8 +347916,8 @@ var NodeCryptoProvider = class extends CryptoProvider {
 };
 
 // node_modules/stripe/esm/net/NodeHttpClient.js
-import * as http_ from "http";
-import * as https_ from "https";
+var http_ = __toESM(require("http"), 1);
+var https_ = __toESM(require("https"), 1);
 
 // node_modules/stripe/esm/net/HttpClient.js
 var HttpClient = class _HttpClient {
@@ -348688,13 +348686,13 @@ var TemporarySessionExpiredError = class extends StripeError {
 };
 
 // node_modules/stripe/esm/platform/NodePlatformFunctions.js
-import { exec } from "child_process";
+var import_child_process = require("child_process");
 var StreamProcessingError = class extends StripeError {
 };
 var NodePlatformFunctions = class extends PlatformFunctions {
   constructor() {
     super();
-    this._exec = exec;
+    this._exec = import_child_process.exec;
     this._UNAME_CACHE = null;
   }
   /** @override */
@@ -348750,11 +348748,11 @@ var NodePlatformFunctions = class extends PlatformFunctions {
     return super.secureCompare(a, b);
   }
   createEmitter() {
-    return new EventEmitter();
+    return new import_events.EventEmitter();
   }
   /** @override */
   tryBufferData(data) {
-    if (!(data.file.data instanceof EventEmitter)) {
+    if (!(data.file.data instanceof import_events.EventEmitter)) {
       return Promise.resolve(data);
     }
     const bufferArray = [];
@@ -352945,16 +352943,16 @@ var Stripe = createStripe(new NodePlatformFunctions());
 var stripe_esm_node_default = Stripe;
 
 // server/routes.ts
+var import_crypto3 = __toESM(require("crypto"), 1);
 var import_bcrypt = __toESM(require_bcrypt(), 1);
 var import_otplib = __toESM(require_otplib(), 1);
 var import_qrcode = __toESM(require_lib3(), 1);
+var import_fs2 = __toESM(require("fs"), 1);
+var import_path30 = __toESM(require("path"), 1);
 init_storage();
 init_schema2();
 init_openai();
 var import_multer = __toESM(require_multer(), 1);
-import crypto5 from "crypto";
-import fs2 from "fs";
-import path2 from "path";
 
 // server/services/openai.ts
 init_openai();
@@ -353384,19 +353382,19 @@ function getOpenAI() {
   return openai5;
 }
 function hashToken(token) {
-  return crypto5.createHash("sha256").update(token).digest("hex");
+  return import_crypto3.default.createHash("sha256").update(token).digest("hex");
 }
 function generateRandomToken() {
-  return crypto5.randomBytes(32).toString("hex");
+  return import_crypto3.default.randomBytes(32).toString("hex");
 }
 function generateSecureSessionToken() {
-  return crypto5.randomBytes(32).toString("hex");
+  return import_crypto3.default.randomBytes(32).toString("hex");
 }
 function generateSlug() {
-  return crypto5.randomBytes(16).toString("hex");
+  return import_crypto3.default.randomBytes(16).toString("hex");
 }
 function generateCSRFToken() {
-  return crypto5.randomBytes(32).toString("hex");
+  return import_crypto3.default.randomBytes(32).toString("hex");
 }
 async function validateCSRF(req, res, next) {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
@@ -353687,7 +353685,7 @@ async function registerRoutes(app2) {
           message: "Invalid verification code"
         });
       }
-      const sessionToken = crypto5.randomBytes(64).toString("hex");
+      const sessionToken = import_crypto3.default.randomBytes(64).toString("hex");
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1e3);
       const session = await storage.createAdminSession({
         userId: adminUser.id,
@@ -356219,9 +356217,9 @@ data: {"completed": true}
         }
       } else if (application.resumeUrl && !application.resumeUrl.startsWith("database://")) {
         try {
-          const filepath = path2.join(process.cwd(), application.resumeUrl);
-          const fileBuffer = await fs2.promises.readFile(filepath);
-          const fileExtension = path2.extname(filepath).toLowerCase();
+          const filepath = import_path30.default.join(process.cwd(), application.resumeUrl);
+          const fileBuffer = await import_fs2.default.promises.readFile(filepath);
+          const fileExtension = import_path30.default.extname(filepath).toLowerCase();
           if (fileExtension === ".pdf") {
             const pdfParse = (await Promise.resolve().then(() => __toESM(require_pdf_parse2(), 1))).default;
             const pdfData = await pdfParse(fileBuffer);
@@ -356264,12 +356262,12 @@ data: {"completed": true}
       }
       if (application.resumeUrl && !application.resumeUrl.startsWith("database://")) {
         try {
-          const filepath = path2.join(process.cwd(), application.resumeUrl);
-          const fileBuffer = await fs2.promises.readFile(filepath);
-          const ext = path2.extname(filepath).toLowerCase();
+          const filepath = import_path30.default.join(process.cwd(), application.resumeUrl);
+          const fileBuffer = await import_fs2.default.promises.readFile(filepath);
+          const ext = import_path30.default.extname(filepath).toLowerCase();
           const mimeType = ext === ".pdf" ? "application/pdf" : ext === ".docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/octet-stream";
           res.setHeader("Content-Type", mimeType);
-          res.setHeader("Content-Disposition", `attachment; filename="${path2.basename(filepath)}"`);
+          res.setHeader("Content-Disposition", `attachment; filename="${import_path30.default.basename(filepath)}"`);
           res.setHeader("Content-Length", fileBuffer.length);
           return res.send(fileBuffer);
         } catch (fsError) {
@@ -356318,9 +356316,9 @@ data: {"completed": true}
           }
         } else if (application.resumeUrl && !application.resumeUrl.startsWith("database://")) {
           try {
-            const filepath = path2.join(process.cwd(), application.resumeUrl);
-            const fileBuffer = await fs2.promises.readFile(filepath);
-            const fileExtension = path2.extname(filepath).toLowerCase();
+            const filepath = import_path30.default.join(process.cwd(), application.resumeUrl);
+            const fileBuffer = await import_fs2.default.promises.readFile(filepath);
+            const fileExtension = import_path30.default.extname(filepath).toLowerCase();
             if (fileExtension === ".pdf") {
               const pdfParse = (await Promise.resolve().then(() => __toESM(require_pdf_parse2(), 1))).default;
               const pdfData = await pdfParse(fileBuffer);
@@ -356773,7 +356771,7 @@ data: {"completed": true}
         await storage.updateUserFailedLogins(user.id, 0);
       }
       if (user.twoFactorEnabled) {
-        const tempToken = crypto5.randomBytes(32).toString("hex");
+        const tempToken = import_crypto3.default.randomBytes(32).toString("hex");
         await storage.createAdminSession({
           userId: user.id,
           token: tempToken,
@@ -356789,7 +356787,7 @@ data: {"completed": true}
         });
       }
       const { generateAccessToken: generateAccessToken2, generateRefreshToken: generateRefreshToken2 } = await Promise.resolve().then(() => (init_jwt(), jwt_exports));
-      const tokenId = crypto5.randomBytes(16).toString("hex");
+      const tokenId = import_crypto3.default.randomBytes(16).toString("hex");
       const accessToken = generateAccessToken2(user.id, user.email, user.role);
       const refreshToken = generateRefreshToken2(user.id, tokenId);
       await storage.createRefreshToken({
@@ -356873,7 +356871,7 @@ data: {"completed": true}
       }
       await storage.deleteAdminSession(session.id);
       const { generateAccessToken: generateAccessToken2, generateRefreshToken: generateRefreshToken2 } = await Promise.resolve().then(() => (init_jwt(), jwt_exports));
-      const tokenId = crypto5.randomBytes(16).toString("hex");
+      const tokenId = import_crypto3.default.randomBytes(16).toString("hex");
       const accessToken = generateAccessToken2(user.id, user.email, user.role);
       const refreshToken = generateRefreshToken2(user.id, tokenId);
       await storage.createRefreshToken({
@@ -357364,12 +357362,12 @@ data: {"completed": true}
   if (isServerless) {
     return null;
   }
-  const httpServer = createServer(app2);
+  const httpServer = (0, import_http.createServer)(app2);
   return httpServer;
 }
 
 // api/vercel-entry.ts
-neonConfig3.webSocketConstructor = void 0;
+import_serverless4.neonConfig.webSocketConstructor = void 0;
 var app = null;
 var pool2 = null;
 async function getApp() {
@@ -357380,7 +357378,7 @@ async function getApp() {
   if (!DATABASE_URL2) {
     throw new Error("Database URL not configured");
   }
-  pool2 = new Pool4({ connectionString: DATABASE_URL2 });
+  pool2 = new import_serverless4.Pool({ connectionString: DATABASE_URL2 });
   const db2 = drizzle({ client: pool2, schema: schema_exports });
   const newApp = (0, import_express.default)();
   await registerRoutes(newApp);
@@ -357399,9 +357397,6 @@ async function handler(req, res) {
     });
   }
 }
-export {
-  handler as default
-};
 /*! Bundled license information:
 
 depd/index.js:
@@ -357762,4 +357757,4 @@ object-assign/index.js:
   @license MIT
   *)
 */
-//# sourceMappingURL=index.js.map
+//# sourceMappingURL=index.cjs.map

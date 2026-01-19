@@ -5,8 +5,8 @@ build({
   bundle: true,
   platform: 'node',
   target: 'node18',
-  format: 'esm',
-  outfile: 'api/index.js',
+  format: 'cjs',  // Changed to CommonJS
+  outfile: 'api/index.cjs',  // Changed extension
   external: [
     '@neondatabase/serverless',
     'ws',
