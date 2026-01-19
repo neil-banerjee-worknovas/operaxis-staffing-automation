@@ -189,7 +189,7 @@ export interface IStorage {
   getAdminSessionByToken(token: string): Promise<AdminSession | undefined>;
   updateAdminSession(id: string, updates: Partial<AdminSession>): Promise<AdminSession | undefined>;
   deleteAdminSession(id: string): Promise<boolean>;
-  cleanupExpiredSessions(): Promise<number>;
+  cleanupExpiredAdminSessions(): Promise<number>;
   updateUserFailedLogins(userId: string, attempts: number, lockedUntil?: Date): Promise<void>;
 
   // Mobile refresh token methods
@@ -931,7 +931,7 @@ export class DatabaseStorage implements IStorage {
     return result.rowCount > 0;
   }
 
-  async cleanupExpiredSessions(): Promise<number> {
+  async cleanupExpiredAdminSessions(): Promise<number> {
     const result = await db
       .update(adminSessions)
       .set({ isActive: false })
