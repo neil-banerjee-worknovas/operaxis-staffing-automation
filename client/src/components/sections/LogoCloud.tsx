@@ -1,5 +1,6 @@
-import { motion } from "framer-motion";
+import { motion, useAnimation } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
 interface ClientLogo {
   id: string;
@@ -8,6 +9,9 @@ interface ClientLogo {
 }
 
 export default function LogoCloud() {
+  const [isPaused, setIsPaused] = useState(false);
+  const controls = useAnimation();
+
   const { data: logos = [] } = useQuery<ClientLogo[]>({
     queryKey: ['/api/logos'],
   });
@@ -61,10 +65,14 @@ export default function LogoCloud() {
         </motion.h2>
         
         {/* Sliding Logo Container */}
-        <div className="relative">
+        <div
+          className="relative"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
           <motion.div
             className="flex items-center gap-12"
-            animate={{
+            animate={isPaused ? {} : {
               x: [0, -(208 * displayLogos.length)] // Move exactly one full set width for seamless loop (w-40 = 160px + 48px gap)
             }}
             transition={{
@@ -89,7 +97,7 @@ export default function LogoCloud() {
                     alt={`${logo.name} logo`}
                     width="160"
                     height="64"
-                    className="max-h-14 max-w-full object-contain grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                    className="max-h-14 max-w-full object-contain opacity-90 hover:opacity-100 hover:scale-110 transition-all duration-300"
                   />
                 ) : (
                   <span className="text-sm font-semibold text-ink whitespace-nowrap">
@@ -111,7 +119,7 @@ export default function LogoCloud() {
                     alt={`${logo.name} logo`}
                     width="160"
                     height="64"
-                    className="max-h-14 max-w-full object-contain grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                    className="max-h-14 max-w-full object-contain opacity-90 hover:opacity-100 hover:scale-110 transition-all duration-300"
                   />
                 ) : (
                   <span className="text-sm font-semibold text-ink whitespace-nowrap">
