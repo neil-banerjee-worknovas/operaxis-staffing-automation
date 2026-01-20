@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 
 interface ClientLogo {
   id: string;
@@ -9,8 +8,6 @@ interface ClientLogo {
 }
 
 export default function LogoCloud() {
-  const [isPaused, setIsPaused] = useState(false);
-
   const { data: logos = [] } = useQuery<ClientLogo[]>({
     queryKey: ['/api/logos'],
   });
@@ -64,16 +61,11 @@ export default function LogoCloud() {
         </motion.h2>
 
         {/* Sliding Logo Container */}
-        <div
-          className="relative"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
+        <div className="relative">
           <div
             className="flex items-center gap-12"
             style={{
               animation: `scroll ${displayLogos.length * 2.5}s linear infinite`,
-              animationPlayState: isPaused ? 'paused' : 'running',
             }}
           >
             <style>{`
