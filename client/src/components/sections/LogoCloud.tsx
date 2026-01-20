@@ -1,4 +1,4 @@
-import { motion, useAnimation } from "framer-motion";
+import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -10,7 +10,6 @@ interface ClientLogo {
 
 export default function LogoCloud() {
   const [isPaused, setIsPaused] = useState(false);
-  const controls = useAnimation();
 
   const { data: logos = [] } = useQuery<ClientLogo[]>({
     queryKey: ['/api/logos'],
@@ -53,7 +52,7 @@ export default function LogoCloud() {
   return (
     <section className="bg-white py-20 overflow-hidden">
       <div className="container mx-auto px-4 lg:px-8">
-        <motion.h2 
+        <motion.h2
           className="text-center text-2xl font-bold text-ink mb-16"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -63,27 +62,30 @@ export default function LogoCloud() {
         >
           Trusted by leading employers in Texas, California, and all across USA.
         </motion.h2>
-        
+
         {/* Sliding Logo Container */}
         <div
           className="relative"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          <motion.div
+          <div
             className="flex items-center gap-12"
-            animate={isPaused ? {} : {
-              x: [0, -(208 * displayLogos.length)] // Move exactly one full set width for seamless loop (w-40 = 160px + 48px gap)
-            }}
-            transition={{
-              x: {
-                repeat: Infinity,
-                repeatType: "loop",
-                duration: displayLogos.length * 2.5, // Smooth, consistent speed
-                ease: "linear",
-              },
+            style={{
+              animation: `scroll ${displayLogos.length * 2.5}s linear infinite`,
+              animationPlayState: isPaused ? 'paused' : 'running',
             }}
           >
+            <style>{`
+              @keyframes scroll {
+                0% {
+                  transform: translateX(0);
+                }
+                100% {
+                  transform: translateX(-${208 * displayLogos.length}px);
+                }
+              }
+            `}</style>
             {/* First set of logos */}
             {displayLogos.map((logo) => (
               <div
@@ -128,7 +130,7 @@ export default function LogoCloud() {
                 )}
               </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
