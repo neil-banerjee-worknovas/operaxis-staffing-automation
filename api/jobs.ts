@@ -1,7 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { db } from './dbHelper';
-import { jobs } from './shared/schema';
-import { eq, desc } from 'drizzle-orm';
+import { sql } from './dbHelper';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
@@ -18,12 +16,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(405).json({ error: 'Method not allowed' });
     }
 
-    // Fetch all active jobs, sorted by creation date
-    const allJobs = await db
-      .select()
-      .from(jobs)
-      .where(eq(jobs.active, true))
-      .orderBy(desc(jobs.createdAt));
+    // Fetch all active jobs using raw SQL
+    const allJobs = await sql`
+      SELECT * FROM jobs
+      WHERE active = true
+      ORDER BY created_at DESC
+    `;
 
     res.status(200).json(allJobs);
   } catch (err: any) {

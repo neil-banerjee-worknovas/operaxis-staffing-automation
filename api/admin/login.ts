@@ -1,9 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { db } from './dbHelper';
-import { users } from '../shared/schema';
-import { eq, and } from 'drizzle-orm';
+import { sql } from '../dbHelper';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Enable CORS
@@ -29,22 +27,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    // Find admin user
-    const [admin] = await db
-      .select()
-      .from(users)
-      .where(and(
-        eq(users.username, username),
-        eq(users.role, 'admin')
-      ))
-      .limit(1);
+    // Find admin user using raw SQL
+    const users = await sql`
+      SELECT * FROM users
+      WHERE username = ${username}
+      AND role = 'admin'
+      LIMIT 1
+    `;
 
-    if (!admin) {
+    if (users.length === 0) {
       return res.status(401).json({
         error: 'Invalid credentials',
         message: 'Invalid username or password'
       });
     }
+
+    const admin = users[0];
 
     // Verify password
     const valid = await bcrypt.compare(password, admin.password);

@@ -101,6 +101,7 @@
     "pino": "^10.0.0",
     "pino-http": "^11.0.0",
     "playwright": "^1.55.1",
+    "postgres": "^3.4.8",
     "puppeteer": "^24.22.2",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",

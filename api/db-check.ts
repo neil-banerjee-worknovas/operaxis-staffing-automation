@@ -6,7 +6,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const result = await sql`select 1 as ok, current_timestamp as timestamp`;
     res.status(200).json({
       database: 'connected',
-      result,
+      result: result[0],
       timestamp: Date.now()
     });
   } catch (err: any) {
