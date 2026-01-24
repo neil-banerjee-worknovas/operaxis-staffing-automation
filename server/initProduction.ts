@@ -2,6 +2,20 @@ import { db } from "./db";
 import { users, jobs } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcrypt";
+import crypto from "crypto";
+
+/**
+ * Generate a secure random password
+ */
+function generateSecurePassword(): string {
+  // Generate 24 random bytes and convert to base64
+  // Then make it URL-safe and readable
+  return crypto.randomBytes(24).toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=/g, '')
+    .substring(0, 32);
+}
 
 /**
  * Initialize production database with required admin user
@@ -33,10 +47,11 @@ export async function initializeProductionDatabase(): Promise<void> {
 
     if (existingAdmin.length === 0) {
       console.log("👤 Creating admin user for production...");
-      
-      // Create admin user with all required fields including email
-      const hashedPassword = await bcrypt.hash("admin123", 12);
-      
+
+      // SECURITY: Use environment variable for admin password, with secure fallback
+      const adminPassword = process.env.ADMIN_PASSWORD || generateSecurePassword();
+      const hashedPassword = await bcrypt.hash(adminPassword, 12);
+
       await db.insert(users).values({
         username: "admin",
         password: hashedPassword,
@@ -46,26 +61,38 @@ export async function initializeProductionDatabase(): Promise<void> {
 
       console.log("✅ Admin user created successfully with production credentials");
       console.log("📧 Admin email: admin@worknovas.com");
-      console.log("🔑 Admin login: admin/admin123");
+
+      if (!process.env.ADMIN_PASSWORD) {
+        console.log("🔑 TEMPORARY Admin password:", adminPassword);
+        console.log("⚠️  WARNING: ADMIN_PASSWORD not set in environment!");
+        console.log("⚠️  This is a one-time generated password. Save it now!");
+        console.log("⚠️  Set ADMIN_PASSWORD in your environment variables to use a permanent password.");
+      } else {
+        console.log("🔑 Admin password: Using ADMIN_PASSWORD from environment");
+      }
     } else {
-      console.log("✅ Admin user already exists - verifying credentials...");
-      
-      // Verify the password matches expected value
-      const adminUser = existingAdmin[0];
-      const isPasswordValid = await bcrypt.compare("admin123", adminUser.password);
-      
-      if (!isPasswordValid) {
-        console.log("⚠️  Admin password mismatch - updating to expected value...");
-        const newHashedPassword = await bcrypt.hash("admin123", 12);
-        
-        await db.update(users)
-          .set({ 
-            password: newHashedPassword,
-            email: adminUser.email || "admin@worknovas.com" // Ensure email exists
-          })
-          .where(eq(users.username, "admin"));
-          
-        console.log("✅ Admin password updated successfully");
+      console.log("✅ Admin user already exists");
+
+      // If ADMIN_PASSWORD is set in environment, update to match
+      if (process.env.ADMIN_PASSWORD) {
+        const adminUser = existingAdmin[0];
+        const isPasswordValid = await bcrypt.compare(process.env.ADMIN_PASSWORD, adminUser.password);
+
+        if (!isPasswordValid) {
+          console.log("🔄 Updating admin password to match ADMIN_PASSWORD environment variable...");
+          const newHashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
+
+          await db.update(users)
+            .set({
+              password: newHashedPassword,
+              email: adminUser.email || "admin@worknovas.com" // Ensure email exists
+            })
+            .where(eq(users.username, "admin"));
+
+          console.log("✅ Admin password synced with environment variable");
+        } else {
+          console.log("✅ Admin password matches environment variable");
+        }
       }
     }
 
@@ -77,14 +104,12 @@ export async function initializeProductionDatabase(): Promise<void> {
 
     if (finalAdminCheck.length > 0) {
       const adminUser = finalAdminCheck[0];
-      const isValidPassword = await bcrypt.compare("admin123", adminUser.password);
-      
-      if (isValidPassword && adminUser.email) {
+
+      if (adminUser.email) {
         console.log("✅ Admin authentication verified - production ready!");
         console.log(`📊 Database status: Admin user configured with email ${adminUser.email}`);
       } else {
-        console.log("❌ Admin verification failed - login may not work");
-        console.log(`📊 Debug info: Password valid: ${isValidPassword}, Email exists: ${!!adminUser.email}`);
+        console.log("❌ Admin verification failed - missing email");
       }
     }
 

@@ -446,7 +446,8 @@ export default function AICareerOptimizer() {
 
       if (!uploadResponse.ok) {
         const errorData = await uploadResponse.json().catch(() => ({ message: 'Upload failed' }));
-        throw new Error(errorData.message || 'Upload failed');
+        console.error('Upload failed:', errorData);
+        throw new Error(errorData.message || 'Upload failed. Please try again.');
       }
 
       const uploadResult = await uploadResponse.json();
@@ -469,7 +470,8 @@ export default function AICareerOptimizer() {
 
       if (!analysisResponse.ok) {
         const errorData = await analysisResponse.json().catch(() => ({ message: 'Analysis failed' }));
-        throw new Error(errorData.message || 'Analysis failed');
+        console.error('Analysis failed:', errorData);
+        throw new Error(errorData.message || 'Analysis failed. Please try again.');
       }
 
       const analysisResult = await analysisResponse.json();
@@ -502,14 +504,28 @@ export default function AICareerOptimizer() {
       }, 500);
       
     } catch (error: any) {
-      console.error('Analysis error:', error);
-      
+      console.error('❌ Analysis error:', error);
+      console.error('❌ Error details:', {
+        message: error.message,
+        stack: error.stack,
+        selectedFile: selectedFile?.name
+      });
+
       // Clear progress simulation
       clearProgress();
-      
-      // Show error screen with server message
-      const errorMessage = error.message || "There was an error analyzing your resume. Please try again.";
-      
+
+      // Show error screen with detailed server message
+      let errorMessage = error.message || "There was an error analyzing your resume. Please try again.";
+
+      // Add helpful hints based on error type
+      if (errorMessage.includes("Upload not found")) {
+        errorMessage = "Your upload session expired. Please upload your resume again.";
+      } else if (errorMessage.includes("extract text")) {
+        errorMessage = "Could not read your resume. Please ensure it's a valid PDF, DOCX, or TXT file with readable text.";
+      } else if (errorMessage.includes("configuration error")) {
+        errorMessage = "Our AI service is temporarily unavailable. Please try again later or contact support.";
+      }
+
       setErrorState({
         hasError: true,
         message: errorMessage

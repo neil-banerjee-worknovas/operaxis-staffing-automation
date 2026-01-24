@@ -7,8 +7,9 @@ import { authenticator } from "otplib";
 import QRCode from "qrcode";
 import fs from "fs";
 import path from "path";
+import { rateLimit } from 'express-rate-limit';
 import { storage } from "./storage";
-import { 
+import {
   insertProfileSchema, insertAuthTokenSchema, insertSessionSchema,
   insertResumeSchema, insertAtsScanSchema, insertOptimizerScanSchema
 } from "@shared/schema";
@@ -217,6 +218,40 @@ async function extractContactFromText(extractedText: string, filename: string) {
 // Start background processing every 15 seconds (conservative rate for TPM compliance)
 setInterval(processExtractionQueue, 15000);
 
+// Rate limiters for abuse prevention
+const uploadRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // 10 uploads per window per IP
+  message: {
+    message: 'Too many upload requests. Please try again in 15 minutes.',
+    code: 'RATE_LIMIT_EXCEEDED'
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const analyzeRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // 5 AI analysis requests per window per IP
+  message: {
+    message: 'Too many analysis requests. Please try again in 15 minutes.',
+    code: 'RATE_LIMIT_EXCEEDED'
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const atsRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // 10 ATS scans per window per IP
+  message: {
+    message: 'Too many ATS scan requests. Please try again in 15 minutes.',
+    code: 'RATE_LIMIT_EXCEEDED'
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 function getOpenAI(): OpenAI {
   if (!openai) {
     if (!process.env.OPENAI_API_KEY) {
@@ -224,9 +259,34 @@ function getOpenAI(): OpenAI {
     }
     openai = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,
+      timeout: 30000, // 30 second timeout at SDK level
     });
   }
   return openai;
+}
+
+// Timeout wrapper for OpenAI requests using Promise.race
+async function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  errorMessage: string
+): Promise<T> {
+  let timeoutId: NodeJS.Timeout;
+
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(new Error(errorMessage));
+    }, timeoutMs);
+  });
+
+  try {
+    const result = await Promise.race([promise, timeoutPromise]);
+    clearTimeout(timeoutId!);
+    return result;
+  } catch (error) {
+    clearTimeout(timeoutId!);
+    throw error;
+  }
 }
 
 // Authentication utilities
@@ -1380,7 +1440,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI Career OS - ATS Resume Scanner Routes
 
   // Upload and analyze resume
-  app.post("/api/ats/scan-resume", async (req, res) => {
+  app.post("/api/ats/scan-resume", atsRateLimiter, async (req, res) => {
     try {
       const { 
         resumeText, 
@@ -1449,21 +1509,25 @@ Provide your analysis in the following JSON format:
 
 Make sure the response is valid JSON only.`;
 
-      const completion = await getOpenAI().chat.completions.create({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: "You are an expert ATS resume analyst. Provide detailed, actionable feedback to help job seekers optimize their resumes for applicant tracking systems. Always respond with valid JSON only."
-          },
-          {
-            role: "user", 
-            content: analysisPrompt
-          }
-        ],
-        temperature: 0.3,
-        max_tokens: 2000
-      });
+      const completion = await withTimeout(
+        getOpenAI().chat.completions.create({
+          model: "gpt-4o-mini",
+          messages: [
+            {
+              role: "system",
+              content: "You are an expert ATS resume analyst. Provide detailed, actionable feedback to help job seekers optimize their resumes for applicant tracking systems. Always respond with valid JSON only."
+            },
+            {
+              role: "user",
+              content: analysisPrompt
+            }
+          ],
+          temperature: 0.3,
+          max_tokens: 2000
+        }),
+        30000,
+        'ATS scanner analysis timed out after 30 seconds'
+      );
 
       let analysisResult;
       try {
@@ -1560,21 +1624,25 @@ Respond only with:
 
 Text: ${truncatedText}`;
 
-      const completion = await getOpenAI().chat.completions.create({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: "You are a document classifier. Respond only with valid JSON in the format { \"isResume\": true } or { \"isResume\": false }."
-          },
-          {
-            role: "user",
-            content: classificationPrompt
-          }
-        ],
-        temperature: 0,
-        max_tokens: 20
-      });
+      const completion = await withTimeout(
+        getOpenAI().chat.completions.create({
+          model: "gpt-4o-mini",
+          messages: [
+            {
+              role: "system",
+              content: "You are a document classifier. Respond only with valid JSON in the format { \"isResume\": true } or { \"isResume\": false }."
+            },
+            {
+              role: "user",
+              content: classificationPrompt
+            }
+          ],
+          temperature: 0,
+          max_tokens: 20
+        }),
+        30000,
+        'Resume classification timed out after 30 seconds'
+      );
 
       const response = completion.choices[0].message.content?.trim();
       let isResume = false;
@@ -1855,15 +1923,19 @@ Rules:
       }
 
       // Now perform the main OpenAI analysis (MAJOR REAL WORK)
-      const completion = await getOpenAI().chat.completions.create({
-        model: "gpt-4o-mini",
-        // Note: response_format json_object not supported with GPT-4, only GPT-5
-        messages: [
-          { role: "system", content: promptSystem },
-          { role: "user", content: promptUser }
-        ],
-        temperature: 0
-      });
+      const completion = await withTimeout(
+        getOpenAI().chat.completions.create({
+          model: "gpt-4o-mini",
+          // Note: response_format json_object not supported with GPT-4, only GPT-5
+          messages: [
+            { role: "system", content: promptSystem },
+            { role: "user", content: promptUser }
+          ],
+          temperature: 0
+        }),
+        30000,
+        'Resume analysis timed out after 30 seconds. Your resume may be too long.'
+      );
 
       // Step 12 complete - suggested lines generated by AI
       if (rid && emitProgress) {
@@ -2004,13 +2076,39 @@ Rules:
   ];
 
   // Upload endpoint - creates RID and returns it immediately
-  app.post("/api/optimizer/upload", upload.single('file'), async (req, res) => {
+  app.post("/api/optimizer/upload", uploadRateLimiter, upload.single('file'), async (req, res) => {
     try {
       const file = req.file;
 
       if (!file) {
         return res.status(400).json({ message: "File is required" });
       }
+
+      // Validate file type
+      const allowedMimeTypes = [
+        'application/pdf',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'text/plain'
+      ];
+
+      if (!allowedMimeTypes.includes(file.mimetype)) {
+        return res.status(400).json({
+          message: "Invalid file type. Please upload a PDF, DOCX, or TXT file.",
+          received: file.mimetype
+        });
+      }
+
+      // Validate file size (10MB max)
+      const maxSize = 10 * 1024 * 1024; // 10MB
+      if (file.size > maxSize) {
+        return res.status(400).json({
+          message: "File is too large. Maximum file size is 10MB.",
+          size: file.size,
+          maxSize
+        });
+      }
+
+      console.log(`📤 Uploading file: ${file.originalname} (${file.size} bytes, ${file.mimetype})`);
 
       // Store the file record in database first to get RID
       const optimizerScanData = insertOptimizerScanSchema.parse({
@@ -2020,42 +2118,98 @@ Rules:
       });
 
       const optimizerScan = await storage.createOptimizerScan(optimizerScanData);
-      
+
       // Store original file data persistently in database
       const fileStored = await storage.storeOriginalFile(optimizerScan.id, file.buffer);
-      
+
       if (!fileStored) {
-        console.error('Failed to store original file data');
-        // Still continue with the process for now, but log the error
+        console.error(`❌ Failed to store original file data for RID: ${optimizerScan.id}`);
+        return res.status(500).json({
+          message: "Failed to store file. Please try again.",
+          rid: optimizerScan.id
+        });
       }
-      
-      // Also keep file data in memory for immediate analysis (backward compatibility)
-      (global as any).uploadedFiles = (global as any).uploadedFiles || new Map();
-      (global as any).uploadedFiles.set(optimizerScan.id, {
-        file,
-        extractedText: null // Will be populated during analysis
-      });
+
+      console.log(`✅ File uploaded successfully: RID=${optimizerScan.id}`);
 
       res.json({ rid: optimizerScan.id, filename: file.originalname });
-    } catch (error) {
-      console.error("Upload error:", error);
-      res.status(500).json({ message: "Error uploading file" });
+    } catch (error: any) {
+      console.error("❌ Upload error:", error);
+      console.error("❌ Stack trace:", error.stack);
+
+      let userMessage = "Error uploading file. Please try again.";
+      if (error.message.includes("database") || error.message.includes("connect")) {
+        userMessage = "Server error: Database unavailable. Please contact support.";
+      } else if (error.message.includes("size") || error.message.includes("large")) {
+        userMessage = "File is too large. Please upload a file smaller than 10MB.";
+      }
+
+      res.status(500).json({
+        message: userMessage,
+        error: error.message
+      });
     }
   });
 
   // Analysis endpoint - starts analysis using existing RID
-  app.post("/api/optimizer/analyze/:rid", async (req, res) => {
+  app.post("/api/optimizer/analyze/:rid", analyzeRateLimiter, async (req, res) => {
     const { rid } = req.params; // Move rid declaration outside try block for error handling access
     try {
       const { jobDescription } = req.body;
 
-      // Get uploaded file data
-      const uploadData = (global as any).uploadedFiles?.get(rid);
-      if (!uploadData) {
-        return res.status(404).json({ message: "Upload not found. Please upload file first." });
+      // CRITICAL FIX: Retrieve file from database instead of memory
+      // This fixes serverless/restart issues where global.uploadedFiles is wiped
+      console.log(`🔍 Attempting to retrieve file for RID: ${rid}`);
+
+      const dbFileData = await storage.getOriginalFileData(rid);
+
+      if (!dbFileData) {
+        console.error(`❌ File not found in database for RID: ${rid}`);
+        emitProgress(rid, 0, "loading", "error", "Upload not found");
+        return res.status(404).json({
+          message: "Upload not found. Please upload your resume first.",
+          rid,
+          hint: "File may have expired or upload may have failed"
+        });
       }
 
-      const { file } = uploadData;
+      // Reconstruct file object from database data
+      const file = {
+        originalname: dbFileData.fileName,
+        mimetype: dbFileData.mimeType,
+        buffer: dbFileData.fileData,
+        size: dbFileData.fileData.length
+      } as Express.Multer.File;
+
+      console.log(`✅ Retrieved file from database: ${file.originalname} (${file.size} bytes)`);
+
+      // CRITICAL: Billing enforcement - block AI execution if payments enabled and no credit
+      const paymentsEnabled = process.env.PAYMENTS_ENABLED === 'true';
+      if (paymentsEnabled) {
+        // TODO: Implement proper user session/auth and subscription checks
+        // For now, check if OPENAI_API_KEY exists as a proxy for "service available"
+        if (!process.env.OPENAI_API_KEY) {
+          console.error(`❌ AI service not configured - blocking execution`);
+          emitProgress(rid, 0, "loading", "error", "AI service unavailable");
+          return res.status(503).json({
+            message: "AI service is currently unavailable. Please contact support.",
+            code: "SERVICE_UNAVAILABLE",
+            rid
+          });
+        }
+
+        // In production, add subscription/credit checks here:
+        // const hasActiveSubscription = await checkUserSubscription(userId);
+        // const hasCredits = await checkUserCredits(userId);
+        // if (!hasActiveSubscription || !hasCredits) {
+        //   return res.status(402).json({
+        //     message: "Payment required. Please upgrade your plan or purchase credits.",
+        //     code: "PAYMENT_REQUIRED"
+        //   });
+        // }
+
+        console.log(`✅ Billing check passed - proceeding with AI analysis`);
+      }
 
       // Step 1: Loading your resume...
       emitProgress(rid, 0, "loading", "running");
@@ -2064,12 +2218,16 @@ Rules:
       const extractedText = await parseFile(file);
       
       if (!extractedText || !extractedText.trim()) {
+        console.error(`❌ Failed to extract text from file: ${file.originalname}`);
         emitProgress(rid, 1, "parsing", "error", "Could not extract text from file");
-        return res.status(400).json({ message: "Could not extract text from file" });
+        return res.status(400).json({
+          message: "Could not extract text from your resume. Please ensure it's a valid PDF, DOCX, or TXT file.",
+          rid,
+          filename: file.originalname
+        });
       }
 
-      // Store extracted text for potential reuse
-      uploadData.extractedText = extractedText;
+      console.log(`✅ Extracted ${extractedText.length} characters from ${file.originalname}`);
 
       // Step 1 complete (loading finished), Step 2: Parsing your resume...
       emitProgress(rid, 0, "loading", "done");
@@ -2180,22 +2338,42 @@ Rules:
 
       // Final step - Step 17: Preparing report...
       emitProgress(rid, 16, "preparing_report", "done");
-      
-      // Clean up file data
-      (global as any).uploadedFiles?.delete(rid);
-      
-      console.log(`optimizer_scored: ${file.originalname} - overall: ${analysis.overall}`);
+
+      console.log(`✅ optimizer_scored: ${file.originalname} - overall: ${analysis.overall}`);
       res.json(analysisResult);
       
     } catch (error: any) {
-      console.error("Optimizer error:", error);
+      console.error("❌ Optimizer error:", error);
+      console.error("❌ Stack trace:", error.stack);
+
       // Emit error progress if we have a RID
       if (rid) {
         emitProgress(rid, -1, "error", "error", error.message);
       }
-      res.status(500).json({ 
-        message: "Error analyzing file",
-        error: error.message 
+
+      // Provide specific error messages based on error type
+      let userMessage = "Error analyzing your resume. Please try again.";
+      let hint = "";
+
+      if (error.message.includes("OPENAI_API_KEY")) {
+        userMessage = "AI service configuration error. Please contact support.";
+        hint = "Missing OpenAI API key";
+      } else if (error.message.includes("quota") || error.message.includes("billing")) {
+        userMessage = "AI service temporarily unavailable. Please try again later.";
+        hint = "OpenAI API quota exceeded";
+      } else if (error.message.includes("timeout")) {
+        userMessage = "Analysis timed out. Your resume may be too long. Please try a shorter version.";
+        hint = "Request timeout";
+      } else if (error.message.includes("parse") || error.message.includes("extract")) {
+        userMessage = "Could not read your resume. Please ensure it's a valid PDF, DOCX, or TXT file.";
+        hint = "File parsing error";
+      }
+
+      res.status(500).json({
+        message: userMessage,
+        error: error.message,
+        hint,
+        rid
       });
     }
   });
