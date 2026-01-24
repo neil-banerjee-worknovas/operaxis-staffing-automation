@@ -1,18 +1,24 @@
-// Wrapper to load CommonJS bundle for Vercel serverless
-console.log('Loading bundled Express app...');
+// MINIMAL TEST - No bundle loading
+module.exports = function (req, res) {
+  // Enable CORS
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
-try {
-  const handler = require('./_lib/bundle.cjs');
-  console.log('Bundle loaded successfully, handler type:', typeof handler);
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
 
-  module.exports = handler.default || handler;
-} catch (error) {
-  console.error('Failed to load bundle:', error);
-  module.exports = function (req, res) {
-    res.status(500).json({
-      error: 'Failed to load Express bundle',
-      message: error.message,
-      stack: error.stack
-    });
-  };
-}
+  // Return test response for all routes
+  res.status(200).json({
+    status: 'ok - minimal handler',
+    timestamp: Date.now(),
+    url: req.url,
+    method: req.method,
+    environment: process.env.NODE_ENV || 'production',
+    hasDatabase: !!process.env.DATABASE_URL,
+    hasOpenAI: !!process.env.OPENAI_API_KEY,
+    hasStripe: !!process.env.STRIPE_SECRET_KEY,
+    hasAdminPassword: !!process.env.ADMIN_PASSWORD
+  });
+};
