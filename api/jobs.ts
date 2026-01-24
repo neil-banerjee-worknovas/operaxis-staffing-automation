@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { db } from './_db';
+import { db } from './dbHelper';
 import { jobs } from '../shared/schema';
 import { eq, desc } from 'drizzle-orm';
 
