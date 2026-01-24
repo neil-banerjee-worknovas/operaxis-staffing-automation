@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { db } from '../../lib/db';
+import { db } from '../_db';
 import { users } from '../../shared/schema';
 import { eq, and } from 'drizzle-orm';
 
