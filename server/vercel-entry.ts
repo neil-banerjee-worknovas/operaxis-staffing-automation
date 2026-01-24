@@ -1,28 +1,40 @@
 import express from "express";
-import { registerRoutes } from "../server/routes";
 
 let app: express.Express | null = null;
 
 async function getApp() {
   if (app) {
+    console.log('[Vercel] Returning cached Express app');
     return app;
   }
 
   console.log('[Vercel] Initializing Express app...');
 
-  // Create Express app
-  const newApp = express();
+  try {
+    // Create Express app
+    const newApp = express();
+    console.log('[Vercel] Express instance created');
 
-  // Register all routes (routes handle their own DB initialization)
-  await registerRoutes(newApp);
+    // Lazy-load routes to avoid import-time crashes
+    const { registerRoutes } = await import("../server/routes");
+    console.log('[Vercel] Routes module loaded');
 
-  app = newApp;
-  console.log('[Vercel] Express app initialized successfully');
-  return app;
+    // Register all routes (routes handle their own DB initialization)
+    await registerRoutes(newApp);
+    console.log('[Vercel] Routes registered');
+
+    app = newApp;
+    console.log('[Vercel] Express app initialized successfully');
+    return app;
+  } catch (error) {
+    console.error('[Vercel] Failed to initialize app:', error);
+    throw error;
+  }
 }
 
 export default async function handler(req: any, res: any) {
   try {
+    console.log(`[Vercel] ${req.method} ${req.url}`);
     const expressApp = await getApp();
     expressApp(req, res);
   } catch (error) {
