@@ -1,16 +1,16 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { db } from './dbHelper';
-import { sql } from 'drizzle-orm';
+import { sql } from './dbHelper';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
-    const result = await db.execute(sql`select 1 as ok`);
+    const result = await sql`select 1 as ok, current_timestamp as timestamp`;
     res.status(200).json({
       database: 'connected',
       result,
       timestamp: Date.now()
     });
   } catch (err: any) {
+    console.error('[db-check] Error:', err);
     res.status(500).json({
       database: 'FAILED',
       error: err.message,
