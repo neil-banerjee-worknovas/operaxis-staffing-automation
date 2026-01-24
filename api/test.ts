@@ -1,7 +1,8 @@
-// Simple test endpoint
-module.exports = function (req, res) {
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+
+export default function handler(req: VercelRequest, res: VercelResponse) {
   res.status(200).json({
-    status: 'ok - direct endpoint',
+    status: 'ok - TypeScript endpoint',
     timestamp: Date.now(),
     method: req.method,
     url: req.url,
@@ -10,4 +11,4 @@ module.exports = function (req, res) {
     hasStripe: !!process.env.STRIPE_SECRET_KEY,
     hasAdminPassword: !!process.env.ADMIN_PASSWORD
   });
-};
+}
