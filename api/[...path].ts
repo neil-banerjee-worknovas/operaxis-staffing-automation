@@ -1,46 +1,19 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import express from 'express';
 
-let app: express.Express | null = null;
+// Load the bundled CommonJS module
+const handler = require('./_lib/bundle.cjs');
 
-async function getApp() {
-  if (app) {
-    console.log('[Vercel] Returning cached Express app');
-    return app;
-  }
-
-  console.log('[Vercel] Initializing Express app...');
-
+export default async function vercelHandler(req: VercelRequest, res: VercelResponse) {
   try {
-    const newApp = express();
-    console.log('[Vercel] Express instance created');
-
-    // Lazy-load routes
-    const { registerRoutes } = await import('../server/routes');
-    console.log('[Vercel] Routes module loaded');
-
-    await registerRoutes(newApp);
-    console.log('[Vercel] Routes registered');
-
-    app = newApp;
-    return app;
-  } catch (error) {
-    console.error('[Vercel] Failed to initialize app:', error);
-    throw error;
-  }
-}
-
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  try {
-    console.log(`[Vercel] ${req.method} ${req.url}`);
-    const expressApp = await getApp();
-    expressApp(req as any, res as any);
-  } catch (error) {
-    console.error('[Vercel] Handler error:', error);
-    res.status(500).json({
-      message: 'Internal server error',
-      error: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined
+    // The bundle exports either { default: handler } or handler directly
+    const mainHandler = handler.default || handler;
+    return mainHandler(req, res);
+  } catch (error: any) {
+    console.error('[Vercel] Failed to execute bundled handler:', error);
+    return res.status(500).json({
+      error: 'Failed to initialize application',
+      message: error.message,
+      stack: error.stack
     });
   }
 }
