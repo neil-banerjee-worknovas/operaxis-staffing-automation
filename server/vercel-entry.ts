@@ -3,12 +3,14 @@ import { Pool, neonConfig } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-serverless';
 import * as schema from "../shared/schema";
 import { registerRoutes } from "../server/routes";
+import { initializeProductionDatabase } from "./initProduction";
 
 // Disable WebSocket for serverless
 neonConfig.webSocketConstructor = undefined as any;
 
 let app: express.Express | null = null;
 let pool: Pool | null = null;
+let initialized = false;
 
 async function getApp() {
   if (app) {
@@ -23,6 +25,12 @@ async function getApp() {
 
   pool = new Pool({ connectionString: DATABASE_URL });
   const db = drizzle({ client: pool, schema });
+
+  // Initialize production database (only once)
+  if (!initialized) {
+    await initializeProductionDatabase();
+    initialized = true;
+  }
 
   // Create Express app
   const newApp = express();
