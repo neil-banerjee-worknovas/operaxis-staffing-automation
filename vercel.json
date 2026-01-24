@@ -2,7 +2,7 @@
   "buildCommand": "npm run vercel-build",
   "outputDirectory": "dist/public",
   "functions": {
-    "api/index.js": {
+    "api/**/*.ts": {
       "memory": 1024,
       "maxDuration": 10
     }
