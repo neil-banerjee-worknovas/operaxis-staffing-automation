@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sql } from './dbHelper';
+import { query } from './dbHelper';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
-    const result = await sql`select 1 as ok, current_timestamp as timestamp`;
+    const result = await query('SELECT 1 as ok, current_timestamp as timestamp');
     res.status(200).json({
       database: 'connected',
       result: result[0],
