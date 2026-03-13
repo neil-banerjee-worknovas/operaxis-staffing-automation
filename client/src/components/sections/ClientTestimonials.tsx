@@ -1,16 +1,16 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Star } from "lucide-react";
-import nttDataLogo from "@assets/NTT Data - Edited_1758443270202.png";
-import microsoftLogo from "@assets/Microsoft_1758442645760.png";
-import ibmLogo from "@assets/905dd25934b7a05516389863f7cb9417-ibm-logo_1758443483180.png";
-import oracleLogo from "@assets/Oracle_1758442659714.png";
-import centeneLogo from "@assets/Centene - Edited_1758443388385.png";
-import attLogo from "@assets/AT&T_1758441914861.png";
-import unitedAirlinesLogo from "@assets/United Airlines_1758441914861.png";
-import jbHuntLogo from "@assets/JB Hunt_1758441914861.png";
-import dellLogo from "@assets/dell_logo_1758442618767.png";
-import alignmentHealthcareLogo from "@assets/Alignment Healthcare_1758441914860.png";
+import nttDataLogo from "@/assets/logos/ntt-data.png";
+import microsoftLogo from "@/assets/logos/microsoft.png";
+import ibmLogo from "@/assets/logos/ibm.png";
+import oracleLogo from "@/assets/logos/oracle.png";
+import centeneLogo from "@/assets/logos/centene.png";
+import attLogo from "@/assets/logos/att.png";
+import unitedAirlinesLogo from "@/assets/logos/united-airlines.png";
+import jbHuntLogo from "@/assets/logos/jb-hunt.png";
+import dellLogo from "@/assets/logos/dell.png";
+import alignmentHealthcareLogo from "@/assets/logos/alignment-healthcare.png";
 
 interface ClientTestimonial {
   id: string;

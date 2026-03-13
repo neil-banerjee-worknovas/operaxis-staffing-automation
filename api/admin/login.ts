@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { sql } from '../dbHelper';
+import { neon } from '@neondatabase/serverless';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Enable CORS
@@ -26,6 +26,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         message: 'Username and password are required'
       });
     }
+
+    // Create SQL client inline
+    const sql = neon(process.env.DATABASE_URL!);
 
     // Find admin user using raw SQL
     const users = await sql`

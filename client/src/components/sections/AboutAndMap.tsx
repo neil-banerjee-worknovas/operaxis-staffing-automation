@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Building, Globe } from "lucide-react";
-import globalNetworkMap from "@assets/ChatGPT Image Sep 23, 2025, 11_12_43 PM_1758649389975.png";
+import globalNetworkMap from "@/assets/images/global-network-map.png";
 
 export default function AboutAndMap() {
   const locations = [

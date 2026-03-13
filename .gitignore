@@ -1,18 +1,43 @@
-node_modules
-dist
-.DS_Store
-server/public
-vite.config.ts.*
-*.tar.gz
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment files
 .env
 .env.local
 .env.production
-.local/
-.config/
-*.zip
+.env*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Uploads (user content)
 uploads/
+
+# Replit artifacts
+.config/
+.local/
+server/public
+
+# Build archives
+*.tar.gz
+*.zip
+
+# Vercel
+.vercel
+
+# Test artifacts
 test-results/
 playwright-report/
-.vercel
-.env*.local
+
+# Vite temp
+vite.config.ts.*
+
+# Vercel API source
 api/index.source.js
+
+# Claude worktrees
+.claude/worktrees/

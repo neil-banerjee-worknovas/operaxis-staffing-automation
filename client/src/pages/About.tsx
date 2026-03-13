@@ -17,10 +17,10 @@ import {
   Calendar,
   TrendingUp
 } from "lucide-react";
-import mukeshPandeyImg from "@assets/Mukesh Pandey_1759649410203.jpeg";
-import shrirajTrivediImg from "@assets/Shriraj Trivedi_1759649410204.png";
-import vijayKumarImg from "@assets/Vijay Kumar_1759649410204.jpeg";
-import sadafSajidImg from "@assets/Sadaf Sajid_1759649410204.jpeg";
+import mukeshPandeyImg from "@/assets/team/mukesh-pandey.jpeg";
+import shrirajTrivediImg from "@/assets/team/shriraj-trivedi.png";
+import vijayKumarImg from "@/assets/team/vijay-kumar.jpeg";
+import sadafSajidImg from "@/assets/team/sadaf-sajid.jpeg";
 
 export default function About() {
   const values = [

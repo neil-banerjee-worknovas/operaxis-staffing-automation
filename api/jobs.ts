@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sql } from './dbHelper';
+import { neon } from '@neondatabase/serverless';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
@@ -15,6 +15,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method !== 'GET') {
       return res.status(405).json({ error: 'Method not allowed' });
     }
+
+    // Create SQL client inline
+    const sql = neon(process.env.DATABASE_URL!);
 
     // Fetch all active jobs using raw SQL
     const allJobs = await sql`

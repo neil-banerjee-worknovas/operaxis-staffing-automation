@@ -1,40 +1,19 @@
-// Ultra-lightweight database helper using Neon's HTTP API
-// NO external packages - pure fetch() only
+// Database helper using Neon serverless driver in HTTP mode
+// This works in Vercel Node.js serverless functions
+import { neon } from '@neondatabase/serverless';
 
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL is not set');
-}
+// Lazy initialization - create the SQL client only when first called
+let _sql: ReturnType<typeof neon> | null = null;
 
-// Parse Neon connection string to extract HTTP endpoint
-// Format: postgresql://user:pass@host/dbname
-const dbUrl = new URL(process.env.DATABASE_URL.replace('postgresql://', 'https://'));
-const [user, password] = (dbUrl.username && dbUrl.password)
-  ? [dbUrl.username, decodeURIComponent(dbUrl.password)]
-  : ['', ''];
-const host = dbUrl.hostname;
-const database = dbUrl.pathname.slice(1); // Remove leading /
-
-// Neon HTTP API endpoint
-const HTTP_ENDPOINT = `https://${host}/sql`;
-
-export async function query(sql: string, params: any[] = []) {
-  const response = await fetch(HTTP_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`
-    },
-    body: JSON.stringify({
-      query: sql,
-      params
-    })
-  });
-
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(`Database query failed: ${response.status} - ${error}`);
+export function getSQL() {
+  if (!_sql) {
+    if (!process.env.DATABASE_URL) {
+      throw new Error('DATABASE_URL is not set');
+    }
+    _sql = neon(process.env.DATABASE_URL);
   }
-
-  const result = await response.json();
-  return result.rows || [];
+  return _sql;
 }
+
+// Convenience export - get the SQL client
+export const sql = getSQL();
